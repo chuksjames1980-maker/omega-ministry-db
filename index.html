@@ -31,6 +31,13 @@
             color: #f9f9fa;
             font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
         }
+        input, textarea, select {
+            position: relative;
+            z-index: 1;
+            pointer-events: auto;
+            user-select: text;
+            -webkit-user-select: text;
+        }
         .card-bg {
             background: linear-gradient(180deg, rgba(20, 30, 58, 0.92) 0%, rgba(12, 19, 39, 0.96) 100%);
             border: 1px solid rgba(255, 255, 255, 0.08);
@@ -298,6 +305,10 @@
             firstTimersCount: 0, birthdaysCount: 0, itemsByKey: {}, seriesByDate: []
         };
 
+        function isFormControlTarget(el) {
+            return Boolean(el && el.closest && el.closest('input, textarea, select, option, label'));
+        }
+
         // =========================================================================
         // 1-MINUTE SESSION EXPIRY & TOUCH/INPUT SAFETY
         // =========================================================================
@@ -313,14 +324,14 @@
         }
 
         function hasSessionExpired() {
+            if (!activeAdminSession && !activeMemberSession) return false;
             const lastActive = Number(localStorage.getItem('ocm_last_active_ts') || 0);
             if (!lastActive) return false;
             return (Date.now() - lastActive) > SESSION_TIMEOUT_MS;
         }
 
         function restoreValidSessionsOrExpire() {
-            if (hasSessionExpired()) {
-                clearAllActiveSessions();
+            if (!localStorage.getItem('ocm_admin_session_meta') && !localStorage.getItem('ocm_member_session_meta')) {
                 return;
             }
             try {
@@ -364,15 +375,11 @@
         }
 
         document.addEventListener('visibilitychange', () => {
-            if (document.visibilityState === 'hidden') {
+            if (document.visibilityState === 'hidden' && (activeAdminSession || activeMemberSession)) {
                 localStorage.setItem('ocm_last_active_ts', String(Date.now()));
             } else if (document.visibilityState === 'visible') {
                 checkSessionExpiryAndRedirectIfNeeded();
             }
-        });
-
-        window.addEventListener('focus', () => {
-            checkSessionExpiryAndRedirectIfNeeded();
         });
 
         setInterval(() => {
@@ -722,8 +729,9 @@
             });
         }
 
-        // Tap anywhere outside sidebar on mobile closes sidebar cleanly
+        // Tap anywhere outside sidebar on mobile closes sidebar cleanly (never when tapping form controls)
         document.addEventListener('click', (e) => {
+            if (isFormControlTarget(e.target)) return;
             if (window.innerWidth >= 1024) return;
             const clickedSidebar = e.target.closest('#adminSidebar, #memberSidebar, #leaderSidebar');
             const clickedToggleBtn = e.target.closest('[data-sidebar-toggle="true"]');
@@ -836,7 +844,7 @@
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold text-gray-300 mb-1">4-Digit PIN</label>
-                                <input type="password" id="loginPin" maxlength="4" inputmode="numeric" autocomplete="current-password" placeholder="••••" class="w-full bg-black/40 border border-white/15 rounded-lg px-4 py-2.5 text-sm text-white tracking-widest focus:outline-none focus:border-blue-500">
+                                <input type="password" id="loginPin" maxlength="4" autocomplete="current-password" placeholder="••••" class="w-full bg-black/40 border border-white/15 rounded-lg px-4 py-2.5 text-sm text-white tracking-widest focus:outline-none focus:border-blue-500">
                             </div>
                             <button type="submit" id="memberLoginBtn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg text-sm transition shadow-lg">
                                 Member Login
@@ -1501,6 +1509,7 @@
             if (autoRefreshIntervalId) clearInterval(autoRefreshIntervalId);
             autoRefreshIntervalId = setInterval(async () => {
                 if (checkSessionExpiryAndRedirectIfNeeded()) return;
+                if (isFormControlTarget(document.activeElement)) return;
                 if (activeAdminSession) {
                     await refreshLiveAdminDashboardData();
                     refreshAllVisibleLogosAcrossScreen();
@@ -1896,15 +1905,77 @@
             activeFellowshipGroupName = fellowshipName;
             expandedFellowshipMemberId = null;
             fellowshipMembersCache = await fetchFellowshipGroupMembers(fellowshipName);
-            renderFellowshipGroupDetailPanel();
+            renderFellowshipGroupDetailPanel(true);
         }
 
-        function renderFellowshipGroupDetailPanel() {
+        function renderFellowshipMemberCardsHtml(filtered, grpLeaders) {
+            if (!filtered.length) {
+                return '<p class="py-4 text-center text-gray-400">No matching members in this group.</p>';
+            }
+            return filtered.map(m => {
+                const isOpen = expandedFellowshipMemberId === m.id;
+                const isLeader = grpLeaders.leaderId === m.id;
+                const isVice = grpLeaders.viceId === m.id;
+                const choice = selectedFellowshipRoleChoice[m.id] || 'group leader';
+                return `
+                    <div class="p-3 rounded-xl bg-black/30 border border-white/10 space-y-2.5">
+                        <div onclick="expandedFellowshipMemberId = expandedFellowshipMemberId === '${m.id}' ? null : '${m.id}'; renderFellowshipGroupDetailPanel(false);" class="flex items-center justify-between gap-2 cursor-pointer">
+                            <div>
+                                <p class="font-bold text-white">${m.full_name}
+                                    ${isLeader ? '<span class="ml-2 px-2 py-0.5 rounded bg-amber-500/25 text-amber-300 text-[10px]">Group Leader</span>' : ''}
+                                    ${isVice ? '<span class="ml-2 px-2 py-0.5 rounded bg-purple-500/25 text-purple-300 text-[10px]">Group Vice</span>' : ''}
+                                </p>
+                                <p class="text-[11px] text-gray-400">Phone: ${m.phone || 'N/A'} • WhatsApp: ${m.whatsapp || 'N/A'}</p>
+                            </div>
+                            <i class="fa-solid ${isOpen ? 'fa-chevron-up' : 'fa-chevron-down'} text-gray-400"></i>
+                        </div>
+
+                        <div class="${isOpen ? '' : 'hidden'} pt-2 border-t border-white/10 flex flex-wrap items-center gap-2.5">
+                            <select onchange="selectedFellowshipRoleChoice['${m.id}'] = this.value" class="bg-black/60 border border-white/15 rounded-lg px-3 py-2 text-xs text-white">
+                                <option value="group leader" ${choice === 'group leader' ? 'selected' : ''}>group leader</option>
+                                <option value="group vice" ${choice === 'group vice' ? 'selected' : ''}>group vice</option>
+                                <option value="remove as a group leader" ${choice === 'remove as a group leader' ? 'selected' : ''}>remove as a group leader</option>
+                                <option value="remove as a group vice" ${choice === 'remove as a group vice' ? 'selected' : ''}>remove as a group vice</option>
+                            </select>
+                            <button type="button" onclick="applyFellowshipLeadershipChoice('${activeFellowshipGroupName}', '${m.id}', '${(m.full_name || '').replace(/'/g, "\\'")}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-lg text-xs">
+                                Proceed
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function filterFellowshipGroupMembersInPlace() {
+            const listEl = document.getElementById('fellowshipGroupMembersList');
+            const countEl = document.getElementById('fellowshipGroupCountLabel');
+            if (!listEl || !activeFellowshipGroupName) return;
+            const q = (document.getElementById('fellowshipMemberSearch')?.value || '').trim().toLowerCase();
+            const filtered = q
+                ? fellowshipMembersCache.filter(m =>
+                    (m.full_name || '').toLowerCase().includes(q) ||
+                    (m.phone || '').toLowerCase().includes(q) ||
+                    (m.whatsapp || '').toLowerCase().includes(q)
+                )
+                : fellowshipMembersCache;
+            const leaderMap = getGroupLeadershipMap();
+            const grpLeaders = leaderMap[activeFellowshipGroupName] || { leaderId: null, viceId: null };
+            if (countEl) countEl.innerText = `${activeFellowshipGroupName} (${filtered.length})`;
+            listEl.innerHTML = renderFellowshipMemberCardsHtml(filtered, grpLeaders);
+        }
+
+        function renderFellowshipGroupDetailPanel(rebuildShell = true) {
             const panel = document.getElementById('fellowshipGroupDetailPanel');
             if (!panel || !activeFellowshipGroupName) return;
             panel.classList.remove('hidden');
 
-            const q = (document.getElementById('fellowshipMemberSearch')?.value || '').trim().toLowerCase();
+            const existingSearch = document.getElementById('fellowshipMemberSearch');
+            if (!rebuildShell && existingSearch) {
+                filterFellowshipGroupMembersInPlace();
+                return;
+            }
+
+            const q = (existingSearch?.value || '').trim().toLowerCase();
             const filtered = q
                 ? fellowshipMembersCache.filter(m =>
                     (m.full_name || '').toLowerCase().includes(q) ||
@@ -1923,44 +1994,13 @@
                             <button type="button" onclick="activeFellowshipGroupName = null; document.getElementById('fellowshipGroupDetailPanel').classList.add('hidden');" class="bg-white/10 hover:bg-white/15 text-white px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center space-x-1">
                                 <i class="fa-solid fa-arrow-left"></i><span>Back</span>
                             </button>
-                            <h4 class="text-sm font-bold text-amber-300">${activeFellowshipGroupName} (${filtered.length})</h4>
+                            <h4 id="fellowshipGroupCountLabel" class="text-sm font-bold text-amber-300">${activeFellowshipGroupName} (${filtered.length})</h4>
                         </div>
-                        <input type="text" id="fellowshipMemberSearch" value="${q}" oninput="renderFellowshipGroupDetailPanel()" placeholder="Search name, phone, WhatsApp..." class="w-full sm:w-64 bg-black/50 border border-white/15 rounded-lg px-3.5 py-2 text-xs text-white">
+                        <input type="text" id="fellowshipMemberSearch" value="${q}" oninput="filterFellowshipGroupMembersInPlace()" placeholder="Search name, phone, WhatsApp..." class="w-full sm:w-64 bg-black/50 border border-white/15 rounded-lg px-3.5 py-2 text-xs text-white">
                     </div>
 
-                    <div class="space-y-2 text-xs">
-                        ${filtered.length > 0 ? filtered.map(m => {
-                            const isOpen = expandedFellowshipMemberId === m.id;
-                            const isLeader = grpLeaders.leaderId === m.id;
-                            const isVice = grpLeaders.viceId === m.id;
-                            const choice = selectedFellowshipRoleChoice[m.id] || 'group leader';
-                            return `
-                                <div class="p-3 rounded-xl bg-black/30 border border-white/10 space-y-2.5">
-                                    <div onclick="expandedFellowshipMemberId = expandedFellowshipMemberId === '${m.id}' ? null : '${m.id}'; renderFellowshipGroupDetailPanel();" class="flex items-center justify-between gap-2 cursor-pointer">
-                                        <div>
-                                            <p class="font-bold text-white">${m.full_name}
-                                                ${isLeader ? '<span class="ml-2 px-2 py-0.5 rounded bg-amber-500/25 text-amber-300 text-[10px]">Group Leader</span>' : ''}
-                                                ${isVice ? '<span class="ml-2 px-2 py-0.5 rounded bg-purple-500/25 text-purple-300 text-[10px]">Group Vice</span>' : ''}
-                                            </p>
-                                            <p class="text-[11px] text-gray-400">Phone: ${m.phone || 'N/A'} • WhatsApp: ${m.whatsapp || 'N/A'}</p>
-                                        </div>
-                                        <i class="fa-solid ${isOpen ? 'fa-chevron-up' : 'fa-chevron-down'} text-gray-400"></i>
-                                    </div>
-
-                                    <div class="${isOpen ? '' : 'hidden'} pt-2 border-t border-white/10 flex flex-wrap items-center gap-2.5">
-                                        <select onchange="selectedFellowshipRoleChoice['${m.id}'] = this.value" class="bg-black/60 border border-white/15 rounded-lg px-3 py-2 text-xs text-white">
-                                            <option value="group leader" ${choice === 'group leader' ? 'selected' : ''}>group leader</option>
-                                            <option value="group vice" ${choice === 'group vice' ? 'selected' : ''}>group vice</option>
-                                            <option value="remove as a group leader" ${choice === 'remove as a group leader' ? 'selected' : ''}>remove as a group leader</option>
-                                            <option value="remove as a group vice" ${choice === 'remove as a group vice' ? 'selected' : ''}>remove as a group vice</option>
-                                        </select>
-                                        <button type="button" onclick="applyFellowshipLeadershipChoice('${activeFellowshipGroupName}', '${m.id}', '${(m.full_name || '').replace(/'/g, "\\'")}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-lg text-xs">
-                                            Proceed
-                                        </button>
-                                    </div>
-                                </div>
-                            `;
-                        }).join('') : '<p class="py-4 text-center text-gray-400">No matching members in this group.</p>'}
+                    <div id="fellowshipGroupMembersList" class="space-y-2 text-xs">
+                        ${renderFellowshipMemberCardsHtml(filtered, grpLeaders)}
                     </div>
                 </div>
             `;
@@ -1985,7 +2025,7 @@
 
             map[fellowshipName] = cur;
             saveGroupLeadershipMap(map);
-            renderFellowshipGroupDetailPanel();
+            renderFellowshipGroupDetailPanel(false);
             showModal('Role Updated', `${memberName} — action "${action}" applied for ${fellowshipName}.`);
         }
 
