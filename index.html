@@ -1,10 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" class="overflow-x-hidden">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#060a17">
-    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="OMEGA MINISTRY DN">
@@ -26,24 +25,11 @@
             --project-purple: #8b5cf6;
             --warning-amber: #f59e0b;
         }
-        html, body {
-            max-width: 100%;
-            overflow-x: hidden;
-        }
         body {
             background-color: var(--bg-deep);
             background-image: radial-gradient(circle at top right, rgba(37, 99, 235, 0.08), transparent 45%), radial-gradient(circle at bottom left, rgba(245, 158, 11, 0.05), transparent 40%);
             color: #f9f9fa;
             font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            min-height: 100dvh;
-        }
-        input, textarea, select {
-            position: relative;
-            z-index: 1;
-            pointer-events: auto;
-            user-select: text;
-            -webkit-user-select: text;
-            max-width: 100%;
         }
         .card-bg {
             background: linear-gradient(180deg, rgba(20, 30, 58, 0.92) 0%, rgba(12, 19, 39, 0.96) 100%);
@@ -51,7 +37,7 @@
             box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.35);
         }
         .sidebar-glass {
-            background: linear-gradient(180deg, rgba(15, 23, 46, 0.94) 0%, rgba(9, 14, 30, 0.98) 100%);
+            background: linear-gradient(180deg, rgba(15, 23, 46, 0.86) 0%, rgba(9, 14, 30, 0.92) 100%);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
             border-right: 1px solid rgba(255, 255, 255, 0.09);
@@ -61,7 +47,6 @@
             background: linear-gradient(165deg, rgba(23, 35, 68, 0.92) 0%, rgba(10, 16, 34, 0.98) 100%);
             border: 1px solid rgba(255, 255, 255, 0.09);
             box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-            min-width: 0;
         }
         .premium-stat-card:hover {
             transform: translateY(-2px);
@@ -101,7 +86,7 @@
             border-radius: 0.85rem;
         }
         @keyframes slideInRight {
-            from { transform: translateX(40px); opacity: 0; }
+            from { transform: translateX(60px); opacity: 0; }
             to { transform: translateX(0); opacity: 1; }
         }
         .animate-slide-in {
@@ -116,20 +101,20 @@
         }
     </style>
 </head>
-<body class="min-h-dvh flex flex-col antialiased selection:bg-blue-600 selection:text-white overflow-x-hidden">
+<body class="min-h-screen flex flex-col antialiased selection:bg-blue-600 selection:text-white">
 
     <!-- MAIN VIEWPORT CONTAINER -->
-    <div id="appContainer" class="flex-1 flex flex-col w-full max-w-full overflow-x-hidden"></div>
+    <div id="appContainer" class="flex-1 flex flex-col"></div>
 
     <!-- CUSTOM MODAL -->
-    <div id="customModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 hidden p-4 overflow-y-auto">
-        <div class="card-bg w-full max-w-md rounded-2xl p-5 sm:p-6 border border-amber-500/30 shadow-2xl text-center space-y-4 max-h-[85dvh] overflow-y-auto">
+    <div id="customModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 hidden p-4">
+        <div class="card-bg w-full max-w-md rounded-2xl p-6 border border-amber-500/30 shadow-2xl text-center space-y-4 max-h-[85vh] overflow-y-auto">
             <div id="modalIcon" class="w-12 h-12 mx-auto rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center text-xl">
                 <i class="fa-solid fa-circle-check"></i>
             </div>
             <div>
                 <h3 id="modalTitle" class="text-base font-bold text-white mb-1">Notification</h3>
-                <div id="modalMessage" class="text-xs text-gray-300 leading-relaxed whitespace-pre-line text-left bg-black/25 p-3 rounded-xl border border-white/5 break-words"></div>
+                <div id="modalMessage" class="text-xs text-gray-300 leading-relaxed whitespace-pre-line text-left bg-black/25 p-3 rounded-xl border border-white/5"></div>
             </div>
             <button type="button" onclick="closeCustomModal()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-xl text-xs transition shadow-lg">
                 Proceed / Dismiss
@@ -138,14 +123,14 @@
     </div>
 
     <!-- GENERIC YES/NO CONFIRMATION MODAL -->
-    <div id="confirmActionModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 hidden p-4 overflow-y-auto">
-        <div class="card-bg w-full max-w-sm rounded-2xl p-5 sm:p-6 border border-amber-500/40 shadow-2xl text-center space-y-4 max-h-[85dvh] overflow-y-auto">
+    <div id="confirmActionModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 hidden p-4">
+        <div class="card-bg w-full max-w-sm rounded-2xl p-6 border border-amber-500/40 shadow-2xl text-center space-y-4">
             <div class="w-12 h-12 mx-auto rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center text-xl">
                 <i class="fa-solid fa-circle-question"></i>
             </div>
             <div>
                 <h3 id="confirmActionTitle" class="text-base font-bold text-white mb-1">Confirm Action</h3>
-                <p id="confirmActionText" class="text-xs text-gray-300 leading-relaxed whitespace-pre-line break-words"></p>
+                <p id="confirmActionText" class="text-xs text-gray-300 leading-relaxed whitespace-pre-line"></p>
             </div>
             <div class="grid grid-cols-2 gap-3 pt-2">
                 <button type="button" onclick="closeConfirmActionModal()" class="card-bg hover:bg-white/5 text-gray-300 font-semibold py-2.5 rounded-xl text-xs transition">
@@ -159,14 +144,14 @@
     </div>
 
     <!-- 6-DIGIT VERIFICATION CODE MODAL FOR RESET CARDS -->
-    <div id="resetCodeModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 hidden p-4 overflow-y-auto">
-        <div class="card-bg w-full max-w-sm rounded-2xl p-5 sm:p-6 border border-amber-500/40 shadow-2xl space-y-4 max-h-[85dvh] overflow-y-auto">
+    <div id="resetCodeModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 hidden p-4">
+        <div class="card-bg w-full max-w-sm rounded-2xl p-6 border border-amber-500/40 shadow-2xl space-y-4">
             <div class="text-center">
                 <div class="w-12 h-12 mx-auto rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center text-xl mb-2">
                     <i class="fa-solid fa-key"></i>
                 </div>
                 <h3 class="text-base font-bold text-white">6-Digit Verification Code</h3>
-                <p class="text-xs text-gray-300 mt-1 leading-relaxed break-words">
+                <p class="text-xs text-gray-300 mt-1 leading-relaxed">
                     Enter the 6-digit code sent to <strong class="text-amber-300">chuksjames1980@gmail.com</strong> to clear <strong id="resetTargetRoleLabel" class="text-red-300"></strong>.
                 </p>
                 <p id="resetCodeHelperHint" class="text-[11px] text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 rounded-lg p-2 mt-2"></p>
@@ -186,14 +171,14 @@
     </div>
 
     <!-- DELETE MEMBER CONFIRMATION MODAL -->
-    <div id="confirmDeleteModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 hidden p-4 overflow-y-auto">
-        <div class="card-bg w-full max-w-sm rounded-2xl p-5 sm:p-6 border border-red-500/40 shadow-2xl text-center space-y-4 max-h-[85dvh] overflow-y-auto">
+    <div id="confirmDeleteModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 hidden p-4">
+        <div class="card-bg w-full max-w-sm rounded-2xl p-6 border border-red-500/40 shadow-2xl text-center space-y-4">
             <div class="w-12 h-12 mx-auto rounded-full bg-red-500/20 text-red-400 flex items-center justify-center text-xl">
                 <i class="fa-solid fa-triangle-exclamation"></i>
             </div>
             <div>
                 <h3 class="text-base font-bold text-white mb-1">Delete Member</h3>
-                <p id="confirmDeleteText" class="text-xs text-gray-300 leading-relaxed break-words">Are you sure you want to delete this member?</p>
+                <p id="confirmDeleteText" class="text-xs text-gray-300 leading-relaxed">Are you sure you want to delete this member?</p>
             </div>
             <div class="grid grid-cols-2 gap-3 pt-2">
                 <button type="button" onclick="closeConfirmDeleteModal()" class="card-bg hover:bg-white/5 text-gray-300 font-semibold py-2.5 rounded-xl text-xs transition">
@@ -207,8 +192,8 @@
     </div>
 
     <!-- PWA INSTALL MODAL -->
-    <div id="pwaAutoInstallModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 hidden p-4 overflow-y-auto">
-        <div class="card-bg w-full max-w-sm rounded-2xl p-5 sm:p-6 border border-emerald-500/40 shadow-2xl text-center space-y-4 max-h-[85dvh] overflow-y-auto">
+    <div id="pwaAutoInstallModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 hidden p-4">
+        <div class="card-bg w-full max-w-sm rounded-2xl p-6 border border-emerald-500/40 shadow-2xl text-center space-y-4">
             <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-2xl border border-emerald-400/30">
                 <i class="fa-solid fa-mobile-screen-button"></i>
             </div>
@@ -313,10 +298,6 @@
             firstTimersCount: 0, birthdaysCount: 0, itemsByKey: {}, seriesByDate: []
         };
 
-        function isFormControlTarget(el) {
-            return Boolean(el && el.closest && el.closest('input, textarea, select, option, label'));
-        }
-
         // =========================================================================
         // 1-MINUTE SESSION EXPIRY & TOUCH/INPUT SAFETY
         // =========================================================================
@@ -332,14 +313,14 @@
         }
 
         function hasSessionExpired() {
-            if (!activeAdminSession && !activeMemberSession) return false;
             const lastActive = Number(localStorage.getItem('ocm_last_active_ts') || 0);
             if (!lastActive) return false;
             return (Date.now() - lastActive) > SESSION_TIMEOUT_MS;
         }
 
         function restoreValidSessionsOrExpire() {
-            if (!localStorage.getItem('ocm_admin_session_meta') && !localStorage.getItem('ocm_member_session_meta')) {
+            if (hasSessionExpired()) {
+                clearAllActiveSessions();
                 return;
             }
             try {
@@ -383,11 +364,15 @@
         }
 
         document.addEventListener('visibilitychange', () => {
-            if (document.visibilityState === 'hidden' && (activeAdminSession || activeMemberSession)) {
+            if (document.visibilityState === 'hidden') {
                 localStorage.setItem('ocm_last_active_ts', String(Date.now()));
             } else if (document.visibilityState === 'visible') {
                 checkSessionExpiryAndRedirectIfNeeded();
             }
+        });
+
+        window.addEventListener('focus', () => {
+            checkSessionExpiryAndRedirectIfNeeded();
         });
 
         setInterval(() => {
@@ -737,9 +722,8 @@
             });
         }
 
-        // Tap anywhere outside sidebar on mobile closes sidebar cleanly (never when tapping form controls)
+        // Tap anywhere outside sidebar on mobile closes sidebar cleanly
         document.addEventListener('click', (e) => {
-            if (isFormControlTarget(e.target)) return;
             if (window.innerWidth >= 1024) return;
             const clickedSidebar = e.target.closest('#adminSidebar, #memberSidebar, #leaderSidebar');
             const clickedToggleBtn = e.target.closest('[data-sidebar-toggle="true"]');
@@ -814,18 +798,18 @@
             if (loadingTimer) clearTimeout(loadingTimer);
             const container = document.getElementById('appContainer');
             container.innerHTML = `
-                <div class="flex-1 flex flex-col items-center justify-center p-5 text-center w-full max-w-full overflow-x-hidden">
+                <div class="flex-1 flex flex-col items-center justify-center p-6 text-center">
                     <div class="mb-6 relative">
-                        <div class="js-app-logo-slot" data-logo-size="w-24 h-24 sm:w-28 sm:h-28">${getLogoHtml("w-24 h-24 sm:w-28 sm:h-28")}</div>
-                        <div class="absolute -bottom-1 right-1 w-8 h-8 sm:w-9 sm:h-9 bg-blue-600 rounded-full flex items-center justify-center text-white shadow-lg animate-spin-slow border-2 border-amber-300">
+                        <div class="js-app-logo-slot" data-logo-size="w-28 h-28">${getLogoHtml("w-28 h-28")}</div>
+                        <div class="absolute -bottom-1 right-2 w-9 h-9 bg-blue-600 rounded-full flex items-center justify-center text-white shadow-lg animate-spin-slow border-2 border-amber-300">
                             <i class="fa-solid fa-pen-nib text-xs"></i>
                         </div>
                     </div>
-                    <h1 class="text-lg sm:text-2xl font-extrabold tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-blue-400 to-white uppercase mb-2 animate-slide-in break-words">
+                    <h1 class="text-xl md:text-2xl font-extrabold tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-blue-400 to-white uppercase mb-2 animate-slide-in">
                         OMEGA CITY OF MERCY GLORIOUS MINISTRY DATABASE
                     </h1>
                     <p class="text-xs font-bold tracking-wider uppercase text-amber-400 mb-1">${PWA_APP_NAME}</p>
-                    <p class="text-xs sm:text-sm text-gray-300 italic max-w-md">keeping your detail save and fincial transparency.</p>
+                    <p class="text-sm text-gray-300 italic max-w-md">keeping your detail save and fincial transparency.</p>
                 </div>
             `;
             loadingTimer = setTimeout(() => { renderLoginPage(); }, 2500);
@@ -835,8 +819,8 @@
             if (loadingTimer) clearTimeout(loadingTimer);
             const container = document.getElementById('appContainer');
             container.innerHTML = `
-                <div class="flex-1 flex items-center justify-center p-4 w-full max-w-full overflow-x-hidden">
-                    <div class="card-bg w-full max-w-md p-6 sm:p-8 rounded-2xl shadow-2xl border border-white/10">
+                <div class="flex-1 flex items-center justify-center p-4">
+                    <div class="card-bg w-full max-w-md p-8 rounded-2xl shadow-2xl border border-white/10">
                         <div class="text-center mb-6">
                             <div class="mb-3 js-app-logo-slot" data-logo-size="w-16 h-16">${getLogoHtml("w-16 h-16")}</div>
                             <h2 class="text-lg font-bold">Welcome Back</h2>
@@ -852,13 +836,13 @@
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold text-gray-300 mb-1">4-Digit PIN</label>
-                                <input type="password" id="loginPin" maxlength="4" autocomplete="current-password" placeholder="••••" class="w-full bg-black/40 border border-white/15 rounded-lg px-4 py-2.5 text-sm text-white tracking-widest focus:outline-none focus:border-blue-500">
+                                <input type="password" id="loginPin" maxlength="4" inputmode="numeric" autocomplete="current-password" placeholder="••••" class="w-full bg-black/40 border border-white/15 rounded-lg px-4 py-2.5 text-sm text-white tracking-widest focus:outline-none focus:border-blue-500">
                             </div>
                             <button type="submit" id="memberLoginBtn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg text-sm transition shadow-lg">
                                 Member Login
                             </button>
                         </form>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-4">
+                        <div class="grid grid-cols-2 gap-3 pt-4">
                             <button type="button" onclick="renderAdminLoginView()" class="card-bg hover:bg-white/5 py-2.5 rounded-lg text-xs font-medium text-amber-400 border border-amber-500/30 transition flex items-center justify-center space-x-2">
                                 <i class="fa-solid fa-shield-halved"></i><span>Main Admin Login</span>
                             </button>
@@ -883,8 +867,8 @@
             if (loadingTimer) clearTimeout(loadingTimer);
             const container = document.getElementById('appContainer');
             container.innerHTML = `
-                <div class="flex-1 flex items-center justify-center p-4 w-full max-w-full overflow-x-hidden">
-                    <div class="card-bg w-full max-w-md p-6 sm:p-8 rounded-2xl shadow-2xl border border-amber-500/30">
+                <div class="flex-1 flex items-center justify-center p-4">
+                    <div class="card-bg w-full max-w-md p-8 rounded-2xl shadow-2xl border border-amber-500/30">
                         <div class="text-center mb-6">
                             <div class="mb-3 js-app-logo-slot" data-logo-size="w-16 h-16">${getLogoHtml("w-16 h-16")}</div>
                             <h2 class="text-lg font-bold text-amber-400">Main Administrator Portal</h2>
@@ -1051,8 +1035,8 @@
         function renderRegistrationForm() {
             const container = document.getElementById('appContainer');
             container.innerHTML = `
-                <div class="flex-1 flex items-center justify-center p-4 w-full max-w-full overflow-x-hidden">
-                    <div class="card-bg w-full max-w-lg p-5 sm:p-7 rounded-2xl border border-white/10 space-y-4 my-4">
+                <div class="flex-1 flex items-center justify-center p-4">
+                    <div class="card-bg w-full max-w-lg p-7 rounded-2xl border border-white/10 space-y-4 my-6">
                         <div class="flex items-center justify-between border-b border-white/10 pb-3">
                             <button type="button" onclick="renderLoginPage()" class="bg-white/10 hover:bg-white/15 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5">
                                 <i class="fa-solid fa-arrow-left"></i><span>Back</span>
@@ -1419,8 +1403,8 @@
 
             const container = document.getElementById('appContainer');
             container.innerHTML = `
-                <div class="flex min-h-dvh w-full max-w-full overflow-x-hidden relative">
-                    <aside id="adminSidebar" class="fixed inset-y-0 left-0 z-50 w-60 max-w-[80vw] sidebar-glass transform -translate-x-full transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-auto flex flex-col shadow-2xl shrink-0">
+                <div class="flex h-screen overflow-hidden relative">
+                    <aside id="adminSidebar" class="fixed inset-y-0 left-0 z-50 w-60 sidebar-glass transform -translate-x-full transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-auto flex flex-col shadow-2xl">
                         <div class="p-4 border-b border-white/10 flex items-center space-x-3">
                             <div class="js-app-logo-slot shrink-0" data-logo-size="w-9 h-9">${getLogoHtml("w-9 h-9")}</div>
                             <div class="min-w-0">
@@ -1469,22 +1453,22 @@
                         </nav>
                     </aside>
 
-                    <div class="flex-1 flex flex-col min-w-0 w-full max-w-full overflow-x-hidden">
-                        <header class="card-bg border-b border-white/10 h-16 flex items-center justify-between px-3 sm:px-6 z-40 shrink-0">
-                            <div class="flex items-center space-x-2 sm:space-x-3 min-w-0">
-                                <button type="button" data-sidebar-toggle="true" onclick="toggleAdminSidebar(event)" class="lg:hidden text-gray-300 hover:text-white p-1 shrink-0">
-                                    <i class="fa-solid fa-bars text-lg"></i>
+                    <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+                        <header class="card-bg border-b border-white/10 h-16 flex items-center justify-between px-4 sm:px-6 z-40">
+                            <div class="flex items-center space-x-3">
+                                <button type="button" data-sidebar-toggle="true" onclick="toggleAdminSidebar(event)" class="lg:hidden text-gray-300 hover:text-white">
+                                    <i class="fa-solid fa-bars text-xl"></i>
                                 </button>
-                                <button type="button" onclick="adminGoBack()" class="bg-white/10 hover:bg-white/15 text-amber-300 px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1 shrink-0">
+                                <button type="button" onclick="adminGoBack()" class="bg-white/10 hover:bg-white/15 text-amber-300 px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1">
                                     <i class="fa-solid fa-arrow-left"></i><span>Back</span>
                                 </button>
-                                <h2 id="adminPageTitle" class="text-sm sm:text-lg font-bold tracking-tight text-amber-400 truncate">Admin Dashboard</h2>
+                                <h2 id="adminPageTitle" class="text-base sm:text-lg font-bold tracking-tight text-amber-400 truncate">Admin Dashboard</h2>
                             </div>
-                            <span class="text-[10px] sm:text-[11px] font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2 py-1 rounded-full shrink-0">
+                            <span class="text-[11px] font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-1 rounded-full shrink-0">
                                 Live 10s
                             </span>
                         </header>
-                        <main id="mainAdminContent" class="flex-1 p-3 sm:p-6 space-y-4 sm:space-y-5 w-full max-w-full overflow-x-hidden"></main>
+                        <main id="mainAdminContent" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5"></main>
                     </div>
                 </div>
             `;
@@ -1517,7 +1501,6 @@
             if (autoRefreshIntervalId) clearInterval(autoRefreshIntervalId);
             autoRefreshIntervalId = setInterval(async () => {
                 if (checkSessionExpiryAndRedirectIfNeeded()) return;
-                if (isFormControlTarget(document.activeElement)) return;
                 if (activeAdminSession) {
                     await refreshLiveAdminDashboardData();
                     refreshAllVisibleLogosAcrossScreen();
@@ -1609,92 +1592,92 @@
             if (title) title.innerText = 'Admin Dashboard';
             main.innerHTML = `
                 <!-- 3x3 GRID CARDS (18 CARDS INCLUDING WORKERS) -->
-                <div class="grid grid-cols-3 gap-2 sm:gap-3.5 w-full">
-                    <div onclick="openAdminCardInline('inflow', 'Inflow')" class="premium-stat-card p-2.5 sm:p-3 rounded-xl border border-emerald-500/25 hover:border-emerald-400 cursor-pointer transition">
+                <div class="grid grid-cols-3 gap-2.5 sm:gap-3.5">
+                    <div onclick="openAdminCardInline('inflow', 'Inflow')" class="premium-stat-card p-3 rounded-xl border border-emerald-500/25 hover:border-emerald-400 cursor-pointer transition">
                         <span class="text-[9px] sm:text-[10px] uppercase text-gray-400 font-semibold block truncate">Inflow</span>
-                        <h3 id="adminCardInflow" class="text-[11px] sm:text-sm font-extrabold text-emerald-400 truncate mt-0.5">${formatNaira(liveAdminDashboardData.inflow)}</h3>
+                        <h3 id="adminCardInflow" class="text-xs sm:text-sm font-extrabold text-emerald-400 truncate mt-0.5">${formatNaira(liveAdminDashboardData.inflow)}</h3>
                     </div>
-                    <div onclick="openAdminCardInline('testimonies', 'Testimonies')" class="premium-stat-card p-2.5 sm:p-3 rounded-xl border border-blue-500/25 hover:border-blue-400 cursor-pointer transition">
+                    <div onclick="openAdminCardInline('testimonies', 'Testimonies')" class="premium-stat-card p-3 rounded-xl border border-blue-500/25 hover:border-blue-400 cursor-pointer transition">
                         <span class="text-[9px] sm:text-[10px] uppercase text-gray-400 font-semibold block truncate">Testimonies</span>
-                        <h3 id="adminCardTestimonies" class="text-[11px] sm:text-sm font-extrabold text-blue-300 truncate mt-0.5">${liveAdminDashboardData.testimoniesCount}</h3>
+                        <h3 id="adminCardTestimonies" class="text-xs sm:text-sm font-extrabold text-blue-300 truncate mt-0.5">${liveAdminDashboardData.testimoniesCount}</h3>
                     </div>
-                    <div onclick="openAdminCardInline('service_attendance', 'Service Attendance')" class="premium-stat-card p-2.5 sm:p-3 rounded-xl border border-purple-500/25 hover:border-purple-400 cursor-pointer transition">
+                    <div onclick="openAdminCardInline('service_attendance', 'Service Attendance')" class="premium-stat-card p-3 rounded-xl border border-purple-500/25 hover:border-purple-400 cursor-pointer transition">
                         <span class="text-[9px] sm:text-[10px] uppercase text-gray-400 font-semibold block truncate">Service Att.</span>
-                        <h3 id="adminCardServiceAtt" class="text-[11px] sm:text-sm font-extrabold text-purple-300 truncate mt-0.5">${liveAdminDashboardData.serviceAttendanceCount}</h3>
+                        <h3 id="adminCardServiceAtt" class="text-xs sm:text-sm font-extrabold text-purple-300 truncate mt-0.5">${liveAdminDashboardData.serviceAttendanceCount}</h3>
                     </div>
 
-                    <div onclick="openAdminCardInline('children_attendance', 'Children Attendance')" class="premium-stat-card p-2.5 sm:p-3 rounded-xl border border-pink-500/25 hover:border-pink-400 cursor-pointer transition">
+                    <div onclick="openAdminCardInline('children_attendance', 'Children Attendance')" class="premium-stat-card p-3 rounded-xl border border-pink-500/25 hover:border-pink-400 cursor-pointer transition">
                         <span class="text-[9px] sm:text-[10px] uppercase text-gray-400 font-semibold block truncate">Children Att.</span>
-                        <h3 id="adminCardChildrenAtt" class="text-[11px] sm:text-sm font-extrabold text-pink-300 truncate mt-0.5">${liveAdminDashboardData.childrenAttendanceCount}</h3>
+                        <h3 id="adminCardChildrenAtt" class="text-xs sm:text-sm font-extrabold text-pink-300 truncate mt-0.5">${liveAdminDashboardData.childrenAttendanceCount}</h3>
                     </div>
-                    <div onclick="openAdminCardInline('expenses', 'Expenses')" class="premium-stat-card p-2.5 sm:p-3 rounded-xl border border-rose-500/25 hover:border-rose-400 cursor-pointer transition">
+                    <div onclick="openAdminCardInline('expenses', 'Expenses')" class="premium-stat-card p-3 rounded-xl border border-rose-500/25 hover:border-rose-400 cursor-pointer transition">
                         <span class="text-[9px] sm:text-[10px] uppercase text-gray-400 font-semibold block truncate">Expenses</span>
-                        <h3 id="adminCardExpenses" class="text-[11px] sm:text-sm font-extrabold text-rose-400 truncate mt-0.5">${formatNaira(liveAdminDashboardData.expenses)}</h3>
+                        <h3 id="adminCardExpenses" class="text-xs sm:text-sm font-extrabold text-rose-400 truncate mt-0.5">${formatNaira(liveAdminDashboardData.expenses)}</h3>
                     </div>
-                    <div onclick="openAdminCardInline('balance', 'Balance')" class="premium-stat-card p-2.5 sm:p-3 rounded-xl border border-cyan-500/25 hover:border-cyan-400 cursor-pointer transition">
+                    <div onclick="openAdminCardInline('balance', 'Balance')" class="premium-stat-card p-3 rounded-xl border border-cyan-500/25 hover:border-cyan-400 cursor-pointer transition">
                         <span class="text-[9px] sm:text-[10px] uppercase text-gray-400 font-semibold block truncate">Balance</span>
-                        <h3 id="adminCardBalance" class="text-[11px] sm:text-sm font-extrabold text-cyan-300 truncate mt-0.5">${formatNaira(liveAdminDashboardData.balance)}</h3>
+                        <h3 id="adminCardBalance" class="text-xs sm:text-sm font-extrabold text-cyan-300 truncate mt-0.5">${formatNaira(liveAdminDashboardData.balance)}</h3>
                     </div>
 
-                    <div onclick="openAdminCardInline('total_members', 'Total Members')" class="premium-stat-card p-2.5 sm:p-3 rounded-xl border border-blue-500/25 hover:border-blue-400 cursor-pointer transition">
+                    <div onclick="openAdminCardInline('total_members', 'Total Members')" class="premium-stat-card p-3 rounded-xl border border-blue-500/25 hover:border-blue-400 cursor-pointer transition">
                         <span class="text-[9px] sm:text-[10px] uppercase text-gray-400 font-semibold block truncate">Total Members</span>
-                        <h3 id="statTotalMembers" class="text-[11px] sm:text-sm font-extrabold text-white truncate mt-0.5">${liveAdminDashboardData.membersCount}</h3>
+                        <h3 id="statTotalMembers" class="text-xs sm:text-sm font-extrabold text-white truncate mt-0.5">${liveAdminDashboardData.membersCount}</h3>
                     </div>
-                    <div onclick="openAdminCardInline('first_timers', 'First Timers')" class="premium-stat-card p-2.5 sm:p-3 rounded-xl border border-indigo-500/25 hover:border-indigo-400 cursor-pointer transition">
+                    <div onclick="openAdminCardInline('first_timers', 'First Timers')" class="premium-stat-card p-3 rounded-xl border border-indigo-500/25 hover:border-indigo-400 cursor-pointer transition">
                         <span class="text-[9px] sm:text-[10px] uppercase text-gray-400 font-semibold block truncate">First Timers</span>
-                        <h3 id="adminCardFirstTimers" class="text-[11px] sm:text-sm font-extrabold text-indigo-300 truncate mt-0.5">${liveAdminDashboardData.firstTimersCount}</h3>
+                        <h3 id="adminCardFirstTimers" class="text-xs sm:text-sm font-extrabold text-indigo-300 truncate mt-0.5">${liveAdminDashboardData.firstTimersCount}</h3>
                     </div>
-                    <div onclick="openAdminCardInline('birthdays', 'Birthdays')" class="premium-stat-card p-2.5 sm:p-3 rounded-xl border border-teal-500/25 hover:border-teal-400 cursor-pointer transition">
+                    <div onclick="openAdminCardInline('birthdays', 'Birthdays')" class="premium-stat-card p-3 rounded-xl border border-teal-500/25 hover:border-teal-400 cursor-pointer transition">
                         <span class="text-[9px] sm:text-[10px] uppercase text-gray-400 font-semibold block truncate">Birthdays</span>
-                        <h3 id="adminCardBirthdays" class="text-[11px] sm:text-sm font-extrabold text-teal-300 truncate mt-0.5">${liveAdminDashboardData.birthdaysCount}</h3>
+                        <h3 id="adminCardBirthdays" class="text-xs sm:text-sm font-extrabold text-teal-300 truncate mt-0.5">${liveAdminDashboardData.birthdaysCount}</h3>
                     </div>
 
-                    <div onclick="openAdminCardInline('offering_record', 'Offering Record')" class="premium-stat-card p-2.5 sm:p-3 rounded-xl border border-emerald-500/25 hover:border-emerald-400 cursor-pointer transition">
+                    <div onclick="openAdminCardInline('offering_record', 'Offering Record')" class="premium-stat-card p-3 rounded-xl border border-emerald-500/25 hover:border-emerald-400 cursor-pointer transition">
                         <span class="text-[9px] sm:text-[10px] uppercase text-gray-400 font-semibold block truncate">Offering Rec.</span>
-                        <h3 id="adminCardOfferingRec" class="text-[11px] sm:text-sm font-extrabold text-emerald-300 truncate mt-0.5">${formatNaira(liveAdminDashboardData.offeringRecord)}</h3>
+                        <h3 id="adminCardOfferingRec" class="text-xs sm:text-sm font-extrabold text-emerald-300 truncate mt-0.5">${formatNaira(liveAdminDashboardData.offeringRecord)}</h3>
                     </div>
-                    <div onclick="openAdminCardInline('tithe_record', 'Tithe Record')" class="premium-stat-card p-2.5 sm:p-3 rounded-xl border border-amber-500/25 hover:border-amber-400 cursor-pointer transition">
+                    <div onclick="openAdminCardInline('tithe_record', 'Tithe Record')" class="premium-stat-card p-3 rounded-xl border border-amber-500/25 hover:border-amber-400 cursor-pointer transition">
                         <span class="text-[9px] sm:text-[10px] uppercase text-gray-400 font-semibold block truncate">Tithe Record</span>
-                        <h3 id="adminCardTitheRec" class="text-[11px] sm:text-sm font-extrabold text-amber-300 truncate mt-0.5">${formatNaira(liveAdminDashboardData.titheRecord)}</h3>
+                        <h3 id="adminCardTitheRec" class="text-xs sm:text-sm font-extrabold text-amber-300 truncate mt-0.5">${formatNaira(liveAdminDashboardData.titheRecord)}</h3>
                     </div>
-                    <div onclick="openAdminCardInline('seed_record', 'Seed Record')" class="premium-stat-card p-2.5 sm:p-3 rounded-xl border border-lime-500/25 hover:border-lime-400 cursor-pointer transition">
+                    <div onclick="openAdminCardInline('seed_record', 'Seed Record')" class="premium-stat-card p-3 rounded-xl border border-lime-500/25 hover:border-lime-400 cursor-pointer transition">
                         <span class="text-[9px] sm:text-[10px] uppercase text-gray-400 font-semibold block truncate">Seed Record</span>
-                        <h3 id="adminCardSeedRec" class="text-[11px] sm:text-sm font-extrabold text-lime-300 truncate mt-0.5">${formatNaira(liveAdminDashboardData.seedRecord)}</h3>
+                        <h3 id="adminCardSeedRec" class="text-xs sm:text-sm font-extrabold text-lime-300 truncate mt-0.5">${formatNaira(liveAdminDashboardData.seedRecord)}</h3>
                     </div>
 
-                    <div onclick="openAdminCardInline('program_record', 'Program Record')" class="premium-stat-card p-2.5 sm:p-3 rounded-xl border border-violet-500/25 hover:border-violet-400 cursor-pointer transition">
+                    <div onclick="openAdminCardInline('program_record', 'Program Record')" class="premium-stat-card p-3 rounded-xl border border-violet-500/25 hover:border-violet-400 cursor-pointer transition">
                         <span class="text-[9px] sm:text-[10px] uppercase text-gray-400 font-semibold block truncate">Program Rec.</span>
-                        <h3 id="adminCardProgramRec" class="text-[11px] sm:text-sm font-extrabold text-violet-300 truncate mt-0.5">${formatNaira(liveAdminDashboardData.programRecord)}</h3>
+                        <h3 id="adminCardProgramRec" class="text-xs sm:text-sm font-extrabold text-violet-300 truncate mt-0.5">${formatNaira(liveAdminDashboardData.programRecord)}</h3>
                     </div>
-                    <div onclick="openAdminCardInline('maintenance_record', 'Maintenance Record')" class="premium-stat-card p-2.5 sm:p-3 rounded-xl border border-orange-500/25 hover:border-orange-400 cursor-pointer transition">
+                    <div onclick="openAdminCardInline('maintenance_record', 'Maintenance Record')" class="premium-stat-card p-3 rounded-xl border border-orange-500/25 hover:border-orange-400 cursor-pointer transition">
                         <span class="text-[9px] sm:text-[10px] uppercase text-gray-400 font-semibold block truncate">Maintenance</span>
-                        <h3 id="adminCardMaintenance" class="text-[11px] sm:text-sm font-extrabold text-orange-300 truncate mt-0.5">${formatNaira(liveAdminDashboardData.maintenanceRecord)}</h3>
+                        <h3 id="adminCardMaintenance" class="text-xs sm:text-sm font-extrabold text-orange-300 truncate mt-0.5">${formatNaira(liveAdminDashboardData.maintenanceRecord)}</h3>
                     </div>
-                    <div onclick="openAdminCardInline('building_offering', 'Building Offering')" class="premium-stat-card p-2.5 sm:p-3 rounded-xl border border-sky-500/25 hover:border-sky-400 cursor-pointer transition">
+                    <div onclick="openAdminCardInline('building_offering', 'Building Offering')" class="premium-stat-card p-3 rounded-xl border border-sky-500/25 hover:border-sky-400 cursor-pointer transition">
                         <span class="text-[9px] sm:text-[10px] uppercase text-gray-400 font-semibold block truncate">Building Off.</span>
-                        <h3 id="adminCardBuildingOff" class="text-[11px] sm:text-sm font-extrabold text-sky-300 truncate mt-0.5">${formatNaira(liveAdminDashboardData.buildingOffering)}</h3>
+                        <h3 id="adminCardBuildingOff" class="text-xs sm:text-sm font-extrabold text-sky-300 truncate mt-0.5">${formatNaira(liveAdminDashboardData.buildingOffering)}</h3>
                     </div>
 
-                    <div onclick="openAdminCardInline('welfare_record', 'Welfare Record')" class="premium-stat-card p-2.5 sm:p-3 rounded-xl border border-red-500/25 hover:border-red-400 cursor-pointer transition">
+                    <div onclick="openAdminCardInline('welfare_record', 'Welfare Record')" class="premium-stat-card p-3 rounded-xl border border-red-500/25 hover:border-red-400 cursor-pointer transition">
                         <span class="text-[9px] sm:text-[10px] uppercase text-gray-400 font-semibold block truncate">Welfare Rec.</span>
-                        <h3 id="adminCardWelfareRec" class="text-[11px] sm:text-sm font-extrabold text-red-300 truncate mt-0.5">${formatNaira(liveAdminDashboardData.welfareRecord)}</h3>
+                        <h3 id="adminCardWelfareRec" class="text-xs sm:text-sm font-extrabold text-red-300 truncate mt-0.5">${formatNaira(liveAdminDashboardData.welfareRecord)}</h3>
                     </div>
-                    <div onclick="openAdminCardInline('welfare_offering', 'Welfare Offering')" class="premium-stat-card p-2.5 sm:p-3 rounded-xl border border-emerald-500/25 hover:border-emerald-400 cursor-pointer transition">
+                    <div onclick="openAdminCardInline('welfare_offering', 'Welfare Offering')" class="premium-stat-card p-3 rounded-xl border border-emerald-500/25 hover:border-emerald-400 cursor-pointer transition">
                         <span class="text-[9px] sm:text-[10px] uppercase text-gray-400 font-semibold block truncate">Welfare Off.</span>
-                        <h3 id="adminCardWelfareOffering" class="text-[11px] sm:text-sm font-extrabold text-emerald-300 truncate mt-0.5">${formatNaira(liveAdminDashboardData.welfareOffering)}</h3>
+                        <h3 id="adminCardWelfareOffering" class="text-xs sm:text-sm font-extrabold text-emerald-300 truncate mt-0.5">${formatNaira(liveAdminDashboardData.welfareOffering)}</h3>
                     </div>
-                    <div onclick="switchAdminView('workers')" class="premium-stat-card p-2.5 sm:p-3 rounded-xl border border-purple-500/25 hover:border-purple-400 cursor-pointer transition">
+                    <div onclick="switchAdminView('workers')" class="premium-stat-card p-3 rounded-xl border border-purple-500/25 hover:border-purple-400 cursor-pointer transition">
                         <span class="text-[9px] sm:text-[10px] uppercase text-gray-400 font-semibold block truncate">Workers</span>
-                        <h3 class="text-[11px] sm:text-sm font-extrabold text-purple-300 truncate mt-0.5">Open Unit</h3>
+                        <h3 class="text-xs sm:text-sm font-extrabold text-purple-300 truncate mt-0.5">Open Unit</h3>
                     </div>
                 </div>
 
                 <!-- INLINE CARD ITEMS & CLICKABLE ITEM FULL DETAIL -->
-                <div id="adminInlineCardPanel" class="hidden card-bg p-4 sm:p-5 rounded-2xl border border-amber-500/30 space-y-3"></div>
+                <div id="adminInlineCardPanel" class="hidden card-bg p-5 rounded-2xl border border-amber-500/30 space-y-3"></div>
 
-                <div class="card-bg p-4 sm:p-5 rounded-2xl border border-white/10 w-full max-w-full">
+                <div class="card-bg p-5 rounded-2xl border border-white/10">
                     <h3 class="text-sm font-bold text-white mb-3">Ministry Financial Summary</h3>
-                    <div class="h-56 w-full">
+                    <div class="h-56">
                         <canvas id="adminFinancialChartCanvas"></canvas>
                     </div>
                 </div>
@@ -1729,16 +1712,16 @@
 
             if (selectedAdminInlineItem) {
                 panel.innerHTML = `
-                    <div class="flex items-center justify-between border-b border-white/10 pb-2.5 gap-2">
-                        <div class="flex items-center space-x-2 min-w-0">
-                            <button type="button" onclick="selectedAdminInlineItem = null; renderAdminInlineCardPanel();" class="bg-white/10 hover:bg-white/15 text-white px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center space-x-1 shrink-0">
+                    <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
+                        <div class="flex items-center space-x-2.5">
+                            <button type="button" onclick="selectedAdminInlineItem = null; renderAdminInlineCardPanel();" class="bg-white/10 hover:bg-white/15 text-white px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center space-x-1">
                                 <i class="fa-solid fa-arrow-left"></i><span>Back</span>
                             </button>
-                            <h4 class="text-sm font-bold text-amber-300 truncate">${selectedAdminInlineItem.title}</h4>
+                            <h4 class="text-sm font-bold text-amber-300">${selectedAdminInlineItem.title}</h4>
                         </div>
-                        <span class="text-[11px] font-mono text-gray-400 shrink-0">${selectedAdminInlineItem.date || ''}</span>
+                        <span class="text-[11px] font-mono text-gray-400">${selectedAdminInlineItem.date || ''}</span>
                     </div>
-                    <div class="p-4 rounded-xl bg-black/40 border border-white/10 text-xs text-gray-200 whitespace-pre-line break-words">
+                    <div class="p-4 rounded-xl bg-black/40 border border-white/10 text-xs text-gray-200 whitespace-pre-line">
                         ${selectedAdminInlineItem.details || 'No extra details.'}
                         ${typeof selectedAdminInlineItem.amount === 'number' ? `\n\nAmount: ${formatNaira(selectedAdminInlineItem.amount)}` : ''}
                     </div>
@@ -1759,11 +1742,11 @@
                 <div class="divide-y divide-white/5 text-xs max-h-72 overflow-y-auto">
                     ${items.length > 0 ? items.map((it, idx) => `
                         <button type="button" onclick="selectAdminInlineItem(${idx})" class="w-full py-2.5 px-2 text-left hover:bg-white/5 rounded-lg flex items-center justify-between gap-3">
-                            <div class="min-w-0">
-                                <p class="font-bold text-white truncate">${it.title}</p>
+                            <div>
+                                <p class="font-bold text-white">${it.title}</p>
                                 <p class="text-[10px] text-gray-400 font-mono">${it.date || ''}</p>
                             </div>
-                            <span class="font-bold text-emerald-300 shrink-0">${typeof it.amount === 'number' ? formatNaira(it.amount) : 'View →'}</span>
+                            <span class="font-bold text-emerald-300">${typeof it.amount === 'number' ? formatNaira(it.amount) : 'View →'}</span>
                         </button>
                     `).join('') : '<p class="py-4 text-center text-gray-400">No items found for this card yet.</p>'}
                 </div>
@@ -1779,7 +1762,7 @@
             const stored = getStoredLogosList();
 
             main.innerHTML = `
-                <div class="card-bg p-5 sm:p-6 rounded-2xl border border-amber-500/30 space-y-5 max-w-xl">
+                <div class="card-bg p-6 rounded-2xl border border-amber-500/30 space-y-5 max-w-xl">
                     <div class="flex items-center space-x-3 border-b border-white/10 pb-3">
                         <button type="button" onclick="adminGoBack()" class="bg-white/10 hover:bg-white/15 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5">
                             <i class="fa-solid fa-arrow-left"></i><span>Back</span>
@@ -1791,7 +1774,7 @@
                         <div id="logoUploadPreviewBox" data-pending-logo="${getActiveCustomLogoUrl()}" class="w-20 h-20 rounded-full overflow-hidden border-2 border-amber-400 bg-black flex items-center justify-center shrink-0">
                             ${getActiveCustomLogoUrl() ? `<img src="${getActiveCustomLogoUrl()}" class="w-full h-full object-cover">` : `<span class="text-xs text-gray-400">Default</span>`}
                         </div>
-                        <div class="space-y-2 min-w-0">
+                        <div class="space-y-2">
                             <input type="file" id="adminLogoFileInput" accept="image/*" onchange="handleAdminLogoFileSelected(event)" class="hidden">
                             <button type="button" onclick="document.getElementById('adminLogoFileInput').click()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-xs font-bold">
                                 <i class="fa-solid fa-upload mr-1.5"></i>Upload from Phone Storage
@@ -1886,7 +1869,7 @@
             });
 
             main.innerHTML = `
-                <div class="card-bg p-5 sm:p-6 rounded-2xl border border-emerald-500/30 space-y-5">
+                <div class="card-bg p-6 rounded-2xl border border-emerald-500/30 space-y-5">
                     <div class="flex items-center space-x-3 border-b border-white/10 pb-3">
                         <button type="button" onclick="adminGoBack()" class="bg-white/10 hover:bg-white/15 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5">
                             <i class="fa-solid fa-arrow-left"></i><span>Back</span>
@@ -1913,77 +1896,15 @@
             activeFellowshipGroupName = fellowshipName;
             expandedFellowshipMemberId = null;
             fellowshipMembersCache = await fetchFellowshipGroupMembers(fellowshipName);
-            renderFellowshipGroupDetailPanel(true);
+            renderFellowshipGroupDetailPanel();
         }
 
-        function renderFellowshipMemberCardsHtml(filtered, grpLeaders) {
-            if (!filtered.length) {
-                return '<p class="py-4 text-center text-gray-400">No matching members in this group.</p>';
-            }
-            return filtered.map(m => {
-                const isOpen = expandedFellowshipMemberId === m.id;
-                const isLeader = grpLeaders.leaderId === m.id;
-                const isVice = grpLeaders.viceId === m.id;
-                const choice = selectedFellowshipRoleChoice[m.id] || 'group leader';
-                return `
-                    <div class="p-3 rounded-xl bg-black/30 border border-white/10 space-y-2.5">
-                        <div onclick="expandedFellowshipMemberId = expandedFellowshipMemberId === '${m.id}' ? null : '${m.id}'; renderFellowshipGroupDetailPanel(false);" class="flex items-center justify-between gap-2 cursor-pointer">
-                            <div class="min-w-0">
-                                <p class="font-bold text-white break-words">${m.full_name}
-                                    ${isLeader ? '<span class="ml-2 px-2 py-0.5 rounded bg-amber-500/25 text-amber-300 text-[10px]">Group Leader</span>' : ''}
-                                    ${isVice ? '<span class="ml-2 px-2 py-0.5 rounded bg-purple-500/25 text-purple-300 text-[10px]">Group Vice</span>' : ''}
-                                </p>
-                                <p class="text-[11px] text-gray-400">Phone: ${m.phone || 'N/A'} • WhatsApp: ${m.whatsapp || 'N/A'}</p>
-                            </div>
-                            <i class="fa-solid ${isOpen ? 'fa-chevron-up' : 'fa-chevron-down'} text-gray-400 shrink-0"></i>
-                        </div>
-
-                        <div class="${isOpen ? '' : 'hidden'} pt-2 border-t border-white/10 flex flex-wrap items-center gap-2.5">
-                            <select onchange="selectedFellowshipRoleChoice['${m.id}'] = this.value" class="bg-black/60 border border-white/15 rounded-lg px-3 py-2 text-xs text-white">
-                                <option value="group leader" ${choice === 'group leader' ? 'selected' : ''}>group leader</option>
-                                <option value="group vice" ${choice === 'group vice' ? 'selected' : ''}>group vice</option>
-                                <option value="remove as a group leader" ${choice === 'remove as a group leader' ? 'selected' : ''}>remove as a group leader</option>
-                                <option value="remove as a group vice" ${choice === 'remove as a group vice' ? 'selected' : ''}>remove as a group vice</option>
-                            </select>
-                            <button type="button" onclick="applyFellowshipLeadershipChoice('${activeFellowshipGroupName}', '${m.id}', '${(m.full_name || '').replace(/'/g, "\\'")}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-lg text-xs">
-                                Proceed
-                            </button>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        function filterFellowshipGroupMembersInPlace() {
-            const listEl = document.getElementById('fellowshipGroupMembersList');
-            const countEl = document.getElementById('fellowshipGroupCountLabel');
-            if (!listEl || !activeFellowshipGroupName) return;
-            const q = (document.getElementById('fellowshipMemberSearch')?.value || '').trim().toLowerCase();
-            const filtered = q
-                ? fellowshipMembersCache.filter(m =>
-                    (m.full_name || '').toLowerCase().includes(q) ||
-                    (m.phone || '').toLowerCase().includes(q) ||
-                    (m.whatsapp || '').toLowerCase().includes(q)
-                )
-                : fellowshipMembersCache;
-            const leaderMap = getGroupLeadershipMap();
-            const grpLeaders = leaderMap[activeFellowshipGroupName] || { leaderId: null, viceId: null };
-            if (countEl) countEl.innerText = `${activeFellowshipGroupName} (${filtered.length})`;
-            listEl.innerHTML = renderFellowshipMemberCardsHtml(filtered, grpLeaders);
-        }
-
-        function renderFellowshipGroupDetailPanel(rebuildShell = true) {
+        function renderFellowshipGroupDetailPanel() {
             const panel = document.getElementById('fellowshipGroupDetailPanel');
             if (!panel || !activeFellowshipGroupName) return;
             panel.classList.remove('hidden');
 
-            const existingSearch = document.getElementById('fellowshipMemberSearch');
-            if (!rebuildShell && existingSearch) {
-                filterFellowshipGroupMembersInPlace();
-                return;
-            }
-
-            const q = (existingSearch?.value || '').trim().toLowerCase();
+            const q = (document.getElementById('fellowshipMemberSearch')?.value || '').trim().toLowerCase();
             const filtered = q
                 ? fellowshipMembersCache.filter(m =>
                     (m.full_name || '').toLowerCase().includes(q) ||
@@ -2002,13 +1923,44 @@
                             <button type="button" onclick="activeFellowshipGroupName = null; document.getElementById('fellowshipGroupDetailPanel').classList.add('hidden');" class="bg-white/10 hover:bg-white/15 text-white px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center space-x-1">
                                 <i class="fa-solid fa-arrow-left"></i><span>Back</span>
                             </button>
-                            <h4 id="fellowshipGroupCountLabel" class="text-sm font-bold text-amber-300">${activeFellowshipGroupName} (${filtered.length})</h4>
+                            <h4 class="text-sm font-bold text-amber-300">${activeFellowshipGroupName} (${filtered.length})</h4>
                         </div>
-                        <input type="text" id="fellowshipMemberSearch" value="${q}" oninput="filterFellowshipGroupMembersInPlace()" placeholder="Search name, phone, WhatsApp..." class="w-full sm:w-64 bg-black/50 border border-white/15 rounded-lg px-3.5 py-2 text-xs text-white">
+                        <input type="text" id="fellowshipMemberSearch" value="${q}" oninput="renderFellowshipGroupDetailPanel()" placeholder="Search name, phone, WhatsApp..." class="w-full sm:w-64 bg-black/50 border border-white/15 rounded-lg px-3.5 py-2 text-xs text-white">
                     </div>
 
-                    <div id="fellowshipGroupMembersList" class="space-y-2 text-xs">
-                        ${renderFellowshipMemberCardsHtml(filtered, grpLeaders)}
+                    <div class="space-y-2 text-xs">
+                        ${filtered.length > 0 ? filtered.map(m => {
+                            const isOpen = expandedFellowshipMemberId === m.id;
+                            const isLeader = grpLeaders.leaderId === m.id;
+                            const isVice = grpLeaders.viceId === m.id;
+                            const choice = selectedFellowshipRoleChoice[m.id] || 'group leader';
+                            return `
+                                <div class="p-3 rounded-xl bg-black/30 border border-white/10 space-y-2.5">
+                                    <div onclick="expandedFellowshipMemberId = expandedFellowshipMemberId === '${m.id}' ? null : '${m.id}'; renderFellowshipGroupDetailPanel();" class="flex items-center justify-between gap-2 cursor-pointer">
+                                        <div>
+                                            <p class="font-bold text-white">${m.full_name}
+                                                ${isLeader ? '<span class="ml-2 px-2 py-0.5 rounded bg-amber-500/25 text-amber-300 text-[10px]">Group Leader</span>' : ''}
+                                                ${isVice ? '<span class="ml-2 px-2 py-0.5 rounded bg-purple-500/25 text-purple-300 text-[10px]">Group Vice</span>' : ''}
+                                            </p>
+                                            <p class="text-[11px] text-gray-400">Phone: ${m.phone || 'N/A'} • WhatsApp: ${m.whatsapp || 'N/A'}</p>
+                                        </div>
+                                        <i class="fa-solid ${isOpen ? 'fa-chevron-up' : 'fa-chevron-down'} text-gray-400"></i>
+                                    </div>
+
+                                    <div class="${isOpen ? '' : 'hidden'} pt-2 border-t border-white/10 flex flex-wrap items-center gap-2.5">
+                                        <select onchange="selectedFellowshipRoleChoice['${m.id}'] = this.value" class="bg-black/60 border border-white/15 rounded-lg px-3 py-2 text-xs text-white">
+                                            <option value="group leader" ${choice === 'group leader' ? 'selected' : ''}>group leader</option>
+                                            <option value="group vice" ${choice === 'group vice' ? 'selected' : ''}>group vice</option>
+                                            <option value="remove as a group leader" ${choice === 'remove as a group leader' ? 'selected' : ''}>remove as a group leader</option>
+                                            <option value="remove as a group vice" ${choice === 'remove as a group vice' ? 'selected' : ''}>remove as a group vice</option>
+                                        </select>
+                                        <button type="button" onclick="applyFellowshipLeadershipChoice('${activeFellowshipGroupName}', '${m.id}', '${(m.full_name || '').replace(/'/g, "\\'")}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-lg text-xs">
+                                            Proceed
+                                        </button>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('') : '<p class="py-4 text-center text-gray-400">No matching members in this group.</p>'}
                     </div>
                 </div>
             `;
@@ -2033,7 +1985,7 @@
 
             map[fellowshipName] = cur;
             saveGroupLeadershipMap(map);
-            renderFellowshipGroupDetailPanel(false);
+            renderFellowshipGroupDetailPanel();
             showModal('Role Updated', `${memberName} — action "${action}" applied for ${fellowshipName}.`);
         }
 
@@ -2047,7 +1999,7 @@
             const workers = all.filter(m => m.is_worker || (m.assigned_department && m.assigned_department !== 'None'));
 
             main.innerHTML = `
-                <div class="card-bg p-5 sm:p-6 rounded-2xl border border-purple-500/30 space-y-4">
+                <div class="card-bg p-6 rounded-2xl border border-purple-500/30 space-y-4">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-3">
                         <div class="flex items-center space-x-3">
                             <button type="button" onclick="${isMemberPortal ? "switchMemberView('dashboard')" : "adminGoBack()"}" class="bg-white/10 hover:bg-white/15 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5">
@@ -2079,9 +2031,9 @@
 
             container.innerHTML = filtered.length > 0 ? filtered.map(w => `
                 <div class="p-3 rounded-xl bg-black/30 border border-white/10 space-y-2">
-                    <button type="button" onclick="const d = document.getElementById('wDetail-${w.id}'); d.classList.toggle('hidden');" class="w-full flex items-center justify-between text-left font-bold text-white gap-2">
-                        <span class="truncate">${w.full_name}</span>
-                        <span class="text-purple-300 text-[11px] shrink-0">${w.assigned_department || 'Worker'}</span>
+                    <button type="button" onclick="const d = document.getElementById('wDetail-${w.id}'); d.classList.toggle('hidden');" class="w-full flex items-center justify-between text-left font-bold text-white">
+                        <span>${w.full_name}</span>
+                        <span class="text-purple-300 text-[11px]">${w.assigned_department || 'Worker'}</span>
                     </button>
                     <div id="wDetail-${w.id}" class="hidden pt-2 border-t border-white/10 text-gray-300 space-y-1">
                         <p><strong>Department:</strong> ${w.assigned_department || 'Worker'}</p>
@@ -2101,7 +2053,7 @@
             const state = getLocalWorkersLeadershipState();
 
             main.innerHTML = `
-                <div class="card-bg p-5 sm:p-6 rounded-2xl border border-indigo-500/30 space-y-4 max-w-xl">
+                <div class="card-bg p-6 rounded-2xl border border-indigo-500/30 space-y-4 max-w-xl">
                     <div class="flex items-center space-x-3 border-b border-white/10 pb-3">
                         <button type="button" onclick="adminGoBack()" class="bg-white/10 hover:bg-white/15 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5">
                             <i class="fa-solid fa-arrow-left"></i><span>Back</span>
@@ -2148,7 +2100,7 @@
             expandedAdminDutyMemberId = null;
 
             main.innerHTML = `
-                <div class="card-bg p-5 sm:p-6 rounded-2xl border border-amber-500/30 space-y-4">
+                <div class="card-bg p-6 rounded-2xl border border-amber-500/30 space-y-4">
                     <div class="flex items-center space-x-3 border-b border-white/10 pb-3">
                         <button type="button" onclick="adminGoBack()" class="bg-white/10 hover:bg-white/15 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5">
                             <i class="fa-solid fa-arrow-left"></i><span>Back</span>
@@ -2171,12 +2123,12 @@
                 const assigned = map[String(m.id)]?.duties || [];
                 return `
                     <div class="p-3.5 rounded-xl bg-black/30 border border-white/10 space-y-3">
-                        <div onclick="expandedAdminDutyMemberId = expandedAdminDutyMemberId === '${m.id}' ? null : '${m.id}'; renderAdminAssignDutiesList();" class="flex items-center justify-between cursor-pointer gap-2">
-                            <div class="min-w-0">
-                                <p class="text-sm font-bold text-white truncate">${m.full_name}</p>
-                                <p class="text-[11px] text-amber-300 break-words">${assigned.length > 0 ? assigned.join(', ') : 'No duties assigned'}</p>
+                        <div onclick="expandedAdminDutyMemberId = expandedAdminDutyMemberId === '${m.id}' ? null : '${m.id}'; renderAdminAssignDutiesList();" class="flex items-center justify-between cursor-pointer">
+                            <div>
+                                <p class="text-sm font-bold text-white">${m.full_name}</p>
+                                <p class="text-[11px] text-amber-300">${assigned.length > 0 ? assigned.join(', ') : 'No duties assigned'}</p>
                             </div>
-                            <i class="fa-solid ${isOpen ? 'fa-chevron-up' : 'fa-chevron-down'} text-gray-400 shrink-0"></i>
+                            <i class="fa-solid ${isOpen ? 'fa-chevron-up' : 'fa-chevron-down'} text-gray-400"></i>
                         </div>
                         <div class="${isOpen ? '' : 'hidden'} pt-2 border-t border-white/10 space-y-3">
                             <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
@@ -2214,7 +2166,7 @@
             try { banks = JSON.parse(localStorage.getItem('ocm_admin_bank_accounts') || '[]'); } catch (e) {}
 
             main.innerHTML = `
-                <div class="card-bg p-5 sm:p-6 rounded-2xl border border-cyan-500/30 space-y-5 max-w-xl">
+                <div class="card-bg p-6 rounded-2xl border border-cyan-500/30 space-y-5 max-w-xl">
                     <div class="flex items-center space-x-3 border-b border-white/10 pb-3">
                         <button type="button" onclick="adminGoBack()" class="bg-white/10 hover:bg-white/15 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5">
                             <i class="fa-solid fa-arrow-left"></i><span>Back</span>
@@ -2265,7 +2217,7 @@
 
             if (view === 'admin-settings-theme') {
                 main.innerHTML = `
-                    <div class="card-bg p-5 sm:p-6 rounded-2xl border border-amber-500/30 space-y-4 max-w-md">
+                    <div class="card-bg p-6 rounded-2xl border border-amber-500/30 space-y-4 max-w-md">
                         <div class="flex items-center space-x-3 border-b border-white/10 pb-3">
                             <button type="button" onclick="adminGoBack()" class="bg-white/10 hover:bg-white/15 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5">
                                 <i class="fa-solid fa-arrow-left"></i><span>Back</span>
@@ -2281,7 +2233,7 @@
                 `;
             } else if (view === 'admin-settings-templates') {
                 main.innerHTML = `
-                    <div class="card-bg p-5 sm:p-6 rounded-2xl border border-blue-500/30 space-y-4 max-w-md">
+                    <div class="card-bg p-6 rounded-2xl border border-blue-500/30 space-y-4 max-w-md">
                         <div class="flex items-center space-x-3 border-b border-white/10 pb-3">
                             <button type="button" onclick="adminGoBack()" class="bg-white/10 hover:bg-white/15 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5">
                                 <i class="fa-solid fa-arrow-left"></i><span>Back</span>
@@ -2296,7 +2248,7 @@
                 `;
             } else {
                 main.innerHTML = `
-                    <div class="card-bg p-5 sm:p-6 rounded-2xl border border-emerald-500/30 space-y-4 max-w-md">
+                    <div class="card-bg p-6 rounded-2xl border border-emerald-500/30 space-y-4 max-w-md">
                         <div class="flex items-center space-x-3 border-b border-white/10 pb-3">
                             <button type="button" onclick="adminGoBack()" class="bg-white/10 hover:bg-white/15 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5">
                                 <i class="fa-solid fa-arrow-left"></i><span>Back</span>
@@ -2318,7 +2270,7 @@
             const main = document.getElementById('mainAdminContent');
             if (!main) return;
             main.innerHTML = `
-                <div class="card-bg p-5 sm:p-6 rounded-2xl border border-rose-500/30 space-y-5">
+                <div class="card-bg p-6 rounded-2xl border border-rose-500/30 space-y-5">
                     <div class="flex items-center space-x-3 border-b border-white/10 pb-3">
                         <button type="button" onclick="adminGoBack()" class="bg-white/10 hover:bg-white/15 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5">
                             <i class="fa-solid fa-arrow-left"></i><span>Back</span>
@@ -2333,7 +2285,7 @@
                             </label>
                         `).join('')}
                     </div>
-                    <div class="flex flex-wrap gap-3">
+                    <div class="flex gap-3">
                         <button type="button" onclick="startResetSelected()" class="bg-rose-600 hover:bg-rose-700 text-white font-bold px-5 py-2.5 rounded-lg text-xs">Reset Selected</button>
                         <button type="button" onclick="startResetAll()" class="bg-red-700 hover:bg-red-800 text-white font-bold px-5 py-2.5 rounded-lg text-xs">Reset All</button>
                     </div>
@@ -2394,7 +2346,7 @@
             expandedDirectoryMemberId = null;
 
             main.innerHTML = `
-                <div class="card-bg p-5 sm:p-6 rounded-2xl border border-blue-500/30 space-y-4">
+                <div class="card-bg p-6 rounded-2xl border border-blue-500/30 space-y-4">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-3">
                         <div class="flex items-center space-x-3">
                             <button type="button" onclick="adminGoBack()" class="bg-white/10 hover:bg-white/15 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5">
@@ -2427,15 +2379,15 @@
                 const grp = inferFellowshipFromMember(m);
                 return `
                     <div class="p-3 rounded-xl bg-black/30 border border-white/10 space-y-2">
-                        <div onclick="expandedDirectoryMemberId = expandedDirectoryMemberId === '${m.id}' ? null : '${m.id}'; renderAllMembersRows();" class="flex items-center justify-between cursor-pointer gap-2">
-                            <div class="min-w-0">
-                                <p class="font-bold text-white truncate">${m.full_name}</p>
+                        <div onclick="expandedDirectoryMemberId = expandedDirectoryMemberId === '${m.id}' ? null : '${m.id}'; renderAllMembersRows();" class="flex items-center justify-between cursor-pointer">
+                            <div>
+                                <p class="font-bold text-white">${m.full_name}</p>
                                 <p class="text-[11px] text-gray-400">Phone: ${m.phone || 'N/A'} • WhatsApp: ${m.whatsapp || 'N/A'} • ${grp}</p>
                             </div>
-                            <i class="fa-solid ${isOpen ? 'fa-chevron-up' : 'fa-chevron-down'} text-gray-400 shrink-0"></i>
+                            <i class="fa-solid ${isOpen ? 'fa-chevron-up' : 'fa-chevron-down'} text-gray-400"></i>
                         </div>
-                        <div class="${isOpen ? '' : 'hidden'} pt-2 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-gray-300">
-                            <div class="min-w-0">
+                        <div class="${isOpen ? '' : 'hidden'} pt-2 border-t border-white/10 flex items-center justify-between text-gray-300">
+                            <div>
                                 <p><strong>State of Origin:</strong> ${m.state || 'N/A'}</p>
                                 <p><strong>State of Residence:</strong> ${m.residence_state || 'N/A'}</p>
                                 <p><strong>Address:</strong> ${m.address || 'N/A'}</p>
@@ -2479,8 +2431,8 @@
             const container = document.getElementById('appContainer');
 
             container.innerHTML = `
-                <div class="flex min-h-dvh w-full max-w-full overflow-x-hidden relative">
-                    <aside id="memberSidebar" class="fixed inset-y-0 left-0 z-50 w-56 max-w-[80vw] sidebar-glass transform -translate-x-full transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-auto flex flex-col shadow-2xl shrink-0">
+                <div class="flex h-screen overflow-hidden relative">
+                    <aside id="memberSidebar" class="fixed inset-y-0 left-0 z-50 w-56 sidebar-glass transform -translate-x-full transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-auto flex flex-col shadow-2xl">
                         <div class="p-4 border-b border-white/10 flex items-center space-x-3">
                             <div class="js-app-logo-slot shrink-0" data-logo-size="w-9 h-9">${getLogoHtml("w-9 h-9")}</div>
                             <div class="min-w-0">
@@ -2506,21 +2458,21 @@
                         </nav>
                     </aside>
 
-                    <div class="flex-1 flex flex-col min-w-0 w-full max-w-full overflow-x-hidden">
-                        <header class="card-bg border-b border-white/10 h-16 flex items-center justify-between px-3 sm:px-6 z-40 shrink-0">
-                            <div class="flex items-center space-x-2 sm:space-x-3 min-w-0">
-                                <button type="button" data-sidebar-toggle="true" onclick="toggleMemberSidebar(event)" class="lg:hidden text-gray-300 hover:text-white p-1 shrink-0">
-                                    <i class="fa-solid fa-bars text-lg"></i>
+                    <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+                        <header class="card-bg border-b border-white/10 h-16 flex items-center justify-between px-4 sm:px-6 z-40">
+                            <div class="flex items-center space-x-3">
+                                <button type="button" data-sidebar-toggle="true" onclick="toggleMemberSidebar(event)" class="lg:hidden text-gray-300 hover:text-white">
+                                    <i class="fa-solid fa-bars text-xl"></i>
                                 </button>
-                                <button type="button" onclick="renderLoginPage()" class="bg-white/10 hover:bg-white/15 text-amber-300 px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1 shrink-0">
+                                <button type="button" onclick="renderLoginPage()" class="bg-white/10 hover:bg-white/15 text-amber-300 px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1">
                                     <i class="fa-solid fa-arrow-left"></i><span>Back</span>
                                 </button>
-                                <h2 class="text-sm sm:text-lg font-bold text-white truncate">Member Dashboard</h2>
+                                <h2 class="text-base sm:text-lg font-bold text-white truncate">Member Dashboard</h2>
                             </div>
                             <span class="text-xs text-gray-300 truncate">${m.full_name}</span>
                         </header>
 
-                        <main id="mainMemberContent" class="flex-1 p-3 sm:p-6 space-y-4 sm:space-y-5 w-full max-w-full overflow-x-hidden">
+                        <main id="mainMemberContent" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
                             ${leadership ? `
                             <button type="button" onclick="openLeadershipDashboard('${leadership.fellowshipName}', '${leadership.roleType}', 'member')" class="w-full sm:w-auto bg-amber-600 hover:bg-amber-700 text-black font-extrabold px-5 py-3 rounded-xl text-xs shadow-lg flex items-center space-x-2">
                                 <i class="fa-solid fa-crown"></i>
@@ -2528,18 +2480,18 @@
                             </button>
                             ` : ''}
 
-                            <div class="grid grid-cols-3 gap-2 sm:gap-3 w-full">
-                                <div class="premium-stat-card p-2.5 sm:p-3.5 rounded-xl border border-blue-500/25">
-                                    <span class="text-[9px] sm:text-[10px] uppercase text-gray-400">Fellowship</span>
-                                    <h3 class="text-[11px] sm:text-sm font-bold text-blue-300 mt-1 truncate">${fellowshipName}</h3>
+                            <div class="grid grid-cols-3 gap-3">
+                                <div class="premium-stat-card p-3.5 rounded-xl border border-blue-500/25">
+                                    <span class="text-[10px] uppercase text-gray-400">Fellowship</span>
+                                    <h3 class="text-xs sm:text-sm font-bold text-blue-300 mt-1 truncate">${fellowshipName}</h3>
                                 </div>
-                                <div class="premium-stat-card p-2.5 sm:p-3.5 rounded-xl border border-amber-500/25">
-                                    <span class="text-[9px] sm:text-[10px] uppercase text-gray-400">Department</span>
-                                    <h3 class="text-[11px] sm:text-sm font-bold text-amber-300 mt-1 truncate">${m.assigned_department || 'None'}</h3>
+                                <div class="premium-stat-card p-3.5 rounded-xl border border-amber-500/25">
+                                    <span class="text-[10px] uppercase text-gray-400">Department</span>
+                                    <h3 class="text-xs sm:text-sm font-bold text-amber-300 mt-1 truncate">${m.assigned_department || 'None'}</h3>
                                 </div>
-                                <div class="premium-stat-card p-2.5 sm:p-3.5 rounded-xl border border-emerald-500/25">
-                                    <span class="text-[9px] sm:text-[10px] uppercase text-gray-400">Member ID</span>
-                                    <h3 class="text-[11px] sm:text-sm font-bold text-emerald-300 mt-1 truncate">${m.member_id || 'N/A'}</h3>
+                                <div class="premium-stat-card p-3.5 rounded-xl border border-emerald-500/25">
+                                    <span class="text-[10px] uppercase text-gray-400">Member ID</span>
+                                    <h3 class="text-xs sm:text-sm font-bold text-emerald-300 mt-1 truncate">${m.member_id || 'N/A'}</h3>
                                 </div>
                             </div>
                         </main>
@@ -2663,12 +2615,12 @@
             const container = document.getElementById('appContainer');
 
             const backTargetBtn = portalMode === 'admin'
-                ? `<button type="button" onclick="switchAdminView('fellowships')" class="bg-white/10 hover:bg-white/15 text-white px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1 shrink-0"><i class="fa-solid fa-arrow-left"></i><span>Back</span></button>`
-                : `<button type="button" onclick="renderMemberDashboardShell()" class="bg-white/10 hover:bg-white/15 text-white px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1 shrink-0"><i class="fa-solid fa-arrow-left"></i><span>Back</span></button>`;
+                ? `<button type="button" onclick="switchAdminView('fellowships')" class="bg-white/10 hover:bg-white/15 text-white px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1"><i class="fa-solid fa-arrow-left"></i><span>Back</span></button>`
+                : `<button type="button" onclick="renderMemberDashboardShell()" class="bg-white/10 hover:bg-white/15 text-white px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1"><i class="fa-solid fa-arrow-left"></i><span>Back</span></button>`;
 
             container.innerHTML = `
-                <div class="flex min-h-dvh w-full max-w-full overflow-x-hidden relative">
-                    <aside id="leaderSidebar" class="fixed inset-y-0 left-0 z-50 w-56 max-w-[80vw] sidebar-glass transform -translate-x-full transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-auto flex flex-col shadow-2xl shrink-0">
+                <div class="flex h-screen overflow-hidden relative">
+                    <aside id="leaderSidebar" class="fixed inset-y-0 left-0 z-50 w-56 sidebar-glass transform -translate-x-full transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-auto flex flex-col shadow-2xl">
                         <div class="p-4 border-b border-white/10 flex items-center space-x-3">
                             <div class="js-app-logo-slot shrink-0" data-logo-size="w-9 h-9">${getLogoHtml("w-9 h-9")}</div>
                             <div class="min-w-0">
@@ -2704,21 +2656,21 @@
                         </nav>
                     </aside>
 
-                    <div class="flex-1 flex flex-col min-w-0 w-full max-w-full overflow-x-hidden">
-                        <header class="card-bg border-b border-white/10 h-16 flex items-center justify-between px-3 sm:px-6 z-40 shrink-0">
-                            <div class="flex items-center space-x-2 sm:space-x-3 min-w-0">
-                                <button type="button" data-sidebar-toggle="true" onclick="toggleLeaderSidebar(event)" class="lg:hidden text-gray-300 hover:text-white p-1 shrink-0">
-                                    <i class="fa-solid fa-bars text-lg"></i>
+                    <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+                        <header class="card-bg border-b border-white/10 h-16 flex items-center justify-between px-4 sm:px-6 z-40">
+                            <div class="flex items-center space-x-3">
+                                <button type="button" data-sidebar-toggle="true" onclick="toggleLeaderSidebar(event)" class="lg:hidden text-gray-300 hover:text-white">
+                                    <i class="fa-solid fa-bars text-xl"></i>
                                 </button>
                                 ${backTargetBtn}
-                                <button type="button" onclick="leadershipGoBack()" class="bg-white/10 hover:bg-white/15 text-amber-300 px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1 shrink-0">
+                                <button type="button" onclick="leadershipGoBack()" class="bg-white/10 hover:bg-white/15 text-amber-300 px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1">
                                     <i class="fa-solid fa-arrow-left"></i><span>Prev</span>
                                 </button>
-                                <h2 class="text-xs sm:text-base font-bold text-amber-400 truncate">${roleType} — ${fellowshipName}</h2>
+                                <h2 class="text-sm sm:text-base font-bold text-amber-400 truncate">${roleType} — ${fellowshipName}</h2>
                             </div>
                         </header>
 
-                        <main id="mainLeaderContent" class="flex-1 p-3 sm:p-6 space-y-4 sm:space-y-5 w-full max-w-full overflow-x-hidden"></main>
+                        <main id="mainLeaderContent" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5"></main>
                     </div>
                 </div>
             `;
@@ -2741,7 +2693,7 @@
             if (subView === 'leader-default-dues') {
                 const curRate = getGlobalDefaultDues();
                 main.innerHTML = `
-                    <div class="card-bg p-5 sm:p-6 rounded-2xl border border-amber-500/30 space-y-4 max-w-md">
+                    <div class="card-bg p-6 rounded-2xl border border-amber-500/30 space-y-4 max-w-md">
                         <div class="flex items-center space-x-3 border-b border-white/10 pb-3">
                             <button type="button" onclick="leadershipGoBack()" class="bg-white/10 hover:bg-white/15 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1"><i class="fa-solid fa-arrow-left"></i><span>Back</span></button>
                             <h3 class="text-base font-bold text-amber-400">Dues Default Amount</h3>
@@ -2762,7 +2714,7 @@
             if (subView === 'leader-theme') {
                 const cfg = getAdminSettings();
                 main.innerHTML = `
-                    <div class="card-bg p-5 sm:p-6 rounded-2xl border border-purple-500/30 space-y-3 max-w-md">
+                    <div class="card-bg p-6 rounded-2xl border border-purple-500/30 space-y-3 max-w-md">
                         <button type="button" onclick="leadershipGoBack()" class="bg-white/10 px-3 py-1.5 rounded-lg text-xs text-white font-semibold"><i class="fa-solid fa-arrow-left mr-1"></i>Back</button>
                         <button type="button" onclick="saveAdminSettings({ theme: 'midnight' }); navigateLeadershipSubView('leader-theme', false);" class="w-full p-3 rounded-xl border text-left text-xs ${cfg.theme === 'midnight' ? 'border-blue-400 bg-blue-600/20 text-white font-bold' : 'border-white/10 bg-black/30 text-gray-300'}">Deep Navy Midnight</button>
                         <button type="button" onclick="saveAdminSettings({ theme: 'emerald' }); navigateLeadershipSubView('leader-theme', false);" class="w-full p-3 rounded-xl border text-left text-xs ${cfg.theme === 'emerald' ? 'border-emerald-400 bg-emerald-600/20 text-white font-bold' : 'border-white/10 bg-black/30 text-gray-300'}">Royal Emerald</button>
@@ -2774,7 +2726,7 @@
 
             if (subView === 'leader-sound') {
                 main.innerHTML = `
-                    <div class="card-bg p-5 sm:p-6 rounded-2xl border border-emerald-500/30 space-y-3 max-w-md">
+                    <div class="card-bg p-6 rounded-2xl border border-emerald-500/30 space-y-3 max-w-md">
                         <button type="button" onclick="leadershipGoBack()" class="bg-white/10 px-3 py-1.5 rounded-lg text-xs text-white font-semibold"><i class="fa-solid fa-arrow-left mr-1"></i>Back</button>
                         <select id="leaderSoundSelect" class="w-full bg-black/50 border border-white/15 rounded-lg px-3.5 py-2.5 text-sm text-white">
                             ${MEMBER_NOTIFICATION_SOUNDS.map(s => `<option value="${s.id}">${s.label}</option>`).join('')}
@@ -2787,7 +2739,7 @@
 
             if (subView === 'assign-excos' || subView === 'monitor-excos') {
                 main.innerHTML = `
-                    <div class="card-bg p-5 sm:p-6 rounded-2xl border border-amber-500/30 space-y-4">
+                    <div class="card-bg p-6 rounded-2xl border border-amber-500/30 space-y-4">
                         <div class="flex items-center space-x-3 border-b border-white/10 pb-3">
                             <button type="button" onclick="leadershipGoBack()" class="bg-white/10 px-3 py-1.5 rounded-lg text-xs text-white font-semibold"><i class="fa-solid fa-arrow-left mr-1"></i>Back</button>
                             <h3 class="text-base font-bold text-amber-300">${subView === 'assign-excos' ? 'Assign Excos' : 'Monitor Excos'} — ${fellowshipName}</h3>
@@ -2800,7 +2752,7 @@
 
             if (subView === 'send-message') {
                 main.innerHTML = `
-                    <div class="card-bg p-5 sm:p-6 rounded-2xl border border-blue-500/30 space-y-4 max-w-lg">
+                    <div class="card-bg p-6 rounded-2xl border border-blue-500/30 space-y-4 max-w-lg">
                         <div class="flex items-center space-x-3 border-b border-white/10 pb-3">
                             <button type="button" onclick="leadershipGoBack()" class="bg-white/10 px-3 py-1.5 rounded-lg text-xs text-white font-semibold"><i class="fa-solid fa-arrow-left mr-1"></i>Back</button>
                             <h3 class="text-base font-bold text-blue-300">Send Message to ${fellowshipName}</h3>
@@ -2815,15 +2767,15 @@
             if (subView === 'card-group-inflow') {
                 const allDues = getAllDuesPaymentsLedger().filter(p => p.fellowshipName === fellowshipName);
                 main.innerHTML = `
-                    <div class="card-bg p-5 sm:p-6 rounded-2xl border border-emerald-500/30 space-y-4">
+                    <div class="card-bg p-6 rounded-2xl border border-emerald-500/30 space-y-4">
                         <div class="flex items-center space-x-3 border-b border-white/10 pb-3">
                             <button type="button" onclick="leadershipGoBack()" class="bg-white/10 px-3 py-1.5 rounded-lg text-xs text-white font-semibold"><i class="fa-solid fa-arrow-left mr-1"></i>Back</button>
                             <h3 class="text-base font-bold text-emerald-400">Group Inflow: ${formatNaira(stats.groupInflow)}</h3>
                         </div>
                         <p class="text-xs text-gray-300">Total Dues (${formatNaira(stats.totalDues)}) + Levy Paid (${formatNaira(stats.levyPaidTotal)}) = <strong class="text-emerald-300">${formatNaira(stats.groupInflow)}</strong></p>
                         <div class="space-y-2 text-xs">
-                            ${allDues.map(d => `<div class="p-3 rounded-xl bg-black/30 border border-white/10 flex justify-between gap-2"><span>Dues: ${d.memberName}</span><span>${formatNaira(d.amount)} • ${String(d.paidAt || '').slice(0, 10)}</span></div>`).join('')}
-                            ${stats.levyPayments.map(lp => `<div class="p-3 rounded-xl bg-black/30 border border-white/10 flex justify-between gap-2"><span>Levy (${lp.levyName}): ${lp.memberName}</span><span>${formatNaira(lp.amount)} • ${lp.date || ''}</span></div>`).join('')}
+                            ${allDues.map(d => `<div class="p-3 rounded-xl bg-black/30 border border-white/10 flex justify-between"><span>Dues: ${d.memberName}</span><span>${formatNaira(d.amount)} • ${String(d.paidAt || '').slice(0, 10)}</span></div>`).join('')}
+                            ${stats.levyPayments.map(lp => `<div class="p-3 rounded-xl bg-black/30 border border-white/10 flex justify-between"><span>Levy (${lp.levyName}): ${lp.memberName}</span><span>${formatNaira(lp.amount)} • ${lp.date || ''}</span></div>`).join('')}
                         </div>
                     </div>
                 `;
@@ -2832,7 +2784,7 @@
 
             if (subView === 'card-group-balance') {
                 main.innerHTML = `
-                    <div class="card-bg p-5 sm:p-6 rounded-2xl border border-cyan-500/30 space-y-4">
+                    <div class="card-bg p-6 rounded-2xl border border-cyan-500/30 space-y-4">
                         <button type="button" onclick="leadershipGoBack()" class="bg-white/10 px-3 py-1.5 rounded-lg text-xs text-white font-semibold"><i class="fa-solid fa-arrow-left mr-1"></i>Back</button>
                         <h3 class="text-base font-bold text-cyan-300">Group Balance: ${formatNaira(stats.groupBalance)}</h3>
                         <p class="text-xs text-gray-300">Group Inflow (${formatNaira(stats.groupInflow)}) − Group Expenses (${formatNaira(stats.groupExpensesTotal)}) = <strong class="text-cyan-300">${formatNaira(stats.groupBalance)}</strong></p>
@@ -2843,11 +2795,11 @@
 
             if (subView === 'card-group-expenses') {
                 main.innerHTML = `
-                    <div class="card-bg p-5 sm:p-6 rounded-2xl border border-rose-500/30 space-y-4">
+                    <div class="card-bg p-6 rounded-2xl border border-rose-500/30 space-y-4">
                         <button type="button" onclick="leadershipGoBack()" class="bg-white/10 px-3 py-1.5 rounded-lg text-xs text-white font-semibold"><i class="fa-solid fa-arrow-left mr-1"></i>Back</button>
                         <h3 class="text-base font-bold text-rose-400">Group Expenses (${formatNaira(stats.groupExpensesTotal)})</h3>
                         <div class="space-y-2 text-xs">
-                            ${stats.groupExpensesList.length > 0 ? stats.groupExpensesList.map(ex => `<div class="p-3 rounded-xl bg-black/30 border border-white/10 flex justify-between gap-2"><span>${ex.detail} (${ex.date})</span><strong class="text-rose-300">${formatNaira(ex.amount)}</strong></div>`).join('') : '<p class="text-gray-400">No group expenses recorded yet.</p>'}
+                            ${stats.groupExpensesList.length > 0 ? stats.groupExpensesList.map(ex => `<div class="p-3 rounded-xl bg-black/30 border border-white/10 flex justify-between"><span>${ex.detail} (${ex.date})</span><strong class="text-rose-300">${formatNaira(ex.amount)}</strong></div>`).join('') : '<p class="text-gray-400">No group expenses recorded yet.</p>'}
                         </div>
                     </div>
                 `;
@@ -2856,7 +2808,7 @@
 
             if (subView === 'card-project-levy') {
                 main.innerHTML = `
-                    <div class="card-bg p-5 sm:p-6 rounded-2xl border border-purple-500/30 space-y-4">
+                    <div class="card-bg p-6 rounded-2xl border border-purple-500/30 space-y-4">
                         <button type="button" onclick="leadershipGoBack()" class="bg-white/10 px-3 py-1.5 rounded-lg text-xs text-white font-semibold"><i class="fa-solid fa-arrow-left mr-1"></i>Back</button>
                         <h3 class="text-base font-bold text-purple-300">Group Project Levy (${formatNaira(stats.totalProjectLevy)})</h3>
                         <form onsubmit="addGroupProjectLevyEntry(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs bg-black/30 p-4 rounded-xl border border-white/10">
@@ -2866,7 +2818,7 @@
                             <button type="submit" class="sm:col-span-3 bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 rounded-lg">Add Project Levy</button>
                         </form>
                         <div class="space-y-2 text-xs">
-                            ${stats.levies.map(l => `<div class="p-3 rounded-xl bg-black/30 border border-white/10 flex justify-between gap-2"><div><p class="font-bold text-white">${l.name}</p><p class="text-gray-400">${l.detail || ''} • ${l.date}</p></div><strong class="text-purple-300">${formatNaira(l.amount)}</strong></div>`).join('')}
+                            ${stats.levies.map(l => `<div class="p-3 rounded-xl bg-black/30 border border-white/10 flex justify-between"><div><p class="font-bold text-white">${l.name}</p><p class="text-gray-400">${l.detail || ''} • ${l.date}</p></div><strong class="text-purple-300">${formatNaira(l.amount)}</strong></div>`).join('')}
                         </div>
                     </div>
                 `;
@@ -2876,7 +2828,7 @@
             if (subView === 'card-levy-paid' || subView === 'card-levy-unpaid') {
                 const isPaidView = subView === 'card-levy-paid';
                 main.innerHTML = `
-                    <div class="card-bg p-5 sm:p-6 rounded-2xl border border-amber-500/30 space-y-4">
+                    <div class="card-bg p-6 rounded-2xl border border-amber-500/30 space-y-4">
                         <button type="button" onclick="leadershipGoBack()" class="bg-white/10 px-3 py-1.5 rounded-lg text-xs text-white font-semibold"><i class="fa-solid fa-arrow-left mr-1"></i>Back</button>
                         <h3 class="text-base font-bold ${isPaidView ? 'text-emerald-400' : 'text-red-400'}">${isPaidView ? 'Levy Paid' : 'Levy Unpaid'}</h3>
                         <div class="space-y-2 text-xs">
@@ -2892,7 +2844,7 @@
                                     const statusText = diff > 0
                                         ? `Over Paid: ${formatNaira(diff)}`
                                         : (diff < 0 ? `Balance to Pay: ${formatNaira(Math.abs(diff))}` : 'Paid Complete');
-                                    return `<div class="p-3 rounded-xl bg-black/30 border border-white/10 flex justify-between gap-2"><span><strong>${m.full_name}</strong> — ${lev.name}</span><span class="font-bold">${statusText}</span></div>`;
+                                    return `<div class="p-3 rounded-xl bg-black/30 border border-white/10 flex justify-between"><span><strong>${m.full_name}</strong> — ${lev.name}</span><span class="font-bold">${statusText}</span></div>`;
                                 }).join('');
                             }).join('') : '<p class="text-gray-400">No project levies created yet.</p>'}
                         </div>
@@ -2903,7 +2855,7 @@
 
             if (subView === 'card-dues-arrears') {
                 main.innerHTML = `
-                    <div class="card-bg p-5 sm:p-6 rounded-2xl border border-red-500/30 space-y-4">
+                    <div class="card-bg p-6 rounded-2xl border border-red-500/30 space-y-4">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-3">
                             <div class="flex items-center space-x-3">
                                 <button type="button" onclick="leadershipGoBack()" class="bg-white/10 px-3 py-1.5 rounded-lg text-xs text-white font-semibold"><i class="fa-solid fa-arrow-left mr-1"></i>Back</button>
@@ -2921,7 +2873,7 @@
             if (subView === 'card-bank-backup') {
                 const txns = getGroupBankBackupTransactions(fellowshipName);
                 main.innerHTML = `
-                    <div class="card-bg p-5 sm:p-6 rounded-2xl border border-sky-500/30 space-y-4">
+                    <div class="card-bg p-6 rounded-2xl border border-sky-500/30 space-y-4">
                         <button type="button" onclick="leadershipGoBack()" class="bg-white/10 px-3 py-1.5 rounded-lg text-xs text-white font-semibold"><i class="fa-solid fa-arrow-left mr-1"></i>Back</button>
                         <h3 class="text-base font-bold text-sky-300">Bank Backup (${fellowshipName})</h3>
                         <form onsubmit="addGroupBankBackupTxn(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 text-xs bg-black/30 p-4 rounded-xl border border-white/10">
@@ -2936,11 +2888,11 @@
                         <div class="space-y-2 text-xs">
                             ${txns.map(t => `
                                 <div class="p-3 rounded-xl bg-black/30 border border-white/10 flex items-center justify-between gap-2">
-                                    <div class="min-w-0">
-                                        <p class="font-bold text-white truncate">${t.type}: ${formatNaira(t.amount)}</p>
-                                        <p class="text-gray-400 truncate">${t.detail} • ${t.date}</p>
+                                    <div>
+                                        <p class="font-bold text-white">${t.type}: ${formatNaira(t.amount)}</p>
+                                        <p class="text-gray-400">${t.detail} • ${t.date}</p>
                                     </div>
-                                    <button type="button" onclick="shareBankTxnToWhatsApp('${t.type}', '${formatNaira(t.amount)}', '${(t.detail || '').replace(/'/g, "\\'")}', '${t.date}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-lg text-xs shrink-0">
+                                    <button type="button" onclick="shareBankTxnToWhatsApp('${t.type}', '${formatNaira(t.amount)}', '${(t.detail || '').replace(/'/g, "\\'")}', '${t.date}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-lg text-xs">
                                         <i class="fa-brands fa-whatsapp mr-1"></i>Share
                                     </button>
                                 </div>
@@ -2953,7 +2905,7 @@
 
             if (subView === 'card-group-member') {
                 main.innerHTML = `
-                    <div class="card-bg p-5 sm:p-6 rounded-2xl border border-blue-500/30 space-y-4">
+                    <div class="card-bg p-6 rounded-2xl border border-blue-500/30 space-y-4">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-3">
                             <div class="flex items-center space-x-3">
                                 <button type="button" onclick="leadershipGoBack()" class="bg-white/10 px-3 py-1.5 rounded-lg text-xs text-white font-semibold"><i class="fa-solid fa-arrow-left mr-1"></i>Back</button>
@@ -2970,7 +2922,7 @@
 
             if (subView === 'card-meeting-attendance') {
                 main.innerHTML = `
-                    <div class="card-bg p-5 sm:p-6 rounded-2xl border border-teal-500/30 space-y-4">
+                    <div class="card-bg p-6 rounded-2xl border border-teal-500/30 space-y-4">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-3">
                             <div class="flex items-center space-x-3">
                                 <button type="button" onclick="leadershipGoBack()" class="bg-white/10 px-3 py-1.5 rounded-lg text-xs text-white font-semibold"><i class="fa-solid fa-arrow-left mr-1"></i>Back</button>
@@ -2987,53 +2939,53 @@
 
             // Default Leadership Home Cards Grid
             main.innerHTML = `
-                <div class="grid grid-cols-3 gap-2 sm:gap-3.5 w-full">
-                    <div onclick="navigateLeadershipSubView('card-group-inflow')" class="premium-stat-card p-2.5 sm:p-3 rounded-xl border border-emerald-500/25 hover:border-emerald-400 cursor-pointer transition">
+                <div class="grid grid-cols-3 gap-2.5 sm:gap-3.5">
+                    <div onclick="navigateLeadershipSubView('card-group-inflow')" class="premium-stat-card p-3 rounded-xl border border-emerald-500/25 hover:border-emerald-400 cursor-pointer transition">
                         <span class="text-[9px] sm:text-[10px] uppercase text-gray-400 block truncate">Group Inflow</span>
-                        <h3 class="text-[11px] sm:text-sm font-extrabold text-emerald-400 truncate mt-0.5">${formatNaira(stats.groupInflow)}</h3>
+                        <h3 class="text-xs sm:text-sm font-extrabold text-emerald-400 truncate mt-0.5">${formatNaira(stats.groupInflow)}</h3>
                     </div>
-                    <div onclick="navigateLeadershipSubView('card-group-expenses')" class="premium-stat-card p-2.5 sm:p-3 rounded-xl border border-rose-500/25 hover:border-rose-400 cursor-pointer transition">
+                    <div onclick="navigateLeadershipSubView('card-group-expenses')" class="premium-stat-card p-3 rounded-xl border border-rose-500/25 hover:border-rose-400 cursor-pointer transition">
                         <span class="text-[9px] sm:text-[10px] uppercase text-gray-400 block truncate">Group Expenses</span>
-                        <h3 class="text-[11px] sm:text-sm font-extrabold text-rose-400 truncate mt-0.5">${formatNaira(stats.groupExpensesTotal)}</h3>
+                        <h3 class="text-xs sm:text-sm font-extrabold text-rose-400 truncate mt-0.5">${formatNaira(stats.groupExpensesTotal)}</h3>
                     </div>
-                    <div onclick="navigateLeadershipSubView('card-group-balance')" class="premium-stat-card p-2.5 sm:p-3 rounded-xl border border-cyan-500/25 hover:border-cyan-400 cursor-pointer transition">
+                    <div onclick="navigateLeadershipSubView('card-group-balance')" class="premium-stat-card p-3 rounded-xl border border-cyan-500/25 hover:border-cyan-400 cursor-pointer transition">
                         <span class="text-[9px] sm:text-[10px] uppercase text-gray-400 block truncate">Group Balance</span>
-                        <h3 class="text-[11px] sm:text-sm font-extrabold text-cyan-300 truncate mt-0.5">${formatNaira(stats.groupBalance)}</h3>
+                        <h3 class="text-xs sm:text-sm font-extrabold text-cyan-300 truncate mt-0.5">${formatNaira(stats.groupBalance)}</h3>
                     </div>
 
-                    <div onclick="navigateLeadershipSubView('card-group-inflow')" class="premium-stat-card p-2.5 sm:p-3 rounded-xl border border-blue-500/25 hover:border-blue-400 cursor-pointer transition">
+                    <div onclick="navigateLeadershipSubView('card-group-inflow')" class="premium-stat-card p-3 rounded-xl border border-blue-500/25 hover:border-blue-400 cursor-pointer transition">
                         <span class="text-[9px] sm:text-[10px] uppercase text-gray-400 block truncate">Group Total Dues</span>
-                        <h3 class="text-[11px] sm:text-sm font-extrabold text-blue-300 truncate mt-0.5">${formatNaira(stats.totalDues)}</h3>
+                        <h3 class="text-xs sm:text-sm font-extrabold text-blue-300 truncate mt-0.5">${formatNaira(stats.totalDues)}</h3>
                     </div>
-                    <div onclick="navigateLeadershipSubView('card-project-levy')" class="premium-stat-card p-2.5 sm:p-3 rounded-xl border border-purple-500/25 hover:border-purple-400 cursor-pointer transition">
+                    <div onclick="navigateLeadershipSubView('card-project-levy')" class="premium-stat-card p-3 rounded-xl border border-purple-500/25 hover:border-purple-400 cursor-pointer transition">
                         <span class="text-[9px] sm:text-[10px] uppercase text-gray-400 block truncate">Group Project Levy</span>
-                        <h3 class="text-[11px] sm:text-sm font-extrabold text-purple-300 truncate mt-0.5">${formatNaira(stats.totalProjectLevy)}</h3>
+                        <h3 class="text-xs sm:text-sm font-extrabold text-purple-300 truncate mt-0.5">${formatNaira(stats.totalProjectLevy)}</h3>
                     </div>
-                    <div onclick="navigateLeadershipSubView('card-levy-paid')" class="premium-stat-card p-2.5 sm:p-3 rounded-xl border border-emerald-500/25 hover:border-emerald-400 cursor-pointer transition">
+                    <div onclick="navigateLeadershipSubView('card-levy-paid')" class="premium-stat-card p-3 rounded-xl border border-emerald-500/25 hover:border-emerald-400 cursor-pointer transition">
                         <span class="text-[9px] sm:text-[10px] uppercase text-gray-400 block truncate">Levy Paid</span>
-                        <h3 class="text-[11px] sm:text-sm font-extrabold text-emerald-300 truncate mt-0.5">${formatNaira(stats.levyPaidTotal)}</h3>
+                        <h3 class="text-xs sm:text-sm font-extrabold text-emerald-300 truncate mt-0.5">${formatNaira(stats.levyPaidTotal)}</h3>
                     </div>
 
-                    <div onclick="navigateLeadershipSubView('card-levy-unpaid')" class="premium-stat-card p-2.5 sm:p-3 rounded-xl border border-amber-500/25 hover:border-amber-400 cursor-pointer transition">
+                    <div onclick="navigateLeadershipSubView('card-levy-unpaid')" class="premium-stat-card p-3 rounded-xl border border-amber-500/25 hover:border-amber-400 cursor-pointer transition">
                         <span class="text-[9px] sm:text-[10px] uppercase text-gray-400 block truncate">Levy Unpaid</span>
-                        <h3 class="text-[11px] sm:text-sm font-extrabold text-amber-300 truncate mt-0.5">${formatNaira(stats.levyUnpaidTotal)}</h3>
+                        <h3 class="text-xs sm:text-sm font-extrabold text-amber-300 truncate mt-0.5">${formatNaira(stats.levyUnpaidTotal)}</h3>
                     </div>
-                    <div onclick="navigateLeadershipSubView('card-dues-arrears')" class="premium-stat-card p-2.5 sm:p-3 rounded-xl border border-red-500/25 hover:border-red-400 cursor-pointer transition">
+                    <div onclick="navigateLeadershipSubView('card-dues-arrears')" class="premium-stat-card p-3 rounded-xl border border-red-500/25 hover:border-red-400 cursor-pointer transition">
                         <span class="text-[9px] sm:text-[10px] uppercase text-gray-400 block truncate">Group Dues Arrears</span>
-                        <h3 class="text-[11px] sm:text-sm font-extrabold text-red-400 truncate mt-0.5">${formatNaira(stats.totalDuesArrears)}</h3>
+                        <h3 class="text-xs sm:text-sm font-extrabold text-red-400 truncate mt-0.5">${formatNaira(stats.totalDuesArrears)}</h3>
                     </div>
-                    <div onclick="navigateLeadershipSubView('card-bank-backup')" class="premium-stat-card p-2.5 sm:p-3 rounded-xl border border-sky-500/25 hover:border-sky-400 cursor-pointer transition">
+                    <div onclick="navigateLeadershipSubView('card-bank-backup')" class="premium-stat-card p-3 rounded-xl border border-sky-500/25 hover:border-sky-400 cursor-pointer transition">
                         <span class="text-[9px] sm:text-[10px] uppercase text-gray-400 block truncate">Bank Backup</span>
-                        <h3 class="text-[11px] sm:text-sm font-extrabold text-sky-300 truncate mt-0.5">${getGroupBankBackupTransactions(fellowshipName).length} Txn(s)</h3>
+                        <h3 class="text-xs sm:text-sm font-extrabold text-sky-300 truncate mt-0.5">${getGroupBankBackupTransactions(fellowshipName).length} Txn(s)</h3>
                     </div>
 
-                    <div onclick="navigateLeadershipSubView('card-group-member')" class="premium-stat-card p-2.5 sm:p-3 rounded-xl border border-indigo-500/25 hover:border-indigo-400 cursor-pointer transition">
+                    <div onclick="navigateLeadershipSubView('card-group-member')" class="premium-stat-card p-3 rounded-xl border border-indigo-500/25 hover:border-indigo-400 cursor-pointer transition">
                         <span class="text-[9px] sm:text-[10px] uppercase text-gray-400 block truncate">Group Member</span>
-                        <h3 class="text-[11px] sm:text-sm font-extrabold text-indigo-300 truncate mt-0.5">${members.length}</h3>
+                        <h3 class="text-xs sm:text-sm font-extrabold text-indigo-300 truncate mt-0.5">${members.length}</h3>
                     </div>
-                    <div onclick="navigateLeadershipSubView('card-meeting-attendance')" class="premium-stat-card p-2.5 sm:p-3 rounded-xl border border-teal-500/25 hover:border-teal-400 cursor-pointer transition">
+                    <div onclick="navigateLeadershipSubView('card-meeting-attendance')" class="premium-stat-card p-3 rounded-xl border border-teal-500/25 hover:border-teal-400 cursor-pointer transition">
                         <span class="text-[9px] sm:text-[10px] uppercase text-gray-400 block truncate">Meeting Attendance</span>
-                        <h3 class="text-[11px] sm:text-sm font-extrabold text-teal-300 truncate mt-0.5">Open</h3>
+                        <h3 class="text-xs sm:text-sm font-extrabold text-teal-300 truncate mt-0.5">Open</h3>
                     </div>
                 </div>
             `;
@@ -3105,12 +3057,12 @@
                 const isOpen = expandedLeaderDuesMemberId === r.member.id;
                 return `
                     <div class="p-3 rounded-xl bg-black/30 border border-white/10 space-y-2">
-                        <div onclick="expandedLeaderDuesMemberId = expandedLeaderDuesMemberId === '${r.member.id}' ? null : '${r.member.id}'; renderLeaderArrearsRows();" class="flex items-center justify-between cursor-pointer gap-2">
-                            <div class="min-w-0">
-                                <p class="font-bold text-white truncate">${r.member.full_name}</p>
+                        <div onclick="expandedLeaderDuesMemberId = expandedLeaderDuesMemberId === '${r.member.id}' ? null : '${r.member.id}'; renderLeaderArrearsRows();" class="flex items-center justify-between cursor-pointer">
+                            <div>
+                                <p class="font-bold text-white">${r.member.full_name}</p>
                                 <p class="text-[11px] text-gray-400">Dues Paid: <strong class="text-emerald-300">${r.pct}%</strong> • Arrears: <strong class="text-red-400">${formatNaira(r.arrearsAmt)}</strong></p>
                             </div>
-                            <i class="fa-solid ${isOpen ? 'fa-chevron-up' : 'fa-chevron-down'} text-gray-400 shrink-0"></i>
+                            <i class="fa-solid ${isOpen ? 'fa-chevron-up' : 'fa-chevron-down'} text-gray-400"></i>
                         </div>
                         <div class="${isOpen ? '' : 'hidden'} pt-2 border-t border-white/10 grid grid-cols-2 sm:grid-cols-3 gap-2">
                             ${r.monthsDetail.map(md => `
@@ -3142,9 +3094,9 @@
 
             box.innerHTML = filtered.map(m => `
                 <div class="p-3 rounded-xl bg-black/30 border border-white/10 space-y-1.5">
-                    <button type="button" onclick="const el = document.getElementById('lmProf-${m.id}'); el.classList.toggle('hidden');" class="w-full flex items-center justify-between font-bold text-white text-left gap-2">
-                        <span class="truncate">${m.full_name}</span>
-                        <span class="text-gray-400 text-[11px] shrink-0">${m.phone || ''}</span>
+                    <button type="button" onclick="const el = document.getElementById('lmProf-${m.id}'); el.classList.toggle('hidden');" class="w-full flex items-center justify-between font-bold text-white text-left">
+                        <span>${m.full_name}</span>
+                        <span class="text-gray-400 text-[11px]">${m.phone || ''}</span>
                     </button>
                     <div id="lmProf-${m.id}" class="hidden pt-2 border-t border-white/10 text-gray-300 space-y-1">
                         <p><strong>Phone:</strong> ${m.phone || 'N/A'}</p>
@@ -3179,9 +3131,9 @@
 
                 return `
                     <div class="p-3 rounded-xl bg-black/30 border border-white/10 space-y-2">
-                        <div onclick="expandedLeaderAttMemberId = expandedLeaderAttMemberId === '${m.id}' ? null : '${m.id}'; renderLeaderAttRows();" class="flex items-center justify-between cursor-pointer gap-2">
-                            <span class="font-bold text-white truncate">${m.full_name}</span>
-                            <span class="font-bold text-teal-300 shrink-0">${pct}% Present</span>
+                        <div onclick="expandedLeaderAttMemberId = expandedLeaderAttMemberId === '${m.id}' ? null : '${m.id}'; renderLeaderAttRows();" class="flex items-center justify-between cursor-pointer">
+                            <span class="font-bold text-white">${m.full_name}</span>
+                            <span class="font-bold text-teal-300">${pct}% Present</span>
                         </div>
                         <div class="${isOpen ? '' : 'hidden'} pt-2 border-t border-white/10 space-y-1 text-gray-300">
                             <p><strong>Attended:</strong> ${presentDays.map(d => d.meetingDate).join(', ') || 'None'}</p>
