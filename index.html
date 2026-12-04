@@ -31,6 +31,13 @@
             color: #f9f9fa;
             font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
         }
+        input, textarea, select {
+            position: relative;
+            z-index: 1;
+            pointer-events: auto;
+            user-select: text;
+            -webkit-user-select: text;
+        }
         .card-bg {
             background: linear-gradient(180deg, rgba(20, 30, 58, 0.92) 0%, rgba(12, 19, 39, 0.96) 100%);
             border: 1px solid rgba(255, 255, 255, 0.08);
@@ -222,7 +229,8 @@
         const SUPABASE_ANON_KEY = "sb_publishable_3jzku7vSLCqz5Bw8BYO0uw_5FhrbAir";
         const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-        const FELLOWSHIP_GROUPS = ['Men Fellowship', 'Women Fellowship', 'Youth Fellowship'];
+        const FELLOWSHIP_GROUPS = ['Men Fellowship', 'Women Fellowship', 'Youth Fellowship', 'Children Fellowship'];
+        const WORKER_DEPARTMENTS = ['Choir', 'Sanitation', 'Security', 'Technical', 'Usher', 'Children Teacher', 'Tenth Maker'];
         const GROUP_EXCO_ROLES = ['Vice', 'PRO', 'Treasurer', 'Secretary', 'Dues Collector'];
         const ASSIGNABLE_DUTIES_LIST = [
             'Testimonies', 'Service attendance', 'children attendance', 'first timers',
@@ -237,6 +245,45 @@
             "Kwara", "Lagos", "Nasarawa", "Niger", "Ogun", "Ondo", "Osun", "Oyo",
             "Plateau", "Rivers", "Sokoto", "Taraba", "Yobe", "Zamfara", "FCT (Abuja)"
         ];
+        const STATE_LGAS_MAP = {
+            "Abia": ["Aba North", "Aba South", "Arochukwu", "Bende", "Ikwuano", "Isiala Ngwa North", "Isiala Ngwa South", "Isuikwuato", "Obi Ngwa", "Ohafia", "Osisioma", "Ugwunagbo", "Ukwa East", "Ukwa West", "Umuahia North", "Umuahia South", "Umu Nneochi"],
+            "Adamawa": ["Demsa", "Fufore", "Ganye", "Gayuk", "Gombi", "Grie", "Hong", "Jada", "Lamurde", "Madagali", "Maiha", "Mayo-Belwa", "Michika", "Mubi North", "Mubi South", "Numan", "Shelleng", "Song", "Toungo", "Yola North", "Yola South"],
+            "Akwa Ibom": ["Abak", "Eastern Obolo", "Eket", "Esit Eket", "Essien Udim", "Etim Ekpo", "Etinan", "Ibeno", "Ibesikpo Asutan", "Ibiono-Ibom", "Ika", "Ikono", "Ikot Abasi", "Ikot Ekpene", "Ini", "Itu", "Mbo", "Mkpat-Enin", "Nsit-Atai", "Nsit-Ibom", "Nsit-Ubium", "Obot Akara", "Okobo", "Onna", "Oron", "Oruk Anam", "Udung-Uko", "Ukanafun", "Uruan", "Urue-Offong/Oruko", "Uyo"],
+            "Anambra": ["Aguata", "Anambra East", "Anambra West", "Anaocha", "Awka North", "Awka South", "Ayamelum", "Dunukofia", "Ekwusigo", "Idemili North", "Idemili South", "Ihiala", "Njikoka", "Nnewi North", "Nnewi South", "Ogbaru", "Onitsha North", "Onitsha South", "Orumba North", "Orumba South", "Oyi"],
+            "Bauchi": ["Alkaleri", "Bauchi", "Bogoro", "Damban", "Darazo", "Dass", "Gamawa", "Ganjuwa", "Giade", "Itas/Gadau", "Jama'are", "Katagum", "Kirfi", "Misau", "Ningi", "Shira", "Tafawa Balewa", "Toro", "Warji", "Zaki"],
+            "Bayelsa": ["Brass", "Ekeremor", "Kolokuma/Opokuma", "Nembe", "Ogbia", "Sagbama", "Southern Ijaw", "Yenagoa"],
+            "Benue": ["Ado", "Agatu", "Apa", "Buruku", "Gboko", "Guma", "Gwer East", "Gwer West", "Katsina-Ala", "Konshisha", "Kwande", "Logo", "Makurdi", "Obi", "Ogbadibo", "Ohimini", "Oju", "Okpokwu", "Otukpo", "Tarka", "Ukum", "Ushongo", "Vandeikya"],
+            "Borno": ["Abadam", "Askira/Uba", "Bama", "Bayo", "Biu", "Chibok", "Damboa", "Dikwa", "Gubio", "Guzamala", "Gwoza", "Hawul", "Jere", "Kaga", "Kala/Balge", "Konduga", "Kukawa", "Kwaya Kusar", "Mafa", "Magumeri", "Maiduguri", "Marte", "Mobbar", "Monguno", "Ngala", "Nganzai", "Shani"],
+            "Cross River": ["Abi", "Akamkpa", "Akpabuyo", "Bakassi", "Bekwarra", "Biase", "Boki", "Calabar Municipal", "Calabar South", "Etung", "Ikom", "Obanliku", "Obubra", "Obudu", "Odukpani", "Ogoja", "Yakuur", "Yala"],
+            "Delta": ["Aniocha North", "Aniocha South", "Bomadi", "Burutu", "Ethiope East", "Ethiope West", "Ika North East", "Ika South", "Isoko North", "Isoko South", "Ndokwa East", "Ndokwa West", "Okpe", "Patani", "Sapele", "Udu", "Ughelli North", "Ughelli South", "Ukwuani", "Uvwie", "Warri North", "Warri South", "Warri South West"],
+            "Ebonyi": ["Abakaliki", "Afikpo North", "Afikpo South", "Ebonyi", "Ezza North", "Ezza South", "Ikwo", "Ishielu", "Ivo", "Izzi", "Ohaozara", "Ohaukwu", "Onicha"],
+            "Edo": ["Akoko-Edo", "Egor", "Esan Central", "Esan North-East", "Esan South-East", "Esan West", "Etsako Central", "Etsako East", "Etsako West", "Igueben", "Ikpoba-Okha", "Orhionmwon", "Oredo", "Ovia North-East", "Ovia South-West", "Owan East", "Owan West", "Uhunmwonde"],
+            "Ekiti": ["Ado Ekiti", "Efon", "Ekiti East", "Ekiti South-West", "Ekiti West", "Emure", "Gbonyin", "Ido Osi", "Ijero", "Ikere", "Ikole", "Ilejemeje", "Irepodun/Ifelodun", "Ise/Orun", "Moba", "Oye"],
+            "Enugu": ["Aninri", "Awgu", "Enugu East", "Enugu North", "Enugu South", "Ezeagu", "Igbo Etiti", "Igbo Eze North", "Igbo Eze South", "Isi Uzo", "Nkanu East", "Nkanu West", "Nsukka", "Oji River", "Udenu", "Udi", "Uzo-Uwani"],
+            "Gombe": ["Akko", "Balanga", "Billiri", "Dukku", "Funakaye", "Gombe", "Kaltungo", "Kwami", "Nafada", "Shongom", "Yamaltu/Deba"],
+            "Imo": ["Aboh Mbaise", "Ahiazu Mbaise", "Ehime Mbano", "Ezinihitte", "Ideato North", "Ideato South", "Ihitte/Uboma", "Ikeduru", "Isiala Mbano", "Isu", "Mbaitoli", "Ngor Okpala", "Njaba", "Nkwerre", "Nwangele", "Obowo", "Oguta", "Ohaji/Egbema", "Okigwe", "Orlu", "Orsu", "Oru East", "Oru West", "Owerri Municipal", "Owerri North", "Owerri West", "Unuimo"],
+            "Jigawa": ["Auyo", "Babura", "Biriniwa", "Birnin Kudu", "Buji", "Dutse", "Gagarawa", "Garki", "Gumel", "Guri", "Gwaram", "Gwiwa", "Hadejia", "Jahun", "Kafin Hausa", "Kazaure", "Kiri Kasama", "Kiyawa", "Maigatari", "Malam Madori", "Miga", "Ringim", "Roni", "Sule Tankarkar", "Taura", "Yankwashi"],
+            "Kaduna": ["Birnin Gwari", "Chikun", "Giwa", "Igabi", "Ikara", "Jaba", "Jema'a", "Kachia", "Kaduna North", "Kaduna South", "Kagarko", "Kajuru", "Kaura", "Kauru", "Kubau", "Kudan", "Lere", "Makarfi", "Sabon Gari", "Sanga", "Soba", "Zangon Kataf", "Zaria"],
+            "Kano": ["Ajingi", "Albasu", "Bagwai", "Bebeji", "Bichi", "Bunkure", "Dala", "Dambatta", "Dawakin Kudu", "Dawakin Tofa", "Doguwa", "Fagge", "Gabasawa", "Garko", "Garun Mallam", "Gaya", "Gezawa", "Gwale", "Gwarzo", "Kabo", "Kano Municipal", "Karaye", "Kibiya", "Kiru", "Kumbotso", "Kunchi", "Kura", "Madobi", "Makoda", "Minjibir", "Nasarawa", "Rano", "Rimin Gado", "Rogo", "Shanono", "Sumaila", "Takai", "Tarauni", "Tofa", "Tsanyawa", "Tudun Wada", "Ungogo", "Warawa", "Wudil"],
+            "Katsina": ["Bakori", "Batagarawa", "Batsari", "Baure", "Bindawa", "Charanchi", "Dandume", "Danja", "Dan Musa", "Daura", "Dutsi", "Dutsin-Ma", "Faskari", "Funtua", "Ingawa", "Jibia", "Kafur", "Kaita", "Kankara", "Kankia", "Katsina", "Kurfi", "Kusada", "Mai'Adua", "Malumfashi", "Mani", "Mashi", "Matazu", "Musawa", "Rimi", "Sabuwa", "Safana", "Sandamu", "Zango"],
+            "Kebbi": ["Aleiro", "Arewa Dandi", "Argungu", "Augie", "Bagudo", "Birnin Kebbi", "Bunza", "Dandi", "Fakai", "Gwandu", "Jega", "Kalgo", "Koko/Besse", "Maiyama", "Ngaski", "Sakaba", "Shanga", "Suru", "Wasagu/Danko", "Yauri", "Zuru"],
+            "Kogi": ["Adavi", "Ajaokuta", "Ankpa", "Bassa", "Dekina", "Ibaji", "Idah", "Igalamela-Odolu", "Ijumu", "Kabba/Bunu", "Kogi", "Lokoja", "Mopa-Muro", "Ofu", "Ogori/Magongo", "Okehi", "Okene", "Olamaboro", "Omala", "Yagba East", "Yagba West"],
+            "Kwara": ["Asa", "Baruten", "Edu", "Ekiti", "Ifelodun", "Ilorin East", "Ilorin South", "Ilorin West", "Irepodun", "Isin", "Kaiama", "Moro", "Offa", "Oke Ero", "Oyun", "Pategi"],
+            "Lagos": ["Agege", "Ajeromi-Ifelodun", "Alimosho", "Amuwo-Odofin", "Apapa", "Badagry", "Epe", "Eti-Osa", "Ibeju-Lekki", "Ifako-Ijaiye", "Ikeja", "Ikorodu", "Kosofe", "Lagos Island", "Lagos Mainland", "Mushin", "Ojo", "Oshodi-Isolo", "Shomolu", "Surulere"],
+            "Nasarawa": ["Akwanga", "Awe", "Doma", "Karu", "Keana", "Keffi", "Kokona", "Lafia", "Nasarawa", "Nasarawa Eggon", "Obi", "Toto", "Wamba"],
+            "Niger": ["Agaie", "Agwara", "Bida", "Borgu", "Bosso", "Chanchaga", "Edati", "Gbako", "Gurara", "Katcha", "Kontagora", "Lapai", "Lavun", "Magama", "Mariga", "Mashegu", "Mokwa", "Moya", "Paikoro", "Rafi", "Rijau", "Shiroro", "Suleja", "Tafa", "Wushishi"],
+            "Ogun": ["Abeokuta North", "Abeokuta South", "Ado-Odo/Ota", "Ewekoro", "Ifo", "Ijebu East", "Ijebu North", "Ijebu North East", "Ijebu Ode", "Ikenne", "Imeko Afon", "Ipokia", "Obafemi Owode", "Odeda", "Odogbolu", "Remo North", "Shagamu", "Yewa North", "Yewa South"],
+            "Ondo": ["Akoko North-East", "Akoko North-West", "Akoko South-East", "Akoko South-West", "Akure North", "Akure South", "Ese Odo", "Idanre", "Ifedore", "Ilaje", "Ile Oluji/Okeigbo", "Irele", "Odigbo", "Okitipupa", "Ondo East", "Ondo West", "Ose", "Owo"],
+            "Osun": ["Atakunmosa East", "Atakunmosa West", "Aiyedaade", "Aiyedire", "Boluwaduro", "Boripe", "Ede North", "Ede South", "Egbedore", "Ejigbo", "Ife Central", "Ife East", "Ife North", "Ife South", "Ifedayo", "Ifelodun", "Ila", "Ilesa East", "Ilesa West", "Irepodun", "Irewole", "Isokan", "Iwo", "Obokun", "Odo Otin", "Ola Oluwa", "Olorunda", "Oriade", "Orolu", "Osogbo"],
+            "Oyo": ["Afijio", "Akinyele", "Atiba", "Atisbo", "Egbeda", "Ibadan North", "Ibadan North-East", "Ibadan North-West", "Ibadan South-East", "Ibadan South-West", "Ibarapa Central", "Ibarapa East", "Ibarapa North", "Ido", "Irepo", "Iseyin", "Itesiwaju", "Iwajowa", "Kajola", "Lagelu", "Ogbomosho North", "Ogbomosho South", "Ogo Oluwa", "Olorunsogo", "Oluyole", "Ona Ara", "Orelope", "Ori Ire", "Oyo East", "Oyo West", "Saki East", "Saki West", "Surulere"],
+            "Plateau": ["Barkin Ladi", "Bassa", "Bokkos", "Jos East", "Jos North", "Jos South", "Kanam", "Kanke", "Langtang North", "Langtang South", "Mangu", "Mikang", "Pankshin", "Qua'an Pan", "Riyom", "Shendam", "Wase"],
+            "Rivers": ["Abua/Odual", "Ahoada East", "Ahoada West", "Akuku-Toru", "Andoni", "Asari-Toru", "Bonny", "Degema", "Eleme", "Emohua", "Etche", "Gokana", "Ikwerre", "Khana", "Obio/Akpor", "Ogba/Egbema/Ndoni", "Ogu/Bolo", "Okrika", "Omuma", "Opobo/Nkoro", "Oyigbo", "Port Harcourt", "Tai"],
+            "Sokoto": ["Binji", "Bodinga", "Dange Shuni", "Gada", "Goronyo", "Gudu", "Gwadabawa", "Illela", "Isa", "Kebbe", "Kware", "Rabah", "Sabon Birni", "Shagari", "Silame", "Sokoto North", "Sokoto South", "Tambuwal", "Tangaza", "Tureta", "Wamako", "Wurno", "Yabo"],
+            "Taraba": ["Ardo Kola", "Bali", "Donga", "Gashaka", "Gassol", "Ibi", "Jalingo", "Karim Lamido", "Kumi", "Lau", "Sardauna", "Takum", "Ussa", "Wukari", "Yorro", "Zing"],
+            "Yobe": ["Bade", "Bursari", "Damaturu", "Fika", "Fune", "Geidam", "Gujba", "Gulani", "Jakusko", "Karasuwa", "Machina", "Nangere", "Nguru", "Potiskum", "Tarmuwa", "Yunusari", "Yusufari"],
+            "Zamfara": ["Anka", "Bakura", "Birnin Magaji/Kiyaw", "Bukkuyum", "Bungudu", "Gummi", "Gusau", "Kaura Namoda", "Maradun", "Maru", "Shinkafi", "Talata Mafara", "Chafe", "Zurmi"],
+            "FCT (Abuja)": ["Abaji", "Bwari", "Gwagwalada", "Kuje", "Kwali", "Municipal Area Council"]
+        };
         const MEMBER_NOTIFICATION_SOUNDS = [
             { id: "bell_classic", label: "Bell Sound (Classic)", freq: 880, type: "sine" },
             { id: "chime_soft", label: "Soft Chime", freq: 660, type: "triangle" },
@@ -252,6 +299,31 @@
             "10. Executive Ping", "11. Soft Harp Arpeggio", "12. Radar Notification",
             "13. Golden Bell Ring", "14. Quick Double Chime", "15. Deep Bass Alert"
         ];
+
+        // Multi-step Registration Draft State
+        let regDraft = {
+            step: 1,
+            fullName: '',
+            phone: '',
+            whatsapp: '',
+            email: '',
+            dob: '',
+            nationality: 'Nigeria',
+            stateOrigin: '',
+            lgaOrigin: '',
+            stateRes: '',
+            lgaRes: '',
+            address: '',
+            married: 'No',
+            gender: '',
+            notMarriedCategory: 'Single',
+            fellowship: 'Youth Fellowship',
+            isWorker: 'No',
+            department: '',
+            yearJoined: new Date().toISOString().slice(0, 10),
+            pin: '',
+            confirmPin: ''
+        };
 
         // App State
         let activeMemberSession = null;
@@ -276,7 +348,7 @@
         let expandedFellowshipMemberId = null;
         let selectedFellowshipRoleChoice = {};
 
-        let activeLeadershipContext = null; // { fellowshipName, roleType: 'Group Leader' | 'Group Vice', portalMode: 'member' | 'admin' }
+        let activeLeadershipContext = null;
         let leadershipNavStack = ['home'];
         let expandedLeaderDuesMemberId = null;
         let expandedLeaderAttMemberId = null;
@@ -298,6 +370,37 @@
             firstTimersCount: 0, birthdaysCount: 0, itemsByKey: {}, seriesByDate: []
         };
 
+        function isFormControlTarget(el) {
+            return Boolean(el && el.closest && el.closest('input, textarea, select, option, label'));
+        }
+
+        // =========================================================================
+        // LOCAL FALLBACK MAPS FOR FELLOWSHIP & WORKER DEPARTMENT
+        // =========================================================================
+        function getMemberFellowshipOverrideMap() {
+            try {
+                const p = JSON.parse(localStorage.getItem('ocm_member_fellowship_map_v1') || '{}');
+                return p && typeof p === 'object' ? p : {};
+            } catch (e) { return {}; }
+        }
+        function saveMemberFellowshipOverride(key, fellowship) {
+            const map = getMemberFellowshipOverrideMap();
+            if (key) map[String(key)] = fellowship;
+            localStorage.setItem('ocm_member_fellowship_map_v1', JSON.stringify(map));
+        }
+
+        function getMemberDepartmentOverrideMap() {
+            try {
+                const p = JSON.parse(localStorage.getItem('ocm_member_dept_map_v1') || '{}');
+                return p && typeof p === 'object' ? p : {};
+            } catch (e) { return {}; }
+        }
+        function saveMemberDepartmentOverride(key, department) {
+            const map = getMemberDepartmentOverrideMap();
+            if (key) map[String(key)] = department;
+            localStorage.setItem('ocm_member_dept_map_v1', JSON.stringify(map));
+        }
+
         // =========================================================================
         // 1-MINUTE SESSION EXPIRY & TOUCH/INPUT SAFETY
         // =========================================================================
@@ -313,14 +416,14 @@
         }
 
         function hasSessionExpired() {
+            if (!activeAdminSession && !activeMemberSession) return false;
             const lastActive = Number(localStorage.getItem('ocm_last_active_ts') || 0);
             if (!lastActive) return false;
             return (Date.now() - lastActive) > SESSION_TIMEOUT_MS;
         }
 
         function restoreValidSessionsOrExpire() {
-            if (hasSessionExpired()) {
-                clearAllActiveSessions();
+            if (!localStorage.getItem('ocm_admin_session_meta') && !localStorage.getItem('ocm_member_session_meta')) {
                 return;
             }
             try {
@@ -364,15 +467,11 @@
         }
 
         document.addEventListener('visibilitychange', () => {
-            if (document.visibilityState === 'hidden') {
+            if (document.visibilityState === 'hidden' && (activeAdminSession || activeMemberSession)) {
                 localStorage.setItem('ocm_last_active_ts', String(Date.now()));
             } else if (document.visibilityState === 'visible') {
                 checkSessionExpiryAndRedirectIfNeeded();
             }
-        });
-
-        window.addEventListener('focus', () => {
-            checkSessionExpiryAndRedirectIfNeeded();
         });
 
         setInterval(() => {
@@ -722,8 +821,8 @@
             });
         }
 
-        // Tap anywhere outside sidebar on mobile closes sidebar cleanly
         document.addEventListener('click', (e) => {
+            if (isFormControlTarget(e.target)) return;
             if (window.innerWidth >= 1024) return;
             const clickedSidebar = e.target.closest('#adminSidebar, #memberSidebar, #leaderSidebar');
             const clickedToggleBtn = e.target.closest('[data-sidebar-toggle="true"]');
@@ -792,7 +891,7 @@
         }
 
         // =========================================================================
-        // LOADING & LOGIN SCREEN (NON-BLOCKING INPUTS + CLEAR CREDENTIALS ON LOGIN)
+        // LOADING & LOGIN SCREEN
         // =========================================================================
         function renderLoadingScreen() {
             if (loadingTimer) clearTimeout(loadingTimer);
@@ -836,7 +935,7 @@
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold text-gray-300 mb-1">4-Digit PIN</label>
-                                <input type="password" id="loginPin" maxlength="4" inputmode="numeric" autocomplete="current-password" placeholder="••••" class="w-full bg-black/40 border border-white/15 rounded-lg px-4 py-2.5 text-sm text-white tracking-widest focus:outline-none focus:border-blue-500">
+                                <input type="password" id="loginPin" maxlength="4" autocomplete="current-password" placeholder="••••" class="w-full bg-black/40 border border-white/15 rounded-lg px-4 py-2.5 text-sm text-white tracking-widest focus:outline-none focus:border-blue-500">
                             </div>
                             <button type="submit" id="memberLoginBtn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg text-sm transition shadow-lg">
                                 Member Login
@@ -935,7 +1034,6 @@
                     throw new Error('Invalid Admin Email or Password.');
                 }
 
-                // Clear login form inputs immediately after login
                 if (emailEl) emailEl.value = '';
                 if (passEl) passEl.value = '';
 
@@ -971,7 +1069,7 @@
                 const hashedPin = await hashPin(pin);
                 const { data: member, error } = await supabaseClient
                     .from('members')
-                    .select('*, member_fellowships(fellowships(id, name)), member_departments(departments(id, name))')
+                    .select('*')
                     .or(`phone.eq.${identifier},member_id.eq.${identifier}`)
                     .eq('pin_code', hashedPin)
                     .maybeSingle();
@@ -980,11 +1078,19 @@
                     throw new Error('Invalid credentials or 4-digit PIN.');
                 }
 
-                // Clear login inputs immediately upon successful login
                 if (phoneEl) phoneEl.value = '';
                 if (pinEl) pinEl.value = '';
 
-                activeMemberSession = member;
+                const fMap = getMemberFellowshipOverrideMap();
+                const dMap = getMemberDepartmentOverrideMap();
+                const resolvedFellowship = fMap[String(member.id)] || fMap[String(member.phone)] || inferFellowshipFromMember(member);
+                const resolvedDept = member.assigned_department || dMap[String(member.id)] || dMap[String(member.phone)] || '';
+
+                activeMemberSession = {
+                    ...member,
+                    resolvedFellowship,
+                    assigned_department: resolvedDept
+                };
                 activeAdminSession = null;
                 touchSessionActivity();
                 applyActiveThemeAndTemplate();
@@ -1024,7 +1130,7 @@
         });
 
         // =========================================================================
-        // REGISTRATION FORM (36 STATES + FCT)
+        // MULTI-STEP REGISTRATION FORM (4 STEPS + DEPENDENT L.G.A. + ROUTING)
         // =========================================================================
         function buildStateOptionsHtml(selected = '') {
             return `<option value="">Select State / FCT</option>` + NIGERIA_STATES_AND_FCT.map(st =>
@@ -1032,124 +1138,460 @@
             ).join('');
         }
 
-        function renderRegistrationForm() {
+        function buildLgaOptionsHtml(stateName = '', selectedLga = '') {
+            const lgas = STATE_LGAS_MAP[stateName] || [];
+            if (!stateName || lgas.length === 0) {
+                return `<option value="">Select State first</option>`;
+            }
+            return `<option value="">Select L.G.A</option>` + lgas.map(lga =>
+                `<option value="${lga}" ${selectedLga === lga ? 'selected' : ''}>${lga}</option>`
+            ).join('');
+        }
+
+        function computeFellowshipFromDraft() {
+            if (regDraft.married === 'Yes') {
+                return regDraft.gender === 'Female' ? 'Women Fellowship' : 'Men Fellowship';
+            }
+            return regDraft.notMarriedCategory === 'Children' ? 'Children Fellowship' : 'Youth Fellowship';
+        }
+
+        function renderRegistrationForm(resetDraft = false) {
+            if (loadingTimer) clearTimeout(loadingTimer);
+            if (resetDraft) {
+                regDraft = {
+                    step: 1,
+                    fullName: '',
+                    phone: '',
+                    whatsapp: '',
+                    email: '',
+                    dob: '',
+                    nationality: 'Nigeria',
+                    stateOrigin: '',
+                    lgaOrigin: '',
+                    stateRes: '',
+                    lgaRes: '',
+                    address: '',
+                    married: 'No',
+                    gender: '',
+                    notMarriedCategory: 'Single',
+                    fellowship: 'Youth Fellowship',
+                    isWorker: 'No',
+                    department: '',
+                    yearJoined: new Date().toISOString().slice(0, 10),
+                    pin: '',
+                    confirmPin: ''
+                };
+            }
+
             const container = document.getElementById('appContainer');
+            const step = regDraft.step || 1;
+
             container.innerHTML = `
                 <div class="flex-1 flex items-center justify-center p-4">
                     <div class="card-bg w-full max-w-lg p-7 rounded-2xl border border-white/10 space-y-4 my-6">
                         <div class="flex items-center justify-between border-b border-white/10 pb-3">
-                            <button type="button" onclick="renderLoginPage()" class="bg-white/10 hover:bg-white/15 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5">
-                                <i class="fa-solid fa-arrow-left"></i><span>Back</span>
+                            <button type="button" onclick="${step === 1 ? 'renderLoginPage()' : `regDraft.step = ${step - 1}; renderRegistrationForm(false);`}" class="bg-white/10 hover:bg-white/15 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5">
+                                <i class="fa-solid fa-arrow-left"></i><span>${step === 1 ? 'Back to Login' : 'Previous'}</span>
                             </button>
-                            <h2 class="text-base font-bold text-blue-400">Member Registration</h2>
+                            <div class="text-right">
+                                <h2 class="text-base font-bold text-blue-400">Registration Form</h2>
+                                <p class="text-[11px] text-amber-300 font-semibold">Step ${step} of 4</p>
+                            </div>
                         </div>
-                        <form onsubmit="submitMemberRegistration(event)" class="space-y-3 text-sm">
-                            <div>
-                                <label class="block text-xs text-gray-300 mb-1">Full Name</label>
-                                <input type="text" id="regName" required class="w-full bg-black/40 border border-white/15 rounded-lg px-4 py-2 text-white">
-                            </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <div>
-                                    <label class="block text-xs text-gray-300 mb-1">Phone Number</label>
-                                    <input type="tel" id="regPhone" required class="w-full bg-black/40 border border-white/15 rounded-lg px-4 py-2 text-white">
-                                </div>
-                                <div>
-                                    <label class="block text-xs text-gray-300 mb-1">WhatsApp Number</label>
-                                    <input type="tel" id="regWhatsapp" class="w-full bg-black/40 border border-white/15 rounded-lg px-4 py-2 text-white">
-                                </div>
-                            </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <div>
-                                    <label class="block text-xs text-gray-300 mb-1">Gender</label>
-                                    <select id="regGender" required class="w-full bg-black/50 border border-white/15 rounded-lg px-3 py-2 text-white">
-                                        <option value="">Select Gender</option>
-                                        <option value="Male">Male</option>
-                                        <option value="Female">Female</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label class="block text-xs text-gray-300 mb-1">Married?</label>
-                                    <select id="regMarried" required class="w-full bg-black/50 border border-white/15 rounded-lg px-3 py-2 text-white">
-                                        <option value="no">No</option>
-                                        <option value="yes">Yes</option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <div>
-                                    <label class="block text-xs text-gray-300 mb-1">State of Origin</label>
-                                    <select id="regStateOrigin" required class="w-full bg-black/50 border border-white/15 rounded-lg px-3 py-2 text-white">${buildStateOptionsHtml()}</select>
-                                </div>
-                                <div>
-                                    <label class="block text-xs text-gray-300 mb-1">State of Residence</label>
-                                    <select id="regStateRes" required class="w-full bg-black/50 border border-white/15 rounded-lg px-3 py-2 text-white">${buildStateOptionsHtml()}</select>
-                                </div>
-                            </div>
-                            <div>
-                                <label class="block text-xs text-gray-300 mb-1">House Address</label>
-                                <input type="text" id="regAddress" required class="w-full bg-black/40 border border-white/15 rounded-lg px-4 py-2 text-white">
-                            </div>
-                            <div>
-                                <label class="block text-xs text-gray-300 mb-1">4-Digit PIN</label>
-                                <input type="password" id="regPin" maxlength="4" pattern="\\d{4}" inputmode="numeric" required class="w-full bg-black/40 border border-white/15 rounded-lg px-4 py-2 text-white tracking-widest">
-                            </div>
-                            <button type="submit" id="regSaveBtn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-lg text-sm">
-                                Complete Registration
-                            </button>
-                        </form>
+
+                        <div class="grid grid-cols-4 gap-1.5">
+                            ${[1, 2, 3, 4].map(n => `<div class="h-1.5 rounded-full ${n <= step ? 'bg-blue-500' : 'bg-white/10'}"></div>`).join('')}
+                        </div>
+
+                        <div id="regStepAlert" class="hidden p-3 rounded-lg text-xs bg-red-500/15 border border-red-500/30 text-red-300"></div>
+
+                        <div id="regStepBody" class="space-y-3 text-sm"></div>
                     </div>
                 </div>
             `;
+
+            if (step === 1) renderRegStep1();
+            else if (step === 2) renderRegStep2();
+            else if (step === 3) renderRegStep3();
+            else renderRegStep4();
         }
 
-        async function submitMemberRegistration(e) {
-            e.preventDefault();
-            const btn = document.getElementById('regSaveBtn');
+        function renderRegStep1() {
+            const body = document.getElementById('regStepBody');
+            body.innerHTML = `
+                <div>
+                    <label class="block text-xs text-gray-300 mb-1">Full Name</label>
+                    <input type="text" id="regFullName" value="${regDraft.fullName}" required class="w-full bg-black/40 border border-white/15 rounded-lg px-4 py-2 text-white">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-gray-300 mb-1">Phone Number</label>
+                        <input type="tel" id="regPhone" value="${regDraft.phone}" required class="w-full bg-black/40 border border-white/15 rounded-lg px-4 py-2 text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-gray-300 mb-1">WhatsApp Number</label>
+                        <input type="tel" id="regWhatsapp" value="${regDraft.whatsapp}" required class="w-full bg-black/40 border border-white/15 rounded-lg px-4 py-2 text-white">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-gray-300 mb-1">Email Address</label>
+                        <input type="email" id="regEmail" value="${regDraft.email}" required class="w-full bg-black/40 border border-white/15 rounded-lg px-4 py-2 text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-gray-300 mb-1">Date of Birth</label>
+                        <input type="date" id="regDob" value="${regDraft.dob}" required class="w-full bg-black/40 border border-white/15 rounded-lg px-3.5 py-2 text-white">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-300 mb-1">Nationality</label>
+                    <select id="regNationality" class="w-full bg-black/50 border border-white/15 rounded-lg px-3 py-2 text-white">
+                        <option value="Nigeria" selected>Nigeria</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-gray-300 mb-1">State of Origin</label>
+                        <select id="regStateOrigin" onchange="onRegStateOriginChange()" class="w-full bg-black/50 border border-white/15 rounded-lg px-3 py-2 text-white">
+                            ${buildStateOptionsHtml(regDraft.stateOrigin)}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-gray-300 mb-1">L.G.A (Origin)</label>
+                        <select id="regLgaOrigin" class="w-full bg-black/50 border border-white/15 rounded-lg px-3 py-2 text-white">
+                            ${buildLgaOptionsHtml(regDraft.stateOrigin, regDraft.lgaOrigin)}
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-gray-300 mb-1">State of Residence</label>
+                        <select id="regStateRes" onchange="onRegStateResChange()" class="w-full bg-black/50 border border-white/15 rounded-lg px-3 py-2 text-white">
+                            ${buildStateOptionsHtml(regDraft.stateRes)}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-gray-300 mb-1">L.G.A (Residence)</label>
+                        <select id="regLgaRes" class="w-full bg-black/50 border border-white/15 rounded-lg px-3 py-2 text-white">
+                            ${buildLgaOptionsHtml(regDraft.stateRes, regDraft.lgaRes)}
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-300 mb-1">House Address</label>
+                    <input type="text" id="regAddress" value="${regDraft.address}" required class="w-full bg-black/40 border border-white/15 rounded-lg px-4 py-2 text-white">
+                </div>
+                <button type="button" onclick="continueFromRegStep1()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-lg text-sm transition shadow-lg">
+                    Continue <i class="fa-solid fa-arrow-right ml-1"></i>
+                </button>
+            `;
+        }
+
+        function onRegStateOriginChange() {
+            const st = document.getElementById('regStateOrigin')?.value || '';
+            const lgaEl = document.getElementById('regLgaOrigin');
+            if (lgaEl) lgaEl.innerHTML = buildLgaOptionsHtml(st, '');
+        }
+
+        function onRegStateResChange() {
+            const st = document.getElementById('regStateRes')?.value || '';
+            const lgaEl = document.getElementById('regLgaRes');
+            if (lgaEl) lgaEl.innerHTML = buildLgaOptionsHtml(st, '');
+        }
+
+        function showRegAlert(msg) {
+            const el = document.getElementById('regStepAlert');
+            if (!el) return;
+            el.innerText = msg;
+            el.classList.remove('hidden');
+        }
+
+        function continueFromRegStep1() {
+            regDraft.fullName = (document.getElementById('regFullName')?.value || '').trim();
+            regDraft.phone = (document.getElementById('regPhone')?.value || '').trim();
+            regDraft.whatsapp = (document.getElementById('regWhatsapp')?.value || '').trim();
+            regDraft.email = (document.getElementById('regEmail')?.value || '').trim();
+            regDraft.dob = document.getElementById('regDob')?.value || '';
+            regDraft.nationality = document.getElementById('regNationality')?.value || 'Nigeria';
+            regDraft.stateOrigin = document.getElementById('regStateOrigin')?.value || '';
+            regDraft.lgaOrigin = document.getElementById('regLgaOrigin')?.value || '';
+            regDraft.stateRes = document.getElementById('regStateRes')?.value || '';
+            regDraft.lgaRes = document.getElementById('regLgaRes')?.value || '';
+            regDraft.address = (document.getElementById('regAddress')?.value || '').trim();
+
+            if (!regDraft.fullName || !regDraft.phone || !regDraft.email || !regDraft.dob ||
+                !regDraft.stateOrigin || !regDraft.lgaOrigin || !regDraft.stateRes || !regDraft.lgaRes || !regDraft.address) {
+                showRegAlert('Please fill out all required fields in Step 1, including State and L.G.A.');
+                return;
+            }
+            regDraft.step = 2;
+            renderRegistrationForm(false);
+        }
+
+        function renderRegStep2() {
+            const body = document.getElementById('regStepBody');
+            regDraft.fellowship = computeFellowshipFromDraft();
+
+            body.innerHTML = `
+                <div>
+                    <label class="block text-xs text-gray-300 mb-1">Are you married?</label>
+                    <select id="regMarried" onchange="onRegMarriedChange()" class="w-full bg-black/50 border border-white/15 rounded-lg px-3.5 py-2.5 text-white">
+                        <option value="No" ${regDraft.married === 'No' ? 'selected' : ''}>No</option>
+                        <option value="Yes" ${regDraft.married === 'Yes' ? 'selected' : ''}>Yes</option>
+                    </select>
+                </div>
+
+                <div id="regMarriedBranchBox" class="${regDraft.married === 'Yes' ? '' : 'hidden'} space-y-2">
+                    <label class="block text-xs text-gray-300 mb-1">Gender</label>
+                    <select id="regGender" onchange="updateRegFellowshipPreview()" class="w-full bg-black/50 border border-white/15 rounded-lg px-3.5 py-2.5 text-white">
+                        <option value="">Select Gender</option>
+                        <option value="Male" ${regDraft.gender === 'Male' ? 'selected' : ''}>Male</option>
+                        <option value="Female" ${regDraft.gender === 'Female' ? 'selected' : ''}>Female</option>
+                    </select>
+                </div>
+
+                <div id="regUnmarriedBranchBox" class="${regDraft.married === 'No' ? '' : 'hidden'} space-y-2">
+                    <label class="block text-xs text-gray-300 mb-1">Select Category</label>
+                    <select id="regNotMarriedCat" onchange="updateRegFellowshipPreview()" class="w-full bg-black/50 border border-white/15 rounded-lg px-3.5 py-2.5 text-white">
+                        <option value="Single" ${regDraft.notMarriedCategory === 'Single' ? 'selected' : ''}>Single</option>
+                        <option value="Children" ${regDraft.notMarriedCategory === 'Children' ? 'selected' : ''}>Children</option>
+                    </select>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs">
+                    <span class="text-gray-300">Automatic Fellowship Destination: </span>
+                    <strong id="regFellowshipPreview" class="text-emerald-300 font-bold">${regDraft.fellowship}</strong>
+                </div>
+
+                <button type="button" onclick="continueFromRegStep2()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-lg text-sm transition shadow-lg">
+                    Continue <i class="fa-solid fa-arrow-right ml-1"></i>
+                </button>
+            `;
+        }
+
+        function onRegMarriedChange() {
+            regDraft.married = document.getElementById('regMarried')?.value || 'No';
+            document.getElementById('regMarriedBranchBox')?.classList.toggle('hidden', regDraft.married !== 'Yes');
+            document.getElementById('regUnmarriedBranchBox')?.classList.toggle('hidden', regDraft.married !== 'No');
+            updateRegFellowshipPreview();
+        }
+
+        function updateRegFellowshipPreview() {
+            const gEl = document.getElementById('regGender');
+            const cEl = document.getElementById('regNotMarriedCat');
+            if (gEl) regDraft.gender = gEl.value;
+            if (cEl) regDraft.notMarriedCategory = cEl.value;
+            regDraft.fellowship = computeFellowshipFromDraft();
+            const prev = document.getElementById('regFellowshipPreview');
+            if (prev) prev.innerText = regDraft.fellowship;
+        }
+
+        function continueFromRegStep2() {
+            updateRegFellowshipPreview();
+            if (regDraft.married === 'Yes' && !regDraft.gender) {
+                showRegAlert('Please choose Male or Female.');
+                return;
+            }
+            if (!regDraft.gender) {
+                regDraft.gender = regDraft.notMarriedCategory === 'Children' ? 'Male' : 'Male';
+            }
+            regDraft.step = 3;
+            renderRegistrationForm(false);
+        }
+
+        function renderRegStep3() {
+            const body = document.getElementById('regStepBody');
+            body.innerHTML = `
+                <div>
+                    <label class="block text-xs text-gray-300 mb-1">Are you a worker?</label>
+                    <select id="regIsWorker" onchange="onRegWorkerChange()" class="w-full bg-black/50 border border-white/15 rounded-lg px-3.5 py-2.5 text-white">
+                        <option value="No" ${regDraft.isWorker === 'No' ? 'selected' : ''}>No</option>
+                        <option value="Yes" ${regDraft.isWorker === 'Yes' ? 'selected' : ''}>Yes</option>
+                    </select>
+                </div>
+
+                <div id="regWorkerDeptBox" class="${regDraft.isWorker === 'Yes' ? '' : 'hidden'} space-y-2">
+                    <label class="block text-xs text-gray-300 mb-1">Department</label>
+                    <select id="regDepartment" onchange="regDraft.department = this.value" class="w-full bg-black/50 border border-white/15 rounded-lg px-3.5 py-2.5 text-white">
+                        <option value="">Select Department</option>
+                        ${WORKER_DEPARTMENTS.map(d => `<option value="${d}" ${regDraft.department === d ? 'selected' : ''}>${d}</option>`).join('')}
+                    </select>
+                    <p class="text-[11px] text-purple-300">System will place you under <strong>Workers</strong> and fix you to your selected department.</p>
+                </div>
+
+                <div>
+                    <label class="block text-xs text-gray-300 mb-1">What year did you join us?</label>
+                    <input type="date" id="regYearJoined" value="${regDraft.yearJoined}" required class="w-full bg-black/40 border border-white/15 rounded-lg px-3.5 py-2 text-white">
+                </div>
+
+                <button type="button" onclick="continueFromRegStep3()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-lg text-sm transition shadow-lg">
+                    Continue <i class="fa-solid fa-arrow-right ml-1"></i>
+                </button>
+            `;
+        }
+
+        function onRegWorkerChange() {
+            regDraft.isWorker = document.getElementById('regIsWorker')?.value || 'No';
+            document.getElementById('regWorkerDeptBox')?.classList.toggle('hidden', regDraft.isWorker !== 'Yes');
+        }
+
+        function continueFromRegStep3() {
+            regDraft.isWorker = document.getElementById('regIsWorker')?.value || 'No';
+            regDraft.department = regDraft.isWorker === 'Yes' ? (document.getElementById('regDepartment')?.value || '') : '';
+            regDraft.yearJoined = document.getElementById('regYearJoined')?.value || new Date().toISOString().slice(0, 10);
+
+            if (regDraft.isWorker === 'Yes' && !regDraft.department) {
+                showRegAlert('Please select a worker department.');
+                return;
+            }
+            regDraft.step = 4;
+            renderRegistrationForm(false);
+        }
+
+        function renderRegStep4() {
+            const body = document.getElementById('regStepBody');
+            body.innerHTML = `
+                <div>
+                    <label class="block text-xs text-gray-300 mb-1">Enter your 4-digit PIN</label>
+                    <input type="password" id="regPinInput" maxlength="4" inputmode="numeric" value="${regDraft.pin}" placeholder="••••" class="w-full bg-black/40 border border-white/15 rounded-lg px-4 py-2.5 text-white tracking-widest">
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-300 mb-1">Confirm your 4-digit PIN</label>
+                    <input type="password" id="regConfirmPinInput" maxlength="4" inputmode="numeric" value="${regDraft.confirmPin}" placeholder="••••" class="w-full bg-black/40 border border-white/15 rounded-lg px-4 py-2.5 text-white tracking-widest">
+                </div>
+                <button type="button" id="regSaveAndLoginBtn" onclick="saveRegistrationAndRedirectToLogin()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-lg text-sm transition shadow-lg">
+                    Save and Login
+                </button>
+            `;
+        }
+
+        async function saveRegistrationAndRedirectToLogin() {
+            const pin = (document.getElementById('regPinInput')?.value || '').trim();
+            const confirmPin = (document.getElementById('regConfirmPinInput')?.value || '').trim();
+
+            if (!/^\d{4}$/.test(pin)) {
+                showRegAlert('PIN must be exactly 4 digits.');
+                return;
+            }
+            if (pin !== confirmPin) {
+                showRegAlert('PIN and Confirm PIN do not match.');
+                return;
+            }
+
+            const btn = document.getElementById('regSaveAndLoginBtn');
             btn.disabled = true;
             btn.innerText = 'Saving...';
+
             try {
-                const fullName = document.getElementById('regName').value.trim();
-                const phone = document.getElementById('regPhone').value.trim();
-                const whatsapp = document.getElementById('regWhatsapp').value.trim();
-                const gender = document.getElementById('regGender').value;
-                const isMarried = document.getElementById('regMarried').value === 'yes';
-                const stateOrigin = document.getElementById('regStateOrigin').value;
-                const stateRes = document.getElementById('regStateRes').value;
-                const address = document.getElementById('regAddress').value.trim();
-                const pinHash = await hashPin(document.getElementById('regPin').value.trim());
+                const pinHash = await hashPin(pin);
                 const memberId = `OCM/MEM/${new Date().getFullYear()}/${Math.floor(1000 + Math.random() * 9000)}`;
+                const isWorkerBool = regDraft.isWorker === 'Yes';
 
-                const { data, error } = await supabaseClient.from('members').insert([{
+                const insertPayload = {
                     member_id: memberId,
-                    full_name: fullName,
-                    phone,
-                    whatsapp: whatsapp || null,
-                    gender,
-                    is_married: isMarried,
-                    state: stateOrigin,
-                    residence_state: stateRes,
-                    address,
-                    date_joined: new Date().toISOString().slice(0, 10),
+                    full_name: regDraft.fullName,
+                    phone: regDraft.phone,
+                    whatsapp: regDraft.whatsapp || null,
+                    email: regDraft.email || null,
+                    date_of_birth: regDraft.dob || null,
+                    nationality: regDraft.nationality || 'Nigeria',
+                    gender: regDraft.gender || 'Male',
+                    is_married: regDraft.married === 'Yes',
+                    state: regDraft.stateOrigin,
+                    lga_origin: regDraft.lgaOrigin,
+                    residence_state: regDraft.stateRes,
+                    lga_residence: regDraft.lgaRes,
+                    address: regDraft.address,
+                    date_joined: regDraft.yearJoined || new Date().toISOString().slice(0, 10),
+                    is_worker: isWorkerBool,
+                    assigned_department: isWorkerBool ? regDraft.department : null,
                     pin_code: pinHash
-                }]).select().single();
+                };
 
-                if (error) throw error;
-                showModal('Registered', `Account created for ${fullName} (${data.member_id}). Please log in.`, () => renderLoginPage());
+                let createdMember = null;
+                let res = await supabaseClient.from('members').insert([insertPayload]).select().single();
+                if (res.error) {
+                    // Fallback if optional columns aren't in table schema
+                    const fallbackPayload = {
+                        member_id: memberId,
+                        full_name: regDraft.fullName,
+                        phone: regDraft.phone,
+                        whatsapp: regDraft.whatsapp || null,
+                        gender: regDraft.gender || 'Male',
+                        is_married: regDraft.married === 'Yes',
+                        state: regDraft.stateOrigin,
+                        residence_state: regDraft.stateRes,
+                        address: `${regDraft.address} (LGA: ${regDraft.lgaRes})`,
+                        date_joined: regDraft.yearJoined || new Date().toISOString().slice(0, 10),
+                        pin_code: pinHash
+                    };
+                    const fbRes = await supabaseClient.from('members').insert([fallbackPayload]).select().single();
+                    if (fbRes.error) throw fbRes.error;
+                    createdMember = fbRes.data;
+                } else {
+                    createdMember = res.data;
+                }
+
+                // Persist fellowship & department mappings locally for instant filtering & login
+                saveMemberFellowshipOverride(createdMember.id, regDraft.fellowship);
+                saveMemberFellowshipOverride(regDraft.phone, regDraft.fellowship);
+                if (isWorkerBool && regDraft.department) {
+                    saveMemberDepartmentOverride(createdMember.id, regDraft.department);
+                    saveMemberDepartmentOverride(regDraft.phone, regDraft.department);
+                }
+
+                // Best-effort Supabase join table link
+                try {
+                    const { data: fRow } = await supabaseClient.from('fellowships').select('id').eq('name', regDraft.fellowship).maybeSingle();
+                    if (fRow?.id) {
+                        await supabaseClient.from('member_fellowships').insert([{ member_id: createdMember.id, fellowship_id: fRow.id }]);
+                    }
+                    if (isWorkerBool && regDraft.department) {
+                        const { data: dRow } = await supabaseClient.from('departments').select('id').eq('name', regDraft.department).maybeSingle();
+                        if (dRow?.id) {
+                            await supabaseClient.from('member_departments').insert([{ member_id: createdMember.id, department_id: dRow.id }]);
+                        }
+                    }
+                } catch (e) {}
+
+                const summaryMsg =
+                    `Registration successful for ${regDraft.fullName}!\n` +
+                    `Fellowship: ${regDraft.fellowship}` +
+                    (isWorkerBool ? `\nWorkers Department: ${regDraft.department}` : '') +
+                    `\n\nPlease log in with your Phone Number (${regDraft.phone}) and 4-digit PIN.`;
+
+                regDraft.step = 1;
+                showModal('Registration Saved', summaryMsg, () => renderLoginPage());
             } catch (err) {
-                showModal('Registration Failed', err.message || 'Could not register.', null, false);
+                showRegAlert(err.message || 'Could not complete registration.');
                 btn.disabled = false;
-                btn.innerText = 'Complete Registration';
+                btn.innerText = 'Save and Login';
             }
         }
 
         // =========================================================================
-        // FELLOWSHIP & DATA FETCH HELPERS
+        // FELLOWSHIP & WORKER DEPARTMENT HELPERS
         // =========================================================================
         function inferFellowshipFromMember(m) {
+            const fMap = getMemberFellowshipOverrideMap();
+            if (m?.id && fMap[String(m.id)]) return fMap[String(m.id)];
+            if (m?.phone && fMap[String(m.phone)]) return fMap[String(m.phone)];
             if (m?.is_married) {
                 return (m?.gender || '').toLowerCase() === 'female' ? 'Women Fellowship' : 'Men Fellowship';
             }
             return 'Youth Fellowship';
+        }
+
+        function getMemberDepartment(m) {
+            if (m?.assigned_department) return m.assigned_department;
+            const dMap = getMemberDepartmentOverrideMap();
+            if (m?.id && dMap[String(m.id)]) return dMap[String(m.id)];
+            if (m?.phone && dMap[String(m.phone)]) return dMap[String(m.phone)];
+            return '';
+        }
+
+        function isMemberAWorker(m) {
+            return Boolean(m?.is_worker || getMemberDepartment(m));
         }
 
         async function fetchAllMembersFromSupabase() {
@@ -1164,10 +1606,7 @@
 
         async function fetchFellowshipGroupMembers(fellowshipName) {
             const all = await fetchAllMembersFromSupabase();
-            return all.filter(m => {
-                const joinedGroup = m?.member_fellowships?.[0]?.fellowships?.name;
-                return (joinedGroup || inferFellowshipFromMember(m)) === fellowshipName;
-            });
+            return all.filter(m => inferFellowshipFromMember(m) === fellowshipName);
         }
 
         async function safeSupabaseSelect(table) {
@@ -1394,7 +1833,7 @@
         }
 
         // =========================================================================
-        // ADMIN DASHBOARD SHELL & 3x3 GRID WITH CLICKABLE INLINE ITEM DETAILS
+        // ADMIN DASHBOARD SHELL (WITH WORKERS DROPDOWN IN SIDEBAR)
         // =========================================================================
         function renderFullAdminDashboard() {
             if (checkSessionExpiryAndRedirectIfNeeded()) return;
@@ -1422,9 +1861,21 @@
                             <a href="#" onclick="event.preventDefault(); closeSidebarIfMobile('adminSidebar'); switchAdminView('fellowships');" class="flex items-center space-x-3 px-3 py-2.5 rounded-lg hover:bg-white/5 text-emerald-300 font-semibold transition">
                                 <i class="fa-solid fa-users-rectangle w-5"></i><span>Fellowship Groups</span>
                             </a>
-                            <a href="#" onclick="event.preventDefault(); closeSidebarIfMobile('adminSidebar'); switchAdminView('workers');" class="flex items-center space-x-3 px-3 py-2.5 rounded-lg hover:bg-white/5 text-purple-300 font-semibold transition">
-                                <i class="fa-solid fa-helmet-safety w-5"></i><span>Workers</span>
-                            </a>
+
+                            <!-- WORKERS DROPDOWN IN ADMIN SIDEBAR -->
+                            <div class="pt-1">
+                                <button type="button" onclick="toggleAdminWorkersDropdown()" class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg hover:bg-white/5 text-purple-300 font-semibold transition">
+                                    <span class="flex items-center space-x-3"><i class="fa-solid fa-helmet-safety w-5"></i><span>Workers</span></span>
+                                    <i id="adminWorkersChevron" class="fa-solid fa-chevron-down text-xs text-gray-400 transition-transform"></i>
+                                </button>
+                                <div id="adminWorkersDropdown" class="hidden ml-4 mt-1 pl-3 border-l border-purple-500/30 space-y-1 text-xs">
+                                    <a href="#" onclick="event.preventDefault(); closeSidebarIfMobile('adminSidebar'); switchAdminView('workers');" class="block py-1.5 px-2.5 rounded-lg hover:bg-white/5 text-purple-200 font-semibold">All Workers</a>
+                                    ${WORKER_DEPARTMENTS.map(dept => `
+                                        <a href="#" onclick="event.preventDefault(); closeSidebarIfMobile('adminSidebar'); openWorkerDepartmentView('${dept}');" class="block py-1.5 px-2.5 rounded-lg hover:bg-white/5 text-gray-300 hover:text-white">${dept}</a>
+                                    `).join('')}
+                                </div>
+                            </div>
+
                             <a href="#" onclick="event.preventDefault(); closeSidebarIfMobile('adminSidebar'); switchAdminView('assign-duties');" class="flex items-center space-x-3 px-3 py-2.5 rounded-lg hover:bg-white/5 text-amber-300 font-semibold transition">
                                 <i class="fa-solid fa-user-check w-5"></i><span>Assign Duties</span>
                             </a>
@@ -1435,7 +1886,7 @@
                                 <i class="fa-solid fa-building-columns w-5"></i><span>Add Bank</span>
                             </a>
 
-                            <!-- SETTINGS DROPDOWN (Theme, Templates, Notification Sound, Upload Logo, Reset Cards, Logout) -->
+                            <!-- SETTINGS DROPDOWN -->
                             <div class="pt-1">
                                 <button type="button" onclick="toggleAdminSettingsDropdown()" class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg hover:bg-white/5 text-gray-200 font-medium transition">
                                     <span class="flex items-center space-x-3"><i class="fa-solid fa-gear w-5 text-amber-400"></i><span>Settings</span></span>
@@ -1477,6 +1928,14 @@
             startBackgroundAutoRefresh();
         }
 
+        function toggleAdminWorkersDropdown() {
+            const dd = document.getElementById('adminWorkersDropdown');
+            const chev = document.getElementById('adminWorkersChevron');
+            if (!dd) return;
+            dd.classList.toggle('hidden');
+            if (chev) chev.classList.toggle('rotate-180');
+        }
+
         function toggleAdminSettingsDropdown() {
             const dd = document.getElementById('adminSettingsDropdown');
             const chev = document.getElementById('adminSettingsChevron');
@@ -1501,6 +1960,7 @@
             if (autoRefreshIntervalId) clearInterval(autoRefreshIntervalId);
             autoRefreshIntervalId = setInterval(async () => {
                 if (checkSessionExpiryAndRedirectIfNeeded()) return;
+                if (isFormControlTarget(document.activeElement)) return;
                 if (activeAdminSession) {
                     await refreshLiveAdminDashboardData();
                     refreshAllVisibleLogosAcrossScreen();
@@ -1550,7 +2010,7 @@
             }
             if (view === 'workers') {
                 if (title) title.innerText = 'Workers & Departments';
-                await renderWorkersDirectoryView(false);
+                await renderWorkersDirectoryView(false, '');
                 return;
             }
             if (view === 'assign-workers-leader') {
@@ -1591,7 +2051,7 @@
 
             if (title) title.innerText = 'Admin Dashboard';
             main.innerHTML = `
-                <!-- 3x3 GRID CARDS (18 CARDS INCLUDING WORKERS) -->
+                <!-- 3x3 GRID CARDS -->
                 <div class="grid grid-cols-3 gap-2.5 sm:gap-3.5">
                     <div onclick="openAdminCardInline('inflow', 'Inflow')" class="premium-stat-card p-3 rounded-xl border border-emerald-500/25 hover:border-emerald-400 cursor-pointer transition">
                         <span class="text-[9px] sm:text-[10px] uppercase text-gray-400 font-semibold block truncate">Inflow</span>
@@ -1754,7 +2214,7 @@
         }
 
         // =========================================================================
-        // ADMIN UPLOAD LOGO (PHONE STORAGE + STORED LOGOS PICKER)
+        // ADMIN UPLOAD LOGO
         // =========================================================================
         function renderAdminUploadLogoView() {
             const main = document.getElementById('mainAdminContent');
@@ -1864,7 +2324,7 @@
             const counts = {};
             FELLOWSHIP_GROUPS.forEach(g => { counts[g] = 0; });
             allMembers.forEach(m => {
-                const g = m?.member_fellowships?.[0]?.fellowships?.name || inferFellowshipFromMember(m);
+                const g = inferFellowshipFromMember(m);
                 if (counts[g] !== undefined) counts[g]++;
             });
 
@@ -1877,7 +2337,7 @@
                         <h3 class="text-base font-bold text-emerald-400">Fellowship Groups</h3>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                         ${FELLOWSHIP_GROUPS.map(grp => `
                             <div onclick="openFellowshipGroupDetail('${grp}')" class="premium-stat-card p-5 rounded-2xl border border-white/10 hover:border-emerald-400 cursor-pointer transition space-y-1.5">
                                 <p class="text-sm font-extrabold text-white">${grp}</p>
@@ -1896,15 +2356,77 @@
             activeFellowshipGroupName = fellowshipName;
             expandedFellowshipMemberId = null;
             fellowshipMembersCache = await fetchFellowshipGroupMembers(fellowshipName);
-            renderFellowshipGroupDetailPanel();
+            renderFellowshipGroupDetailPanel(true);
         }
 
-        function renderFellowshipGroupDetailPanel() {
+        function renderFellowshipMemberCardsHtml(filtered, grpLeaders) {
+            if (!filtered.length) {
+                return '<p class="py-4 text-center text-gray-400">No matching members in this group.</p>';
+            }
+            return filtered.map(m => {
+                const isOpen = expandedFellowshipMemberId === m.id;
+                const isLeader = grpLeaders.leaderId === m.id;
+                const isVice = grpLeaders.viceId === m.id;
+                const choice = selectedFellowshipRoleChoice[m.id] || 'group leader';
+                return `
+                    <div class="p-3 rounded-xl bg-black/30 border border-white/10 space-y-2.5">
+                        <div onclick="expandedFellowshipMemberId = expandedFellowshipMemberId === '${m.id}' ? null : '${m.id}'; renderFellowshipGroupDetailPanel(false);" class="flex items-center justify-between gap-2 cursor-pointer">
+                            <div>
+                                <p class="font-bold text-white">${m.full_name}
+                                    ${isLeader ? '<span class="ml-2 px-2 py-0.5 rounded bg-amber-500/25 text-amber-300 text-[10px]">Group Leader</span>' : ''}
+                                    ${isVice ? '<span class="ml-2 px-2 py-0.5 rounded bg-purple-500/25 text-purple-300 text-[10px]">Group Vice</span>' : ''}
+                                </p>
+                                <p class="text-[11px] text-gray-400">Phone: ${m.phone || 'N/A'} • WhatsApp: ${m.whatsapp || 'N/A'}</p>
+                            </div>
+                            <i class="fa-solid ${isOpen ? 'fa-chevron-up' : 'fa-chevron-down'} text-gray-400"></i>
+                        </div>
+
+                        <div class="${isOpen ? '' : 'hidden'} pt-2 border-t border-white/10 flex flex-wrap items-center gap-2.5">
+                            <select onchange="selectedFellowshipRoleChoice['${m.id}'] = this.value" class="bg-black/60 border border-white/15 rounded-lg px-3 py-2 text-xs text-white">
+                                <option value="group leader" ${choice === 'group leader' ? 'selected' : ''}>group leader</option>
+                                <option value="group vice" ${choice === 'group vice' ? 'selected' : ''}>group vice</option>
+                                <option value="remove as a group leader" ${choice === 'remove as a group leader' ? 'selected' : ''}>remove as a group leader</option>
+                                <option value="remove as a group vice" ${choice === 'remove as a group vice' ? 'selected' : ''}>remove as a group vice</option>
+                            </select>
+                            <button type="button" onclick="applyFellowshipLeadershipChoice('${activeFellowshipGroupName}', '${m.id}', '${(m.full_name || '').replace(/'/g, "\\'")}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-lg text-xs">
+                                Proceed
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function filterFellowshipGroupMembersInPlace() {
+            const listEl = document.getElementById('fellowshipGroupMembersList');
+            const countEl = document.getElementById('fellowshipGroupCountLabel');
+            if (!listEl || !activeFellowshipGroupName) return;
+            const q = (document.getElementById('fellowshipMemberSearch')?.value || '').trim().toLowerCase();
+            const filtered = q
+                ? fellowshipMembersCache.filter(m =>
+                    (m.full_name || '').toLowerCase().includes(q) ||
+                    (m.phone || '').toLowerCase().includes(q) ||
+                    (m.whatsapp || '').toLowerCase().includes(q)
+                )
+                : fellowshipMembersCache;
+            const leaderMap = getGroupLeadershipMap();
+            const grpLeaders = leaderMap[activeFellowshipGroupName] || { leaderId: null, viceId: null };
+            if (countEl) countEl.innerText = `${activeFellowshipGroupName} (${filtered.length})`;
+            listEl.innerHTML = renderFellowshipMemberCardsHtml(filtered, grpLeaders);
+        }
+
+        function renderFellowshipGroupDetailPanel(rebuildShell = true) {
             const panel = document.getElementById('fellowshipGroupDetailPanel');
             if (!panel || !activeFellowshipGroupName) return;
             panel.classList.remove('hidden');
 
-            const q = (document.getElementById('fellowshipMemberSearch')?.value || '').trim().toLowerCase();
+            const existingSearch = document.getElementById('fellowshipMemberSearch');
+            if (!rebuildShell && existingSearch) {
+                filterFellowshipGroupMembersInPlace();
+                return;
+            }
+
+            const q = (existingSearch?.value || '').trim().toLowerCase();
             const filtered = q
                 ? fellowshipMembersCache.filter(m =>
                     (m.full_name || '').toLowerCase().includes(q) ||
@@ -1923,44 +2445,13 @@
                             <button type="button" onclick="activeFellowshipGroupName = null; document.getElementById('fellowshipGroupDetailPanel').classList.add('hidden');" class="bg-white/10 hover:bg-white/15 text-white px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center space-x-1">
                                 <i class="fa-solid fa-arrow-left"></i><span>Back</span>
                             </button>
-                            <h4 class="text-sm font-bold text-amber-300">${activeFellowshipGroupName} (${filtered.length})</h4>
+                            <h4 id="fellowshipGroupCountLabel" class="text-sm font-bold text-amber-300">${activeFellowshipGroupName} (${filtered.length})</h4>
                         </div>
-                        <input type="text" id="fellowshipMemberSearch" value="${q}" oninput="renderFellowshipGroupDetailPanel()" placeholder="Search name, phone, WhatsApp..." class="w-full sm:w-64 bg-black/50 border border-white/15 rounded-lg px-3.5 py-2 text-xs text-white">
+                        <input type="text" id="fellowshipMemberSearch" value="${q}" oninput="filterFellowshipGroupMembersInPlace()" placeholder="Search name, phone, WhatsApp..." class="w-full sm:w-64 bg-black/50 border border-white/15 rounded-lg px-3.5 py-2 text-xs text-white">
                     </div>
 
-                    <div class="space-y-2 text-xs">
-                        ${filtered.length > 0 ? filtered.map(m => {
-                            const isOpen = expandedFellowshipMemberId === m.id;
-                            const isLeader = grpLeaders.leaderId === m.id;
-                            const isVice = grpLeaders.viceId === m.id;
-                            const choice = selectedFellowshipRoleChoice[m.id] || 'group leader';
-                            return `
-                                <div class="p-3 rounded-xl bg-black/30 border border-white/10 space-y-2.5">
-                                    <div onclick="expandedFellowshipMemberId = expandedFellowshipMemberId === '${m.id}' ? null : '${m.id}'; renderFellowshipGroupDetailPanel();" class="flex items-center justify-between gap-2 cursor-pointer">
-                                        <div>
-                                            <p class="font-bold text-white">${m.full_name}
-                                                ${isLeader ? '<span class="ml-2 px-2 py-0.5 rounded bg-amber-500/25 text-amber-300 text-[10px]">Group Leader</span>' : ''}
-                                                ${isVice ? '<span class="ml-2 px-2 py-0.5 rounded bg-purple-500/25 text-purple-300 text-[10px]">Group Vice</span>' : ''}
-                                            </p>
-                                            <p class="text-[11px] text-gray-400">Phone: ${m.phone || 'N/A'} • WhatsApp: ${m.whatsapp || 'N/A'}</p>
-                                        </div>
-                                        <i class="fa-solid ${isOpen ? 'fa-chevron-up' : 'fa-chevron-down'} text-gray-400"></i>
-                                    </div>
-
-                                    <div class="${isOpen ? '' : 'hidden'} pt-2 border-t border-white/10 flex flex-wrap items-center gap-2.5">
-                                        <select onchange="selectedFellowshipRoleChoice['${m.id}'] = this.value" class="bg-black/60 border border-white/15 rounded-lg px-3 py-2 text-xs text-white">
-                                            <option value="group leader" ${choice === 'group leader' ? 'selected' : ''}>group leader</option>
-                                            <option value="group vice" ${choice === 'group vice' ? 'selected' : ''}>group vice</option>
-                                            <option value="remove as a group leader" ${choice === 'remove as a group leader' ? 'selected' : ''}>remove as a group leader</option>
-                                            <option value="remove as a group vice" ${choice === 'remove as a group vice' ? 'selected' : ''}>remove as a group vice</option>
-                                        </select>
-                                        <button type="button" onclick="applyFellowshipLeadershipChoice('${activeFellowshipGroupName}', '${m.id}', '${(m.full_name || '').replace(/'/g, "\\'")}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-lg text-xs">
-                                            Proceed
-                                        </button>
-                                    </div>
-                                </div>
-                            `;
-                        }).join('') : '<p class="py-4 text-center text-gray-400">No matching members in this group.</p>'}
+                    <div id="fellowshipGroupMembersList" class="space-y-2 text-xs">
+                        ${renderFellowshipMemberCardsHtml(filtered, grpLeaders)}
                     </div>
                 </div>
             `;
@@ -1985,18 +2476,30 @@
 
             map[fellowshipName] = cur;
             saveGroupLeadershipMap(map);
-            renderFellowshipGroupDetailPanel();
+            renderFellowshipGroupDetailPanel(false);
             showModal('Role Updated', `${memberName} — action "${action}" applied for ${fellowshipName}.`);
         }
 
         // =========================================================================
-        // WORKERS & ASSIGN WORKERS LEADER
+        // WORKERS & DEPARTMENT FILTER VIEW (ADMIN SIDEBAR DROPDOWN)
         // =========================================================================
-        async function renderWorkersDirectoryView(isMemberPortal = false) {
+        async function openWorkerDepartmentView(departmentName) {
+            const title = document.getElementById('adminPageTitle');
+            if (title) title.innerText = `Workers — ${departmentName}`;
+            await renderWorkersDirectoryView(false, departmentName);
+        }
+
+        async function renderWorkersDirectoryView(isMemberPortal = false, departmentFilter = '') {
             const main = isMemberPortal ? document.getElementById('mainMemberContent') : document.getElementById('mainAdminContent');
             if (!main) return;
             const all = await fetchAllMembersFromSupabase();
-            const workers = all.filter(m => m.is_worker || (m.assigned_department && m.assigned_department !== 'None'));
+            const workers = all.filter(m => {
+                if (!isMemberAWorker(m)) return false;
+                if (departmentFilter) {
+                    return getMemberDepartment(m).toLowerCase() === departmentFilter.toLowerCase();
+                }
+                return true;
+            });
 
             main.innerHTML = `
                 <div class="card-bg p-6 rounded-2xl border border-purple-500/30 space-y-4">
@@ -2005,7 +2508,7 @@
                             <button type="button" onclick="${isMemberPortal ? "switchMemberView('dashboard')" : "adminGoBack()"}" class="bg-white/10 hover:bg-white/15 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5">
                                 <i class="fa-solid fa-arrow-left"></i><span>Back</span>
                             </button>
-                            <h3 class="text-base font-bold text-purple-300">Workers (${workers.length})</h3>
+                            <h3 class="text-base font-bold text-purple-300">${departmentFilter ? `${departmentFilter} Workers` : 'All Workers'} (${workers.length})</h3>
                         </div>
                         <input type="text" id="workerSearchInput" oninput="filterWorkersList()" placeholder="Search name, phone, WhatsApp..." class="w-full sm:w-64 bg-black/40 border border-white/15 rounded-lg px-3.5 py-2 text-xs text-white">
                     </div>
@@ -2025,25 +2528,30 @@
                 ? workers.filter(w =>
                     (w.full_name || '').toLowerCase().includes(q) ||
                     (w.phone || '').toLowerCase().includes(q) ||
-                    (w.whatsapp || '').toLowerCase().includes(q)
+                    (w.whatsapp || '').toLowerCase().includes(q) ||
+                    getMemberDepartment(w).toLowerCase().includes(q)
                 )
                 : workers;
 
-            container.innerHTML = filtered.length > 0 ? filtered.map(w => `
-                <div class="p-3 rounded-xl bg-black/30 border border-white/10 space-y-2">
-                    <button type="button" onclick="const d = document.getElementById('wDetail-${w.id}'); d.classList.toggle('hidden');" class="w-full flex items-center justify-between text-left font-bold text-white">
-                        <span>${w.full_name}</span>
-                        <span class="text-purple-300 text-[11px]">${w.assigned_department || 'Worker'}</span>
-                    </button>
-                    <div id="wDetail-${w.id}" class="hidden pt-2 border-t border-white/10 text-gray-300 space-y-1">
-                        <p><strong>Department:</strong> ${w.assigned_department || 'Worker'}</p>
-                        <p><strong>Phone:</strong> ${w.phone || 'N/A'}</p>
-                        <p><strong>WhatsApp:</strong> ${w.whatsapp || 'N/A'}</p>
-                        <p><strong>Fellowship:</strong> ${inferFellowshipFromMember(w)}</p>
-                        <p><strong>Address:</strong> ${w.address || 'N/A'}</p>
+            container.innerHTML = filtered.length > 0 ? filtered.map(w => {
+                const dept = getMemberDepartment(w) || 'Worker';
+                return `
+                    <div class="p-3 rounded-xl bg-black/30 border border-white/10 space-y-2">
+                        <button type="button" onclick="const d = document.getElementById('wDetail-${w.id}'); d.classList.toggle('hidden');" class="w-full flex items-center justify-between text-left font-bold text-white">
+                            <span>${w.full_name}</span>
+                            <span class="text-purple-300 text-[11px]">${dept}</span>
+                        </button>
+                        <div id="wDetail-${w.id}" class="hidden pt-2 border-t border-white/10 text-gray-300 space-y-1">
+                            <p><strong>Department:</strong> ${dept}</p>
+                            <p><strong>Phone:</strong> ${w.phone || 'N/A'}</p>
+                            <p><strong>WhatsApp:</strong> ${w.whatsapp || 'N/A'}</p>
+                            <p><strong>Fellowship:</strong> ${inferFellowshipFromMember(w)}</p>
+                            <p><strong>Year Joined:</strong> ${w.date_joined || 'N/A'}</p>
+                            <p><strong>Address:</strong> ${w.address || 'N/A'}</p>
+                        </div>
                     </div>
-                </div>
-            `).join('') : '<p class="py-4 text-center text-gray-400">No workers found.</p>';
+                `;
+            }).join('') : '<p class="py-4 text-center text-gray-400">No workers found in this section yet.</p>';
         }
 
         async function renderAssignWorkersLeaderView() {
@@ -2377,19 +2885,20 @@
             box.innerHTML = list.map(m => {
                 const isOpen = expandedDirectoryMemberId === m.id;
                 const grp = inferFellowshipFromMember(m);
+                const dept = getMemberDepartment(m);
                 return `
                     <div class="p-3 rounded-xl bg-black/30 border border-white/10 space-y-2">
                         <div onclick="expandedDirectoryMemberId = expandedDirectoryMemberId === '${m.id}' ? null : '${m.id}'; renderAllMembersRows();" class="flex items-center justify-between cursor-pointer">
                             <div>
                                 <p class="font-bold text-white">${m.full_name}</p>
-                                <p class="text-[11px] text-gray-400">Phone: ${m.phone || 'N/A'} • WhatsApp: ${m.whatsapp || 'N/A'} • ${grp}</p>
+                                <p class="text-[11px] text-gray-400">Phone: ${m.phone || 'N/A'} • WhatsApp: ${m.whatsapp || 'N/A'} • ${grp}${dept ? ` • ${dept}` : ''}</p>
                             </div>
                             <i class="fa-solid ${isOpen ? 'fa-chevron-up' : 'fa-chevron-down'} text-gray-400"></i>
                         </div>
                         <div class="${isOpen ? '' : 'hidden'} pt-2 border-t border-white/10 flex items-center justify-between text-gray-300">
                             <div>
-                                <p><strong>State of Origin:</strong> ${m.state || 'N/A'}</p>
-                                <p><strong>State of Residence:</strong> ${m.residence_state || 'N/A'}</p>
+                                <p><strong>State of Origin:</strong> ${m.state || 'N/A'} ${m.lga_origin ? `(${m.lga_origin})` : ''}</p>
+                                <p><strong>State of Residence:</strong> ${m.residence_state || 'N/A'} ${m.lga_residence ? `(${m.lga_residence})` : ''}</p>
                                 <p><strong>Address:</strong> ${m.address || 'N/A'}</p>
                             </div>
                             <button type="button" onclick="promptDeleteMemberConfirmation('${m.id}', '${(m.full_name || '').replace(/'/g, "\\'")}', '${grp.replace(/'/g, "\\'")}')" class="bg-red-600 hover:bg-red-700 text-white font-bold px-3.5 py-1.5 rounded-lg text-xs">
@@ -2427,7 +2936,8 @@
             applyActiveThemeAndTemplate();
 
             const leadership = getMemberAssignedLeadership(m);
-            const fellowshipName = leadership?.fellowshipName || m?.member_fellowships?.[0]?.fellowships?.name || inferFellowshipFromMember(m);
+            const fellowshipName = leadership?.fellowshipName || m.resolvedFellowship || inferFellowshipFromMember(m);
+            const deptLabel = getMemberDepartment(m) || 'None';
             const container = document.getElementById('appContainer');
 
             container.innerHTML = `
@@ -2449,7 +2959,7 @@
                                 <i class="fa-solid fa-crown w-5"></i><span>${leadership.roleType} Dashboard</span>
                             </a>
                             ` : ''}
-                            <a href="#" onclick="event.preventDefault(); closeSidebarIfMobile('memberSidebar'); renderWorkersDirectoryView(true);" class="flex items-center space-x-3 px-3 py-2.5 rounded-lg hover:bg-white/5 text-purple-300">
+                            <a href="#" onclick="event.preventDefault(); closeSidebarIfMobile('memberSidebar'); renderWorkersDirectoryView(true, '');" class="flex items-center space-x-3 px-3 py-2.5 rounded-lg hover:bg-white/5 text-purple-300">
                                 <i class="fa-solid fa-helmet-safety w-5"></i><span>Workers</span>
                             </a>
                             <a href="#" onclick="event.preventDefault(); closeSidebarIfMobile('memberSidebar'); memberLogout();" class="flex items-center space-x-3 px-3 py-2.5 rounded-lg hover:bg-red-500/15 text-red-400 font-semibold">
@@ -2487,7 +2997,7 @@
                                 </div>
                                 <div class="premium-stat-card p-3.5 rounded-xl border border-amber-500/25">
                                     <span class="text-[10px] uppercase text-gray-400">Department</span>
-                                    <h3 class="text-xs sm:text-sm font-bold text-amber-300 mt-1 truncate">${m.assigned_department || 'None'}</h3>
+                                    <h3 class="text-xs sm:text-sm font-bold text-amber-300 mt-1 truncate">${deptLabel}</h3>
                                 </div>
                                 <div class="premium-stat-card p-3.5 rounded-xl border border-emerald-500/25">
                                     <span class="text-[10px] uppercase text-gray-400">Member ID</span>
@@ -2514,7 +3024,7 @@
         }
 
         // =========================================================================
-        // GROUP LEADER / GROUP VICE LEADERSHIP DASHBOARD (WITH ALL CARDS & SIDEBAR)
+        // GROUP LEADER / GROUP VICE LEADERSHIP DASHBOARD
         // =========================================================================
         function computeGroupFinancialAndMemberStats(fellowshipName, members) {
             const defaultRate = getGlobalDefaultDues();
@@ -2557,18 +3067,9 @@
             const groupBalance = groupInflow - groupExpensesTotal;
 
             return {
-                groupInflow,
-                groupExpensesTotal,
-                groupExpensesList,
-                groupBalance,
-                totalDues,
-                totalProjectLevy,
-                levies,
-                levyPayments,
-                levyPaidTotal,
-                levyUnpaidTotal,
-                totalDuesArrears,
-                memberDuesRows
+                groupInflow, groupExpensesTotal, groupExpensesList, groupBalance,
+                totalDues, totalProjectLevy, levies, levyPayments, levyPaidTotal,
+                levyUnpaidTotal, totalDuesArrears, memberDuesRows
             };
         }
 
@@ -2937,7 +3438,6 @@
                 return;
             }
 
-            // Default Leadership Home Cards Grid
             main.innerHTML = `
                 <div class="grid grid-cols-3 gap-2.5 sm:gap-3.5">
                     <div onclick="navigateLeadershipSubView('card-group-inflow')" class="premium-stat-card p-3 rounded-xl border border-emerald-500/25 hover:border-emerald-400 cursor-pointer transition">
