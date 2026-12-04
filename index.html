@@ -224,12 +224,13 @@
 
     <script>
         const PWA_APP_NAME = "OMEGA MINISTRY DN";
-        const SESSION_TIMEOUT_MS = 60 * 1000; // 1 minute session expiry
+        const SESSION_TIMEOUT_MS = 60 * 1000;
         const SUPABASE_URL = "https://bugzrhjmedzubwwhvrql.supabase.co";
         const SUPABASE_ANON_KEY = "sb_publishable_3jzku7vSLCqz5Bw8BYO0uw_5FhrbAir";
         const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-        const FELLOWSHIP_GROUPS = ['Men Fellowship', 'Women Fellowship', 'Youth Fellowship'];
+        const FELLOWSHIP_GROUPS = ['Men Fellowship', 'Women Fellowship', 'Youth Fellowship', 'Children Fellowship'];
+        const WORKER_DEPARTMENTS = ['Choir', 'Sanitation', 'Security', 'Technical', 'Usher', 'Children Teacher', 'Tenth Maker'];
         const GROUP_EXCO_ROLES = ['Vice', 'PRO', 'Treasurer', 'Secretary', 'Dues Collector'];
         const ASSIGNABLE_DUTIES_LIST = [
             'Testimonies', 'Service attendance', 'children attendance', 'first timers',
@@ -237,13 +238,49 @@
             'maintainance record', 'building offering', 'welfare offering',
             'welfare record', 'car parked report'
         ];
-        const NIGERIA_STATES_AND_FCT = [
-            "Abia", "Adamawa", "Akwa Ibom", "Anambra", "Bauchi", "Bayelsa", "Benue",
-            "Borno", "Cross River", "Delta", "Ebonyi", "Edo", "Ekiti", "Enugu",
-            "Gombe", "Imo", "Jigawa", "Kaduna", "Kano", "Katsina", "Kebbi", "Kogi",
-            "Kwara", "Lagos", "Nasarawa", "Niger", "Ogun", "Ondo", "Osun", "Oyo",
-            "Plateau", "Rivers", "Sokoto", "Taraba", "Yobe", "Zamfara", "FCT (Abuja)"
-        ];
+
+        // 36 States + FCT with Local Government Areas (L.G.A)
+        const NIGERIA_STATES_AND_LGAS = {
+            "Abia": ["Aba North", "Aba South", "Arochukwu", "Bende", "Ikwuano", "Isiala Ngwa North", "Isiala Ngwa South", "Isuikwuato", "Obi Ngwa", "Ohafia", "Osisioma", "Ugwunagbo", "Ukwa East", "Ukwa West", "Umuahia North", "Umuahia South", "Umu Nneochi"],
+            "Adamawa": ["Demsa", "Fufure", "Ganye", "Gayuk", "Gombi", "Grie", "Hong", "Jada", "Lamurde", "Madagali", "Maiha", "Mayo Belwa", "Michika", "Mubi North", "Mubi South", "Numan", "Shelleng", "Song", "Toungo", "Yola North", "Yola South"],
+            "Akwa Ibom": ["Abak", "Eastern Obolo", "Eket", "Esit Eket", "Essien Udim", "Etim Ekpo", "Etinan", "Ibeno", "Ibesikpo Asutan", "Ibiono-Ibom", "Ika", "Ikono", "Ikot Abasi", "Ikot Ekpene", "Ini", "Itu", "Mbo", "Mkpat-Enin", "Nsit-Atai", "Nsit-Ibom", "Nsit-Ubium", "Obot Akara", "Okobo", "Onna", "Oron", "Oruk Anam", "Udung-Uko", "Ukanafun", "Uruan", "Urue-Offong/Oruko", "Uyo"],
+            "Anambra": ["Aguata", "Anambra East", "Anambra West", "Anaocha", "Awka North", "Awka South", "Ayamelum", "Dunukofia", "Ekwusigo", "Idemili North", "Idemili South", "Ihiala", "Njikoka", "Nnewi North", "Nnewi South", "Ogbaru", "Onitsha North", "Onitsha South", "Orumba North", "Orumba South", "Oyi"],
+            "Bauchi": ["Alkaleri", "Bauchi", "Bogoro", "Damban", "Darazo", "Dass", "Gamawa", "Ganjuwa", "Giade", "Itas/Gadau", "Jama'are", "Katagum", "Kirfi", "Misau", "Ningi", "Shira", "Tafawa Balewa", "Toro", "Warji", "Zaki"],
+            "Bayelsa": ["Brass", "Ekeremor", "Kolokuma/Opokuma", "Nembe", "Ogbia", "Sagbama", "Southern Ijaw", "Yenagoa"],
+            "Benue": ["Ado", "Agatu", "Apa", "Buruku", "Gboko", "Guma", "Gwer East", "Gwer West", "Katsina-Ala", "Konshisha", "Kwande", "Logo", "Makurdi", "Obi", "Ogbadibo", "Ohimini", "Oju", "Okpokwu", "Otukpo", "Tarka", "Ukum", "Ushongo", "Vandeikya"],
+            "Borno": ["Abadam", "Askira/Uba", "Bama", "Bayo", "Biu", "Chibok", "Damboa", "Dikwa", "Gubio", "Guzamala", "Gwoza", "Hawul", "Jere", "Kaga", "Kala/Balge", "Konduga", "Kukawa", "Kwaya Kusar", "Mafa", "Magumeri", "Maiduguri", "Marte", "Mobbar", "Monguno", "Ngala", "Nganzai", "Shani"],
+            "Cross River": ["Abi", "Akamkpa", "Akpabuyo", "Bakassi", "Bekwarra", "Biase", "Boki", "Calabar Municipal", "Calabar South", "Etung", "Ikom", "Obanliku", "Obubra", "Obudu", "Odukpani", "Ogoja", "Yakuur", "Yala"],
+            "Delta": ["Aniocha North", "Aniocha South", "Bomadi", "Burutu", "Ethiope East", "Ethiope West", "Ika North East", "Ika South", "Isoko North", "Isoko South", "Ndokwa East", "Ndokwa West", "Okpe", "Oshimili North", "Oshimili South", "Patani", "Sapele", "Udu", "Ughelli North", "Ughelli South", "Ukwuani", "Uvwie", "Warri North", "Warri South", "Warri South West"],
+            "Ebonyi": ["Abakaliki", "Afikpo North", "Afikpo South", "Ebonyi", "Ezza North", "Ezza South", "Ikwo", "Ishielu", "Ivo", "Izzi", "Ohaozara", "Ohaukwu", "Onicha"],
+            "Edo": ["Akoko-Edo", "Egor", "Esan Central", "Esan North-East", "Esan South-East", "Esan West", "Etsako Central", "Etsako East", "Etsako West", "Igueben", "Ikpoba Okha", "Orhionmwon", "Oredo", "Ovia North-East", "Ovia South-West", "Owan East", "Owan West", "Uhunmwonde"],
+            "Ekiti": ["Ado Ekiti", "Efon", "Ekiti East", "Ekiti South-West", "Ekiti West", "Emure", "Gbonyin", "Ido Osi", "Ijero", "Ikere", "Ikole", "Ilejemeje", "Irepodun/Ifelodun", "Ise/Orun", "Moba", "Oye"],
+            "Enugu": ["Aninri", "Awgu", "Enugu East", "Enugu North", "Enugu South", "Ezeagu", "Igbo Etiti", "Igbo Eze North", "Igbo Eze South", "Isi Uzo", "Nkanu East", "Nkanu West", "Nsukka", "Oji River", "Udenu", "Udi", "Uzo-Uwani"],
+            "Gombe": ["Akko", "Balanga", "Billiri", "Dukku", "Funakaye", "Gombe", "Kaltungo", "Kwami", "Nafada", "Shongom", "Yamaltu/Deba"],
+            "Imo": ["Aboh Mbaise", "Ahiazu Mbaise", "Ehime Mbano", "Ezinihitte", "Ideato North", "Ideato South", "Ihitte/Uboma", "Ikeduru", "Isiala Mbano", "Isu", "Mbaitoli", "Ngor Okpala", "Njaba", "Nkwerre", "Nwangele", "Obowo", "Oguta", "Ohaji/Egbema", "Okigwe", "Orlu", "Orsu", "Oru East", "Oru West", "Owerri Municipal", "Owerri North", "Owerri West", "Unuimo"],
+            "Jigawa": ["Auyo", "Babura", "Biriniwa", "Birnin Kudu", "Buji", "Dutse", "Gagarawa", "Garki", "Gumel", "Guri", "Gwaram", "Gwiwa", "Hadejia", "Jahun", "Kafin Hausa", "Kazaure", "Kiri Kasama", "Kiyawa", "Maigatari", "Malam Madori", "Miga", "Ringim", "Roni", "Sule Tankarkar", "Taura", "Yankwashi"],
+            "Kaduna": ["Birnin Gwari", "Chikun", "Giwa", "Igabi", "Ikara", "Jaba", "Jema'a", "Kachia", "Kaduna North", "Kaduna South", "Kagarko", "Kajuru", "Kaura", "Kauru", "Kubau", "Kudan", "Lere", "Makarfi", "Sabon Gari", "Sanga", "Soba", "Zangon Kataf", "Zaria"],
+            "Kano": ["Ajingi", "Albasu", "Bagwai", "Bebeji", "Bichi", "Bunkure", "Dala", "Dambatta", "Dawakin Kudu", "Dawakin Tofa", "Doguwa", "Fagge", "Gabasawa", "Garko", "Garun Mallam", "Gaya", "Gezawa", "Gwale", "Gwarzo", "Kabo", "Kano Municipal", "Karaye", "Kibiya", "Kiru", "Kumbotso", "Kunchi", "Kura", "Madobi", "Makoda", "Minjibir", "Nasarawa", "Rano", "Rimin Gado", "Rogo", "Shanono", "Sumaila", "Takai", "Tarauni", "Tofa", "Tsanyawa", "Tudun Wada", "Ungogo", "Warawa", "Wudil"],
+            "Katsina": ["Bakori", "Batagarawa", "Batsari", "Baure", "Bindawa", "Charanchi", "Dandume", "Danja", "Dan Musa", "Daura", "Dutsi", "Dutsin-Ma", "Faskari", "Funtua", "Ingawa", "Jibia", "Kafur", "Kaita", "Kankara", "Kankia", "Katsina", "Kurfi", "Kusada", "Mai'Adua", "Malumfashi", "Mani", "Mashi", "Matazu", "Musawa", "Rimi", "Sabuwa", "Safana", "Sandamu", "Zango"],
+            "Kebbi": ["Aleiro", "Arewa Dandi", "Argungu", "Augie", "Bagudo", "Birnin Kebbi", "Bunza", "Dandi", "Fakai", "Gwandu", "Jega", "Kalgo", "Koko/Besse", "Maiyama", "Ngaski", "Sakaba", "Shanga", "Suru", "Wasagu/Danko", "Yauri", "Zuru"],
+            "Kogi": ["Adavi", "Ajaokuta", "Dekina", "Ibaji", "Idah", "Igalamela-Odolu", "Ijumu", "Kabba/Bunu", "Kogi", "Lokoja", "Mopa-Muro", "Ofu", "Ogori/Magongo", "Okehi", "Okene", "Olamaboro", "Omala", "Yagba East", "Yagba West"],
+            "Kwara": ["Asa", "Baruten", "Edu", "Ekiti", "Ifelodun", "Ilorin East", "Ilorin South", "Ilorin West", "Irepodun", "Isin", "Kaiama", "Moro", "Offa", "Oke Ero", "Oyun", "Pategi"],
+            "Lagos": ["Agege", "Ajeromi-Ifelodun", "Alimosho", "Amuwo-Odofin", "Apapa", "Badagry", "Epe", "Eti-Osa", "Ibeju-Lekki", "Ifako-Ijaiye", "Ikeja", "Ikorodu", "Kosofe", "Lagos Island", "Lagos Mainland", "Mushin", "Ojo", "Oshodi-Isolo", "Shomolu", "Surulere"],
+            "Nasarawa": ["Akwanga", "Awwe", "Doma", "Karu", "Keana", "Keffi", "Kokona", "Lafia", "Nasarawa", "Nasarawa Eggon", "Obi", "Toto", "Wamba"],
+            "Niger": ["Agaie", "Agwara", "Bida", "Borgu", "Bosso", "Chanchaga", "Edati", "Gbako", "Gurara", "Katcha", "Kontagora", "Lapai", "Lavun", "Magama", "Mariga", "Mashegu", "Mokwa", "Moya", "Paikoro", "Rafi", "Rijau", "Shiroro", "Suleja", "Tafa", "Wushishi"],
+            "Ogun": ["Abeokuta North", "Abeokuta South", "Ado-Odo/Ota", "Ewekoro", "Ifo", "Ijebu East", "Ijebu North", "Ijebu North East", "Ijebu Ode", "Ikenne", "Imeko Afon", "Ipokia", "Obafemi Owode", "Odeda", "Odogbolu", "Remo North", "Shagamu", "Yewa North", "Yewa South"],
+            "Ondo": ["Akoko North-East", "Akoko North-West", "Akoko South-East", "Akoko South-West", "Akure North", "Akure South", "Ese Odo", "Idanre", "Ifedore", "Ilaje", "Ile Oluji/Okeigbo", "Irele", "Odigbo", "Okitipupa", "Ondo East", "Ondo West", "Ose", "Owo"],
+            "Osun": ["Atakunmosa East", "Atakunmosa West", "Aiyedaade", "Aiyedire", "Boluwaduro", "Boripe", "Ede North", "Ede South", "Egbedore", "Ejigbo", "Ife Central", "Ife East", "Ife North", "Ife South", "Ifedayo", "Ifelodun", "Ila", "Ilesa East", "Ilesa West", "Irepodun", "Irewole", "Isokan", "Iwo", "Obokun", "Odo Otin", "Ola Oluwa", "Olorunda", "Oriade", "Orolu", "Osogbo"],
+            "Oyo": ["Afijio", "Akinyele", "Atiba", "Atisbo", "Egbeda", "Ibadan North", "Ibadan North-East", "Ibadan North-West", "Ibadan South-East", "Ibadan South-West", "Ibarapa Central", "Ibarapa East", "Ibarapa North", "Ido", "Irepo", "Iseyin", "Itesiwaju", "Iwajowa", "Kajola", "Lagelu", "Ogbomosho North", "Ogbomosho South", "Ogo Oluwa", "Olorunsogo", "Oluyole", "Ona Ara", "Orelope", "Ori Ire", "Oyo East", "Oyo West", "Saki East", "Saki West", "Surulere"],
+            "Plateau": ["Barkin Ladi", "Bassa", "Bokkos", "Jos East", "Jos North", "Jos South", "Kanam", "Kanke", "Langtang North", "Langtang South", "Mangu", "Mikang", "Pankshin", "Qua'an Pan", "Riyom", "Shendam", "Wase"],
+            "Rivers": ["Abua/Odual", "Ahoada East", "Ahoada West", "Akuku-Toru", "Andoni", "Asari-Toru", "Bonny", "Degema", "Eleme", "Emohua", "Etche", "Gokana", "Ikwerre", "Khana", "Obio/Akpor", "Ogba/Egbema/Ndoni", "Ogu/Bolo", "Okrika", "Omuma", "Opobo/Nkoro", "Oyigbo", "Port Harcourt", "Tai"],
+            "Sokoto": ["Binji", "Bodinga", "Dange Shuni", "Gada", "Goronyo", "Gudu", "Gwadabawa", "Illela", "Isa", "Kebbe", "Kware", "Rabah", "Sabon Birni", "Shagari", "Silame", "Sokoto North", "Sokoto South", "Tambuwal", "Tangaza", "Tureta", "Wamako", "Wurno", "Yabo"],
+            "Taraba": ["Ardo Kola", "Bali", "Donga", "Gashaka", "Gassol", "Ibi", "Jalingo", "Karim Lamido", "Kurmi", "Lau", "Sardauna", "Takum", "Ussa", "Wukari", "Yorro", "Zing"],
+            "Yobe": ["Bade", "Bursari", "Damaturu", "Fika", "Fune", "Geidam", "Gujba", "Gulani", "Jakusko", "Karasuwa", "Machina", "Nangere", "Nguru", "Potiskum", "Tarmuwa", "Yunusari", "Yusufari"],
+            "Zamfara": ["Anka", "Bakura", "Birnin Magaji/Kiyaw", "Bukkuyum", "Bungudu", "Chafe", "Gummi", "Gusau", "Kaura Namoda", "Maradun", "Maru", "Shinkafi", "Talata Mafara", "Zurmi"],
+            "FCT (Abuja)": ["Abaji", "Bwari", "Gwagwalada", "Kuje", "Kwali", "Municipal Area Council"]
+        };
+        const NIGERIA_STATES_AND_FCT = Object.keys(NIGERIA_STATES_AND_LGAS);
+
         const MEMBER_NOTIFICATION_SOUNDS = [
             { id: "bell_classic", label: "Bell Sound (Classic)", freq: 880, type: "sine" },
             { id: "chime_soft", label: "Soft Chime", freq: 660, type: "triangle" },
@@ -259,6 +296,29 @@
             "10. Executive Ping", "11. Soft Harp Arpeggio", "12. Radar Notification",
             "13. Golden Bell Ring", "14. Quick Double Chime", "15. Deep Bass Alert"
         ];
+
+        // Multi-step registration state
+        let regDraft = {
+            step: 1,
+            fullName: '',
+            phone: '',
+            whatsapp: '',
+            email: '',
+            dob: '',
+            nationality: 'Nigeria',
+            stateOrigin: '',
+            lgaOrigin: '',
+            stateResidence: '',
+            lgaResidence: '',
+            address: '',
+            isMarried: '',
+            gender: '',
+            noSubStatus: '',
+            fellowship: '',
+            isWorker: '',
+            department: '',
+            dateJoined: ''
+        };
 
         // App State
         let activeMemberSession = null;
@@ -283,7 +343,7 @@
         let expandedFellowshipMemberId = null;
         let selectedFellowshipRoleChoice = {};
 
-        let activeLeadershipContext = null; // { fellowshipName, roleType: 'Group Leader' | 'Group Vice', portalMode: 'member' | 'admin' }
+        let activeLeadershipContext = null;
         let leadershipNavStack = ['home'];
         let expandedLeaderDuesMemberId = null;
         let expandedLeaderAttMemberId = null;
@@ -307,6 +367,65 @@
 
         function isFormControlTarget(el) {
             return Boolean(el && el.closest && el.closest('input, textarea, select, option, label'));
+        }
+
+        // =========================================================================
+        // LOCAL DEPARTMENT ASSIGNMENTS BACKUP (SO ADMIN SETTINGS DROPDOWN ALWAYS WORKS)
+        // =========================================================================
+        function getLocalDepartmentAssignmentsMap() {
+            try {
+                const parsed = JSON.parse(localStorage.getItem('ocm_member_dept_map_v1') || '{}');
+                return parsed && typeof parsed === 'object' ? parsed : {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function saveLocalDepartmentAssignment(memberObj, deptName) {
+            if (!deptName || !WORKER_DEPARTMENTS.includes(deptName)) return;
+            const map = getLocalDepartmentAssignmentsMap();
+            const list = Array.isArray(map[deptName]) ? map[deptName] : [];
+            const filtered = list.filter(item =>
+                item.phone !== memberObj.phone && item.full_name !== memberObj.full_name
+            );
+            filtered.unshift({
+                id: memberObj.id || ('mem-' + Date.now()),
+                member_id: memberObj.member_id || '',
+                full_name: memberObj.full_name,
+                phone: memberObj.phone,
+                whatsapp: memberObj.whatsapp || '',
+                email: memberObj.email || '',
+                fellowship: memberObj.fellowship || inferFellowshipFromMember(memberObj),
+                department: deptName,
+                date_joined: memberObj.date_joined || ''
+            });
+            map[deptName] = filtered;
+            localStorage.setItem('ocm_member_dept_map_v1', JSON.stringify(map));
+        }
+
+        function getMembersInDepartment(deptName, allMembersFromDb = []) {
+            const localList = getLocalDepartmentAssignmentsMap()[deptName] || [];
+            const dbList = (allMembersFromDb || []).filter(m =>
+                (m.assigned_department || '').toLowerCase() === deptName.toLowerCase()
+            ).map(m => ({
+                id: m.id,
+                member_id: m.member_id || '',
+                full_name: m.full_name,
+                phone: m.phone || '',
+                whatsapp: m.whatsapp || '',
+                email: m.email || '',
+                fellowship: inferFellowshipFromMember(m),
+                department: deptName,
+                date_joined: m.date_joined || ''
+            }));
+
+            const combined = [...localList];
+            dbList.forEach(item => {
+                if (!combined.some(x => x.phone === item.phone && x.full_name === item.full_name)) {
+                    combined.push(item);
+                }
+            });
+            return combined;
         }
 
         // =========================================================================
@@ -376,7 +495,7 @@
 
         document.addEventListener('visibilitychange', () => {
             if (document.visibilityState === 'hidden' && (activeAdminSession || activeMemberSession)) {
-                localStorage.setItem('ocm_last_active_ts', String(Date.now()));
+                localStorage.setItem('ocm_last_active_ts', String(now = Date.now()));
             } else if (document.visibilityState === 'visible') {
                 checkSessionExpiryAndRedirectIfNeeded();
             }
@@ -729,7 +848,6 @@
             });
         }
 
-        // Tap anywhere outside sidebar on mobile closes sidebar cleanly (never when tapping form controls)
         document.addEventListener('click', (e) => {
             if (isFormControlTarget(e.target)) return;
             if (window.innerWidth >= 1024) return;
@@ -800,7 +918,7 @@
         }
 
         // =========================================================================
-        // LOADING & LOGIN SCREEN (NON-BLOCKING INPUTS + CLEAR CREDENTIALS ON LOGIN)
+        // LOADING & LOGIN SCREEN
         // =========================================================================
         function renderLoadingScreen() {
             if (loadingTimer) clearTimeout(loadingTimer);
@@ -823,7 +941,7 @@
             loadingTimer = setTimeout(() => { renderLoginPage(); }, 2500);
         }
 
-        function renderLoginPage(expiredNotice = '') {
+        function renderLoginPage(expiredNotice = '', prefillPhone = '') {
             if (loadingTimer) clearTimeout(loadingTimer);
             const container = document.getElementById('appContainer');
             container.innerHTML = `
@@ -839,12 +957,12 @@
                         <div id="loginAlert" class="hidden mb-4 p-3 rounded-lg text-xs bg-red-500/15 border border-red-500/30 text-red-300"></div>
                         <form onsubmit="event.preventDefault(); handleMemberLogin();" class="space-y-4">
                             <div>
-                                <label class="block text-xs font-semibold text-gray-300 mb-1">Phone Number / Member ID</label>
-                                <input type="text" id="loginPhone" autocomplete="username" placeholder="e.g. 08031234567" class="w-full bg-black/40 border border-white/15 rounded-lg px-4 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500">
+                                <label class="block text-xs font-semibold text-gray-300 mb-1">Phone Number</label>
+                                <input type="text" id="loginPhone" value="${prefillPhone}" autocomplete="username" placeholder="e.g. 08031234567" class="w-full bg-black/40 border border-white/15 rounded-lg px-4 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500">
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold text-gray-300 mb-1">4-Digit PIN</label>
-                                <input type="password" id="loginPin" maxlength="4" autocomplete="current-password" placeholder="••••" class="w-full bg-black/40 border border-white/15 rounded-lg px-4 py-2.5 text-sm text-white tracking-widest focus:outline-none focus:border-blue-500">
+                                <input type="password" id="loginPin" maxlength="4" inputmode="numeric" autocomplete="current-password" placeholder="••••" class="w-full bg-black/40 border border-white/15 rounded-lg px-4 py-2.5 text-sm text-white tracking-widest focus:outline-none focus:border-blue-500">
                             </div>
                             <button type="submit" id="memberLoginBtn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg text-sm transition shadow-lg">
                                 Member Login
@@ -862,7 +980,7 @@
                             <i class="fa-solid fa-download"></i><span>Download / Install ${PWA_APP_NAME}</span>
                         </button>
                         <div class="text-center pt-4 mt-4 border-t border-white/10">
-                            <button type="button" onclick="renderRegistrationForm()" class="text-xs text-blue-400 font-semibold hover:underline">
+                            <button type="button" onclick="startFreshRegistrationFlow()" class="text-xs text-blue-400 font-semibold hover:underline">
                                 <i class="fa-solid fa-user-plus mr-1"></i> Proceed to Registration
                             </button>
                         </div>
@@ -943,7 +1061,6 @@
                     throw new Error('Invalid Admin Email or Password.');
                 }
 
-                // Clear login form inputs immediately after login
                 if (emailEl) emailEl.value = '';
                 if (passEl) passEl.value = '';
 
@@ -969,7 +1086,7 @@
             const pin = (pinEl?.value || '').trim();
 
             if (!identifier || !pin) {
-                alertEl.innerText = 'Please enter Phone Number / Member ID and 4-Digit PIN.';
+                alertEl.innerText = 'Please enter Phone Number and 4-Digit PIN.';
                 alertEl.classList.remove('hidden');
                 return;
             }
@@ -979,16 +1096,15 @@
                 const hashedPin = await hashPin(pin);
                 const { data: member, error } = await supabaseClient
                     .from('members')
-                    .select('*, member_fellowships(fellowships(id, name)), member_departments(departments(id, name))')
+                    .select('*')
                     .or(`phone.eq.${identifier},member_id.eq.${identifier}`)
                     .eq('pin_code', hashedPin)
                     .maybeSingle();
 
                 if (error || !member) {
-                    throw new Error('Invalid credentials or 4-digit PIN.');
+                    throw new Error('Invalid phone number or 4-digit PIN.');
                 }
 
-                // Clear login inputs immediately upon successful login
                 if (phoneEl) phoneEl.value = '';
                 if (pinEl) pinEl.value = '';
 
@@ -1032,77 +1148,335 @@
         });
 
         // =========================================================================
-        // REGISTRATION FORM (36 STATES + FCT)
+        // MULTI-STEP REGISTRATION FORM (4 STEPS + L.G.A + FELLOWSHIP + WORKER DEPT)
         // =========================================================================
+        function startFreshRegistrationFlow() {
+            regDraft = {
+                step: 1,
+                fullName: '',
+                phone: '',
+                whatsapp: '',
+                email: '',
+                dob: '',
+                nationality: 'Nigeria',
+                stateOrigin: '',
+                lgaOrigin: '',
+                stateResidence: '',
+                lgaResidence: '',
+                address: '',
+                isMarried: '',
+                gender: '',
+                noSubStatus: '',
+                fellowship: '',
+                isWorker: '',
+                department: '',
+                dateJoined: ''
+            };
+            renderRegistrationStep();
+        }
+
         function buildStateOptionsHtml(selected = '') {
-            return `<option value="">Select State / FCT</option>` + NIGERIA_STATES_AND_FCT.map(st =>
+            return `<option value="">Select State (36 States / FCT)</option>` + NIGERIA_STATES_AND_FCT.map(st =>
                 `<option value="${st}" ${selected === st ? 'selected' : ''}>${st}</option>`
             ).join('');
         }
 
-        function renderRegistrationForm() {
+        function buildLgaOptionsHtml(stateName = '', selectedLga = '') {
+            const lgas = NIGERIA_STATES_AND_LGAS[stateName] || [];
+            if (!stateName) {
+                return `<option value="">Select State first</option>`;
+            }
+            return `<option value="">Select L.G.A (${lgas.length})</option>` + lgas.map(lga =>
+                `<option value="${lga}" ${selectedLga === lga ? 'selected' : ''}>${lga}</option>`
+            ).join('');
+        }
+
+        function updateOriginLgaDropdown() {
+            const st = document.getElementById('regStateOrigin')?.value || '';
+            const lgaSel = document.getElementById('regLgaOrigin');
+            if (lgaSel) lgaSel.innerHTML = buildLgaOptionsHtml(st, '');
+        }
+
+        function updateResidenceLgaDropdown() {
+            const st = document.getElementById('regStateResidence')?.value || '';
+            const lgaSel = document.getElementById('regLgaResidence');
+            if (lgaSel) lgaSel.innerHTML = buildLgaOptionsHtml(st, '');
+        }
+
+        function computeAutomaticFellowship(isMarried, gender, noSubStatus) {
+            if (isMarried === 'Yes') {
+                if (gender === 'Male') return 'Men Fellowship';
+                if (gender === 'Female') return 'Women Fellowship';
+                return '';
+            }
+            if (isMarried === 'No') {
+                if (noSubStatus === 'Single') return 'Youth Fellowship';
+                if (noSubStatus === 'Children') return 'Children Fellowship';
+                return '';
+            }
+            return '';
+        }
+
+        function updateMaritalSubFields() {
+            const married = document.getElementById('regMarried')?.value || '';
+            const gender = document.getElementById('regGender')?.value || '';
+            const noSub = document.getElementById('regNoSubStatus')?.value || '';
+
+            const yesBox = document.getElementById('regMarriedYesBox');
+            const noBox = document.getElementById('regMarriedNoBox');
+            const preview = document.getElementById('regAutoFellowshipPreview');
+
+            if (yesBox) yesBox.classList.toggle('hidden', married !== 'Yes');
+            if (noBox) noBox.classList.toggle('hidden', married !== 'No');
+
+            const autoGrp = computeAutomaticFellowship(married, gender, noSub);
+            if (preview) {
+                preview.innerText = autoGrp ? `Automatic Fellowship: ${autoGrp}` : 'Select options above to determine fellowship';
+            }
+        }
+
+        function updateWorkerDepartmentField() {
+            const isWorker = document.getElementById('regIsWorker')?.value || '';
+            const deptBox = document.getElementById('regWorkerDeptBox');
+            if (deptBox) deptBox.classList.toggle('hidden', isWorker !== 'Yes');
+        }
+
+        function renderRegistrationStep() {
             const container = document.getElementById('appContainer');
+            const step = regDraft.step || 1;
+
+            if (step === 1) {
+                container.innerHTML = `
+                    <div class="flex-1 flex items-center justify-center p-4">
+                        <div class="card-bg w-full max-w-lg p-7 rounded-2xl border border-white/10 space-y-4 my-6">
+                            <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                                <button type="button" onclick="renderLoginPage()" class="bg-white/10 hover:bg-white/15 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5">
+                                    <i class="fa-solid fa-arrow-left"></i><span>Back</span>
+                                </button>
+                                <div class="text-right">
+                                    <h2 class="text-base font-bold text-blue-400">Registration (Step 1 of 4)</h2>
+                                    <p class="text-[11px] text-gray-400">Personal & Location Details</p>
+                                </div>
+                            </div>
+
+                            <form onsubmit="handleRegStep1Continue(event)" class="space-y-3 text-sm">
+                                <div>
+                                    <label class="block text-xs text-gray-300 mb-1">Full Name</label>
+                                    <input type="text" id="regFullName" value="${regDraft.fullName}" required placeholder="Enter full name" class="w-full bg-black/40 border border-white/15 rounded-lg px-4 py-2 text-white">
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs text-gray-300 mb-1">Phone Number</label>
+                                        <input type="tel" id="regPhone" value="${regDraft.phone}" required placeholder="e.g. 08031234567" class="w-full bg-black/40 border border-white/15 rounded-lg px-4 py-2 text-white">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs text-gray-300 mb-1">WhatsApp Number</label>
+                                        <input type="tel" id="regWhatsapp" value="${regDraft.whatsapp}" required placeholder="e.g. 08031234567" class="w-full bg-black/40 border border-white/15 rounded-lg px-4 py-2 text-white">
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs text-gray-300 mb-1">Email Address</label>
+                                        <input type="email" id="regEmail" value="${regDraft.email}" required placeholder="name@example.com" class="w-full bg-black/40 border border-white/15 rounded-lg px-4 py-2 text-white">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs text-gray-300 mb-1">Date of Birth (Calendar Pick)</label>
+                                        <input type="date" id="regDob" value="${regDraft.dob}" required class="w-full bg-black/40 border border-white/15 rounded-lg px-4 py-2 text-white">
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs text-gray-300 mb-1">Nationality</label>
+                                    <select id="regNationality" required class="w-full bg-black/50 border border-white/15 rounded-lg px-3 py-2 text-white">
+                                        <option value="Nigeria" selected>Nigeria</option>
+                                    </select>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs text-gray-300 mb-1">State of Origin (36 States)</label>
+                                        <select id="regStateOrigin" onchange="updateOriginLgaDropdown()" required class="w-full bg-black/50 border border-white/15 rounded-lg px-3 py-2 text-white">
+                                            ${buildStateOptionsHtml(regDraft.stateOrigin)}
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs text-gray-300 mb-1">L.G.A (Depends on State of Origin)</label>
+                                        <select id="regLgaOrigin" required class="w-full bg-black/50 border border-white/15 rounded-lg px-3 py-2 text-white">
+                                            ${buildLgaOptionsHtml(regDraft.stateOrigin, regDraft.lgaOrigin)}
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs text-gray-300 mb-1">State of Residence (36 States)</label>
+                                        <select id="regStateResidence" onchange="updateResidenceLgaDropdown()" required class="w-full bg-black/50 border border-white/15 rounded-lg px-3 py-2 text-white">
+                                            ${buildStateOptionsHtml(regDraft.stateResidence)}
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs text-gray-300 mb-1">L.G.A (Depends on State of Residence)</label>
+                                        <select id="regLgaResidence" required class="w-full bg-black/50 border border-white/15 rounded-lg px-3 py-2 text-white">
+                                            ${buildLgaOptionsHtml(regDraft.stateResidence, regDraft.lgaResidence)}
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs text-gray-300 mb-1">House Address</label>
+                                    <input type="text" id="regAddress" value="${regDraft.address}" required placeholder="Enter house address" class="w-full bg-black/40 border border-white/15 rounded-lg px-4 py-2 text-white">
+                                </div>
+
+                                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-lg text-sm transition shadow-lg">
+                                    Continue <i class="fa-solid fa-arrow-right ml-1"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            if (step === 2) {
+                container.innerHTML = `
+                    <div class="flex-1 flex items-center justify-center p-4">
+                        <div class="card-bg w-full max-w-md p-7 rounded-2xl border border-white/10 space-y-4">
+                            <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                                <button type="button" onclick="regDraft.step = 1; renderRegistrationStep();" class="bg-white/10 hover:bg-white/15 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5">
+                                    <i class="fa-solid fa-arrow-left"></i><span>Back</span>
+                                </button>
+                                <div class="text-right">
+                                    <h2 class="text-base font-bold text-emerald-400">Registration (Step 2 of 4)</h2>
+                                    <p class="text-[11px] text-gray-400">Marital Status & Fellowship</p>
+                                </div>
+                            </div>
+
+                            <form onsubmit="handleRegStep2Continue(event)" class="space-y-4 text-sm">
+                                <div>
+                                    <label class="block text-xs text-gray-300 mb-1">Are you married?</label>
+                                    <select id="regMarried" onchange="updateMaritalSubFields()" required class="w-full bg-black/50 border border-white/15 rounded-lg px-3 py-2.5 text-white">
+                                        <option value="">Select Yes or No</option>
+                                        <option value="Yes" ${regDraft.isMarried === 'Yes' ? 'selected' : ''}>Yes</option>
+                                        <option value="No" ${regDraft.isMarried === 'No' ? 'selected' : ''}>No</option>
+                                    </select>
+                                </div>
+
+                                <div id="regMarriedYesBox" class="${regDraft.isMarried === 'Yes' ? '' : 'hidden'} space-y-2">
+                                    <label class="block text-xs text-gray-300 mb-1">Gender</label>
+                                    <select id="regGender" onchange="updateMaritalSubFields()" class="w-full bg-black/50 border border-white/15 rounded-lg px-3 py-2.5 text-white">
+                                        <option value="">Select Gender</option>
+                                        <option value="Male" ${regDraft.gender === 'Male' ? 'selected' : ''}>Male</option>
+                                        <option value="Female" ${regDraft.gender === 'Female' ? 'selected' : ''}>Female</option>
+                                    </select>
+                                    <p class="text-[11px] text-gray-400">Male → Men Fellowship • Female → Women Fellowship</p>
+                                </div>
+
+                                <div id="regMarriedNoBox" class="${regDraft.isMarried === 'No' ? '' : 'hidden'} space-y-2">
+                                    <label class="block text-xs text-gray-300 mb-1">Select Status</label>
+                                    <select id="regNoSubStatus" onchange="updateMaritalSubFields()" class="w-full bg-black/50 border border-white/15 rounded-lg px-3 py-2.5 text-white">
+                                        <option value="">Select Single or Children</option>
+                                        <option value="Single" ${regDraft.noSubStatus === 'Single' ? 'selected' : ''}>Single</option>
+                                        <option value="Children" ${regDraft.noSubStatus === 'Children' ? 'selected' : ''}>Children</option>
+                                    </select>
+                                    <p class="text-[11px] text-gray-400">Single → Youth Fellowship • Children → Children Fellowship</p>
+                                </div>
+
+                                <div id="regAutoFellowshipPreview" class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs font-bold text-emerald-300">
+                                    ${regDraft.fellowship ? `Automatic Fellowship: ${regDraft.fellowship}` : 'Select options above to determine fellowship'}
+                                </div>
+
+                                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-lg text-sm transition shadow-lg">
+                                    Continue <i class="fa-solid fa-arrow-right ml-1"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                `;
+                updateMaritalSubFields();
+                return;
+            }
+
+            if (step === 3) {
+                container.innerHTML = `
+                    <div class="flex-1 flex items-center justify-center p-4">
+                        <div class="card-bg w-full max-w-md p-7 rounded-2xl border border-white/10 space-y-4">
+                            <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                                <button type="button" onclick="regDraft.step = 2; renderRegistrationStep();" class="bg-white/10 hover:bg-white/15 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5">
+                                    <i class="fa-solid fa-arrow-left"></i><span>Back</span>
+                                </button>
+                                <div class="text-right">
+                                    <h2 class="text-base font-bold text-purple-300">Registration (Step 3 of 4)</h2>
+                                    <p class="text-[11px] text-gray-400">Workers & Join Date</p>
+                                </div>
+                            </div>
+
+                            <form onsubmit="handleRegStep3Continue(event)" class="space-y-4 text-sm">
+                                <div>
+                                    <label class="block text-xs text-gray-300 mb-1">Are you a worker?</label>
+                                    <select id="regIsWorker" onchange="updateWorkerDepartmentField()" required class="w-full bg-black/50 border border-white/15 rounded-lg px-3 py-2.5 text-white">
+                                        <option value="">Select Yes or No</option>
+                                        <option value="Yes" ${regDraft.isWorker === 'Yes' ? 'selected' : ''}>Yes</option>
+                                        <option value="No" ${regDraft.isWorker === 'No' ? 'selected' : ''}>No</option>
+                                    </select>
+                                </div>
+
+                                <div id="regWorkerDeptBox" class="${regDraft.isWorker === 'Yes' ? '' : 'hidden'} space-y-2">
+                                    <label class="block text-xs text-gray-300 mb-1">Department</label>
+                                    <select id="regDepartment" class="w-full bg-black/50 border border-white/15 rounded-lg px-3 py-2.5 text-white">
+                                        <option value="">Select Department</option>
+                                        ${WORKER_DEPARTMENTS.map(d => `<option value="${d}" ${regDraft.department === d ? 'selected' : ''}>${d}</option>`).join('')}
+                                    </select>
+                                    <p class="text-[11px] text-purple-300">System automatically marks you as a Worker, assigns your department, and lists you in Admin Settings.</p>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs text-gray-300 mb-1">What year did you join us? (Calendar Pick)</label>
+                                    <input type="date" id="regDateJoined" value="${regDraft.dateJoined}" required class="w-full bg-black/40 border border-white/15 rounded-lg px-4 py-2.5 text-white">
+                                </div>
+
+                                <button type="submit" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-2.5 rounded-lg text-sm transition shadow-lg">
+                                    Continue <i class="fa-solid fa-arrow-right ml-1"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                `;
+                updateWorkerDepartmentField();
+                return;
+            }
+
+            // Step 4: 4-Digit PIN & Confirm PIN + Save and Login
             container.innerHTML = `
                 <div class="flex-1 flex items-center justify-center p-4">
-                    <div class="card-bg w-full max-w-lg p-7 rounded-2xl border border-white/10 space-y-4 my-6">
+                    <div class="card-bg w-full max-w-md p-7 rounded-2xl border border-amber-500/30 space-y-4">
                         <div class="flex items-center justify-between border-b border-white/10 pb-3">
-                            <button type="button" onclick="renderLoginPage()" class="bg-white/10 hover:bg-white/15 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5">
+                            <button type="button" onclick="regDraft.step = 3; renderRegistrationStep();" class="bg-white/10 hover:bg-white/15 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5">
                                 <i class="fa-solid fa-arrow-left"></i><span>Back</span>
                             </button>
-                            <h2 class="text-base font-bold text-blue-400">Member Registration</h2>
+                            <div class="text-right">
+                                <h2 class="text-base font-bold text-amber-400">Registration (Step 4 of 4)</h2>
+                                <p class="text-[11px] text-gray-400">Create 4-Digit PIN</p>
+                            </div>
                         </div>
-                        <form onsubmit="submitMemberRegistration(event)" class="space-y-3 text-sm">
+
+                        <div class="p-3 rounded-xl bg-black/30 border border-white/10 text-xs text-gray-300 space-y-1">
+                            <p><strong>Fellowship:</strong> <span class="text-emerald-300">${regDraft.fellowship}</span></p>
+                            <p><strong>Worker Status:</strong> <span class="text-purple-300">${regDraft.isWorker === 'Yes' ? `Worker (${regDraft.department})` : 'Non-Worker'}</span></p>
+                        </div>
+
+                        <form onsubmit="submitCompleteRegistration(event)" class="space-y-4 text-sm">
                             <div>
-                                <label class="block text-xs text-gray-300 mb-1">Full Name</label>
-                                <input type="text" id="regName" required class="w-full bg-black/40 border border-white/15 rounded-lg px-4 py-2 text-white">
-                            </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <div>
-                                    <label class="block text-xs text-gray-300 mb-1">Phone Number</label>
-                                    <input type="tel" id="regPhone" required class="w-full bg-black/40 border border-white/15 rounded-lg px-4 py-2 text-white">
-                                </div>
-                                <div>
-                                    <label class="block text-xs text-gray-300 mb-1">WhatsApp Number</label>
-                                    <input type="tel" id="regWhatsapp" class="w-full bg-black/40 border border-white/15 rounded-lg px-4 py-2 text-white">
-                                </div>
-                            </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <div>
-                                    <label class="block text-xs text-gray-300 mb-1">Gender</label>
-                                    <select id="regGender" required class="w-full bg-black/50 border border-white/15 rounded-lg px-3 py-2 text-white">
-                                        <option value="">Select Gender</option>
-                                        <option value="Male">Male</option>
-                                        <option value="Female">Female</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label class="block text-xs text-gray-300 mb-1">Married?</label>
-                                    <select id="regMarried" required class="w-full bg-black/50 border border-white/15 rounded-lg px-3 py-2 text-white">
-                                        <option value="no">No</option>
-                                        <option value="yes">Yes</option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <div>
-                                    <label class="block text-xs text-gray-300 mb-1">State of Origin</label>
-                                    <select id="regStateOrigin" required class="w-full bg-black/50 border border-white/15 rounded-lg px-3 py-2 text-white">${buildStateOptionsHtml()}</select>
-                                </div>
-                                <div>
-                                    <label class="block text-xs text-gray-300 mb-1">State of Residence</label>
-                                    <select id="regStateRes" required class="w-full bg-black/50 border border-white/15 rounded-lg px-3 py-2 text-white">${buildStateOptionsHtml()}</select>
-                                </div>
+                                <label class="block text-xs text-gray-300 mb-1">Enter your 4 digit pin</label>
+                                <input type="password" id="regPin" maxlength="4" pattern="\\d{4}" inputmode="numeric" required placeholder="••••" class="w-full bg-black/40 border border-white/15 rounded-lg px-4 py-2.5 text-white tracking-widest">
                             </div>
                             <div>
-                                <label class="block text-xs text-gray-300 mb-1">House Address</label>
-                                <input type="text" id="regAddress" required class="w-full bg-black/40 border border-white/15 rounded-lg px-4 py-2 text-white">
+                                <label class="block text-xs text-gray-300 mb-1">Confirm your 4 digit pin</label>
+                                <input type="password" id="regConfirmPin" maxlength="4" pattern="\\d{4}" inputmode="numeric" required placeholder="••••" class="w-full bg-black/40 border border-white/15 rounded-lg px-4 py-2.5 text-white tracking-widest">
                             </div>
-                            <div>
-                                <label class="block text-xs text-gray-300 mb-1">4-Digit PIN</label>
-                                <input type="password" id="regPin" maxlength="4" pattern="\\d{4}" inputmode="numeric" required class="w-full bg-black/40 border border-white/15 rounded-lg px-4 py-2 text-white tracking-widest">
-                            </div>
-                            <button type="submit" id="regSaveBtn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-lg text-sm">
-                                Complete Registration
+                            <button type="submit" id="regSaveLoginBtn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-lg text-sm transition shadow-lg">
+                                Save and Login
                             </button>
                         </form>
                     </div>
@@ -1110,43 +1484,150 @@
             `;
         }
 
-        async function submitMemberRegistration(e) {
+        function handleRegStep1Continue(e) {
             e.preventDefault();
-            const btn = document.getElementById('regSaveBtn');
+            regDraft.fullName = document.getElementById('regFullName').value.trim();
+            regDraft.phone = document.getElementById('regPhone').value.trim();
+            regDraft.whatsapp = document.getElementById('regWhatsapp').value.trim();
+            regDraft.email = document.getElementById('regEmail').value.trim();
+            regDraft.dob = document.getElementById('regDob').value;
+            regDraft.nationality = document.getElementById('regNationality').value || 'Nigeria';
+            regDraft.stateOrigin = document.getElementById('regStateOrigin').value;
+            regDraft.lgaOrigin = document.getElementById('regLgaOrigin').value;
+            regDraft.stateResidence = document.getElementById('regStateResidence').value;
+            regDraft.lgaResidence = document.getElementById('regLgaResidence').value;
+            regDraft.address = document.getElementById('regAddress').value.trim();
+            regDraft.step = 2;
+            renderRegistrationStep();
+        }
+
+        function handleRegStep2Continue(e) {
+            e.preventDefault();
+            const isMarried = document.getElementById('regMarried').value;
+            const gender = isMarried === 'Yes' ? (document.getElementById('regGender')?.value || '') : '';
+            const noSubStatus = isMarried === 'No' ? (document.getElementById('regNoSubStatus')?.value || '') : '';
+            const fellowship = computeAutomaticFellowship(isMarried, gender, noSubStatus);
+
+            if (!isMarried || !fellowship) {
+                showModal('Complete Selection', 'Please choose your marital status and the required option below it.', null, false);
+                return;
+            }
+
+            regDraft.isMarried = isMarried;
+            regDraft.gender = gender || (noSubStatus === 'Single' ? 'Male/Female' : 'Member');
+            regDraft.noSubStatus = noSubStatus;
+            regDraft.fellowship = fellowship;
+            regDraft.step = 3;
+            renderRegistrationStep();
+        }
+
+        function handleRegStep3Continue(e) {
+            e.preventDefault();
+            const isWorker = document.getElementById('regIsWorker').value;
+            const department = isWorker === 'Yes' ? (document.getElementById('regDepartment')?.value || '') : '';
+            const dateJoined = document.getElementById('regDateJoined').value;
+
+            if (!isWorker) {
+                showModal('Worker Status Required', 'Please select Yes or No for whether you are a worker.', null, false);
+                return;
+            }
+            if (isWorker === 'Yes' && !department) {
+                showModal('Department Required', 'Please select your department.', null, false);
+                return;
+            }
+
+            regDraft.isWorker = isWorker;
+            regDraft.department = department;
+            regDraft.dateJoined = dateJoined;
+            regDraft.step = 4;
+            renderRegistrationStep();
+        }
+
+        async function submitCompleteRegistration(e) {
+            e.preventDefault();
+            const pin = document.getElementById('regPin').value.trim();
+            const confirmPin = document.getElementById('regConfirmPin').value.trim();
+
+            if (!/^\d{4}$/.test(pin) || pin !== confirmPin) {
+                showModal('PIN Mismatch', 'Please enter matching 4-digit PINs in both fields.', null, false);
+                return;
+            }
+
+            const btn = document.getElementById('regSaveLoginBtn');
             btn.disabled = true;
             btn.innerText = 'Saving...';
+
             try {
-                const fullName = document.getElementById('regName').value.trim();
-                const phone = document.getElementById('regPhone').value.trim();
-                const whatsapp = document.getElementById('regWhatsapp').value.trim();
-                const gender = document.getElementById('regGender').value;
-                const isMarried = document.getElementById('regMarried').value === 'yes';
-                const stateOrigin = document.getElementById('regStateOrigin').value;
-                const stateRes = document.getElementById('regStateRes').value;
-                const address = document.getElementById('regAddress').value.trim();
-                const pinHash = await hashPin(document.getElementById('regPin').value.trim());
+                const pinHash = await hashPin(pin);
                 const memberId = `OCM/MEM/${new Date().getFullYear()}/${Math.floor(1000 + Math.random() * 9000)}`;
+                const isWorkerBool = regDraft.isWorker === 'Yes';
 
-                const { data, error } = await supabaseClient.from('members').insert([{
+                const basePayload = {
                     member_id: memberId,
-                    full_name: fullName,
-                    phone,
-                    whatsapp: whatsapp || null,
-                    gender,
-                    is_married: isMarried,
-                    state: stateOrigin,
-                    residence_state: stateRes,
-                    address,
-                    date_joined: new Date().toISOString().slice(0, 10),
+                    full_name: regDraft.fullName,
+                    phone: regDraft.phone,
+                    whatsapp: regDraft.whatsapp || null,
+                    email: regDraft.email || null,
+                    date_of_birth: regDraft.dob || null,
+                    gender: regDraft.gender || 'Male',
+                    is_married: regDraft.isMarried === 'Yes',
+                    state: regDraft.stateOrigin,
+                    residence_state: regDraft.stateResidence,
+                    address: `${regDraft.address} (Origin L.G.A: ${regDraft.lgaOrigin}, Residence L.G.A: ${regDraft.lgaResidence})`,
+                    date_joined: regDraft.dateJoined || new Date().toISOString().slice(0, 10),
                     pin_code: pinHash
-                }]).select().single();
+                };
 
-                if (error) throw error;
-                showModal('Registered', `Account created for ${fullName} (${data.member_id}). Please log in.`, () => renderLoginPage());
+                let savedMember = null;
+                const fullPayload = {
+                    ...basePayload,
+                    nationality: regDraft.nationality,
+                    lga_origin: regDraft.lgaOrigin,
+                    lga_residence: regDraft.lgaResidence,
+                    is_worker: isWorkerBool,
+                    assigned_department: isWorkerBool ? regDraft.department : null
+                };
+
+                const { data: insFull, error: errFull } = await supabaseClient
+                    .from('members')
+                    .insert([fullPayload])
+                    .select()
+                    .single();
+
+                if (!errFull && insFull) {
+                    savedMember = insFull;
+                } else {
+                    const { data: insBase, error: errBase } = await supabaseClient
+                        .from('members')
+                        .insert([basePayload])
+                        .select()
+                        .single();
+                    if (errBase) throw errBase;
+                    savedMember = insBase;
+                }
+
+                // Store local department assignment so Admin Settings dropdown immediately lists this member
+                if (isWorkerBool && regDraft.department) {
+                    saveLocalDepartmentAssignment({
+                        ...savedMember,
+                        fellowship: regDraft.fellowship,
+                        department: regDraft.department
+                    }, regDraft.department);
+                }
+
+                const savedPhone = regDraft.phone;
+                const summaryMsg =
+                    `Registration successful!\n\nName: ${regDraft.fullName}\nPhone: ${savedPhone}\nFellowship: ${regDraft.fellowship}` +
+                    (isWorkerBool ? `\nWorker Department: ${regDraft.department}` : `\nWorker: No`) +
+                    `\n\nProceed to the Login page to sign in with your Phone Number and 4-Digit PIN.`;
+
+                showModal('Registration Complete', summaryMsg, () => {
+                    renderLoginPage('', savedPhone);
+                });
             } catch (err) {
-                showModal('Registration Failed', err.message || 'Could not register.', null, false);
+                showModal('Registration Failed', err.message || 'Could not complete registration.', null, false);
                 btn.disabled = false;
-                btn.innerText = 'Complete Registration';
+                btn.innerText = 'Save and Login';
             }
         }
 
@@ -1156,6 +1637,9 @@
         function inferFellowshipFromMember(m) {
             if (m?.is_married) {
                 return (m?.gender || '').toLowerCase() === 'female' ? 'Women Fellowship' : 'Men Fellowship';
+            }
+            if ((m?.gender || '').toLowerCase() === 'member') {
+                return 'Children Fellowship';
             }
             return 'Youth Fellowship';
         }
@@ -1172,10 +1656,7 @@
 
         async function fetchFellowshipGroupMembers(fellowshipName) {
             const all = await fetchAllMembersFromSupabase();
-            return all.filter(m => {
-                const joinedGroup = m?.member_fellowships?.[0]?.fellowships?.name;
-                return (joinedGroup || inferFellowshipFromMember(m)) === fellowshipName;
-            });
+            return all.filter(m => inferFellowshipFromMember(m) === fellowshipName);
         }
 
         async function safeSupabaseSelect(table) {
@@ -1402,7 +1883,7 @@
         }
 
         // =========================================================================
-        // ADMIN DASHBOARD SHELL & 3x3 GRID WITH CLICKABLE INLINE ITEM DETAILS
+        // ADMIN DASHBOARD SHELL (WITH SIDEBAR SETTINGS DROPDOWN FOR DEPARTMENTS)
         // =========================================================================
         function renderFullAdminDashboard() {
             if (checkSessionExpiryAndRedirectIfNeeded()) return;
@@ -1443,19 +1924,28 @@
                                 <i class="fa-solid fa-building-columns w-5"></i><span>Add Bank</span>
                             </a>
 
-                            <!-- SETTINGS DROPDOWN (Theme, Templates, Notification Sound, Upload Logo, Reset Cards, Logout) -->
+                            <!-- SETTINGS DROPDOWN (DEPARTMENTS + ADMIN SETTINGS) -->
                             <div class="pt-1">
-                                <button type="button" onclick="toggleAdminSettingsDropdown()" class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg hover:bg-white/5 text-gray-200 font-medium transition">
+                                <button type="button" onclick="toggleAdminSettingsDropdown()" class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg bg-white/5 hover:bg-white/10 text-amber-300 font-semibold transition">
                                     <span class="flex items-center space-x-3"><i class="fa-solid fa-gear w-5 text-amber-400"></i><span>Settings</span></span>
-                                    <i id="adminSettingsChevron" class="fa-solid fa-chevron-down text-xs text-gray-400 transition-transform"></i>
+                                    <i id="adminSettingsChevron" class="fa-solid fa-chevron-down text-xs text-amber-300 transition-transform"></i>
                                 </button>
-                                <div id="adminSettingsDropdown" class="hidden ml-4 mt-1 pl-3 border-l border-white/10 space-y-1 text-xs">
-                                    <a href="#" onclick="event.preventDefault(); closeSidebarIfMobile('adminSidebar'); switchAdminView('admin-settings-theme');" class="block py-2 px-2.5 rounded-lg hover:bg-white/5 text-gray-300 hover:text-white">Theme</a>
-                                    <a href="#" onclick="event.preventDefault(); closeSidebarIfMobile('adminSidebar'); switchAdminView('admin-settings-templates');" class="block py-2 px-2.5 rounded-lg hover:bg-white/5 text-gray-300 hover:text-white">Templates</a>
-                                    <a href="#" onclick="event.preventDefault(); closeSidebarIfMobile('adminSidebar'); switchAdminView('admin-settings-sound');" class="block py-2 px-2.5 rounded-lg hover:bg-white/5 text-gray-300 hover:text-white">Notification Sound</a>
-                                    <a href="#" onclick="event.preventDefault(); closeSidebarIfMobile('adminSidebar'); switchAdminView('admin-settings-upload-logo');" class="block py-2 px-2.5 rounded-lg hover:bg-white/5 text-amber-300 font-semibold">Upload Logo</a>
-                                    <a href="#" onclick="event.preventDefault(); closeSidebarIfMobile('adminSidebar'); switchAdminView('reset-cards');" class="block py-2 px-2.5 rounded-lg hover:bg-white/5 text-rose-300 font-semibold">Reset Cards</a>
-                                    <a href="#" onclick="event.preventDefault(); closeSidebarIfMobile('adminSidebar'); adminLogout();" class="block py-2 px-2.5 rounded-lg hover:bg-red-500/15 text-red-400 font-semibold">Logout</a>
+                                <div id="adminSettingsDropdown" class="ml-3 mt-1 pl-3 border-l border-amber-500/30 space-y-1 text-xs">
+                                    <p class="px-2 pt-1 text-[10px] font-bold uppercase tracking-wider text-purple-300">Departments</p>
+                                    ${WORKER_DEPARTMENTS.map(dept => `
+                                        <a href="#" onclick="event.preventDefault(); closeSidebarIfMobile('adminSidebar'); openAdminDepartmentView('${dept}');" class="flex items-center justify-between py-1.5 px-2.5 rounded-lg hover:bg-purple-500/15 text-gray-200 hover:text-purple-200">
+                                            <span>${dept}</span>
+                                            <span class="text-[10px] font-bold text-purple-300">${getMembersInDepartment(dept).length}</span>
+                                        </a>
+                                    `).join('')}
+
+                                    <div class="border-t border-white/10 my-1"></div>
+                                    <a href="#" onclick="event.preventDefault(); closeSidebarIfMobile('adminSidebar'); switchAdminView('admin-settings-theme');" class="block py-1.5 px-2.5 rounded-lg hover:bg-white/5 text-gray-300 hover:text-white">Theme</a>
+                                    <a href="#" onclick="event.preventDefault(); closeSidebarIfMobile('adminSidebar'); switchAdminView('admin-settings-templates');" class="block py-1.5 px-2.5 rounded-lg hover:bg-white/5 text-gray-300 hover:text-white">Templates</a>
+                                    <a href="#" onclick="event.preventDefault(); closeSidebarIfMobile('adminSidebar'); switchAdminView('admin-settings-sound');" class="block py-1.5 px-2.5 rounded-lg hover:bg-white/5 text-gray-300 hover:text-white">Notification Sound</a>
+                                    <a href="#" onclick="event.preventDefault(); closeSidebarIfMobile('adminSidebar'); switchAdminView('admin-settings-upload-logo');" class="block py-1.5 px-2.5 rounded-lg hover:bg-white/5 text-amber-300 font-semibold">Upload Logo</a>
+                                    <a href="#" onclick="event.preventDefault(); closeSidebarIfMobile('adminSidebar'); switchAdminView('reset-cards');" class="block py-1.5 px-2.5 rounded-lg hover:bg-white/5 text-rose-300 font-semibold">Reset Cards</a>
+                                    <a href="#" onclick="event.preventDefault(); closeSidebarIfMobile('adminSidebar'); adminLogout();" class="block py-1.5 px-2.5 rounded-lg hover:bg-red-500/15 text-red-400 font-semibold">Logout</a>
                                 </div>
                             </div>
                         </nav>
@@ -1538,6 +2028,50 @@
             }
         }
 
+        async function openAdminDepartmentView(deptName) {
+            if (checkSessionExpiryAndRedirectIfNeeded()) return;
+            touchSessionActivity();
+            currentAdminViewName = 'department-' + deptName;
+            if (adminNavigationStack[adminNavigationStack.length - 1] !== currentAdminViewName) {
+                adminNavigationStack.push(currentAdminViewName);
+            }
+            const title = document.getElementById('adminPageTitle');
+            const main = document.getElementById('mainAdminContent');
+            if (title) title.innerText = `Settings • ${deptName}`;
+            if (!main) return;
+
+            const allDbMembers = await fetchAllMembersFromSupabase();
+            const deptMembers = getMembersInDepartment(deptName, allDbMembers);
+
+            main.innerHTML = `
+                <div class="card-bg p-6 rounded-2xl border border-purple-500/30 space-y-4">
+                    <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                        <div class="flex items-center space-x-3">
+                            <button type="button" onclick="adminGoBack()" class="bg-white/10 hover:bg-white/15 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5">
+                                <i class="fa-solid fa-arrow-left"></i><span>Back</span>
+                            </button>
+                            <h3 class="text-base font-bold text-purple-300">${deptName} Department (${deptMembers.length})</h3>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2.5 text-xs">
+                        ${deptMembers.length > 0 ? deptMembers.map(m => `
+                            <div class="p-3.5 rounded-xl bg-black/30 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <div>
+                                    <p class="text-sm font-bold text-white">${m.full_name}</p>
+                                    <p class="text-gray-300">Phone: <strong class="text-amber-300">${m.phone || 'N/A'}</strong> • WhatsApp: ${m.whatsapp || 'N/A'}</p>
+                                    <p class="text-gray-400">Fellowship: ${m.fellowship || 'N/A'} • Joined: ${m.date_joined || 'N/A'}</p>
+                                </div>
+                                <span class="px-3 py-1 rounded-full bg-purple-500/20 border border-purple-400/30 text-purple-200 font-bold self-start sm:self-center">
+                                    ${deptName}
+                                </span>
+                            </div>
+                        `).join('') : `<p class="py-6 text-center text-gray-400">No workers assigned to ${deptName} yet.</p>`}
+                    </div>
+                </div>
+            `;
+        }
+
         async function switchAdminView(view, pushHistory = true) {
             if (checkSessionExpiryAndRedirectIfNeeded()) return;
             touchSessionActivity();
@@ -1552,6 +2086,10 @@
             const title = document.getElementById('adminPageTitle');
             if (!main) return;
 
+            if (view.startsWith('department-')) {
+                await openAdminDepartmentView(view.replace('department-', ''));
+                return;
+            }
             if (view === 'fellowships') {
                 if (title) title.innerText = 'Fellowship Groups';
                 await renderFellowshipGroupsOverview();
@@ -1600,7 +2138,6 @@
 
             if (title) title.innerText = 'Admin Dashboard';
             main.innerHTML = `
-                <!-- 3x3 GRID CARDS (18 CARDS INCLUDING WORKERS) -->
                 <div class="grid grid-cols-3 gap-2.5 sm:gap-3.5">
                     <div onclick="openAdminCardInline('inflow', 'Inflow')" class="premium-stat-card p-3 rounded-xl border border-emerald-500/25 hover:border-emerald-400 cursor-pointer transition">
                         <span class="text-[9px] sm:text-[10px] uppercase text-gray-400 font-semibold block truncate">Inflow</span>
@@ -1681,7 +2218,6 @@
                     </div>
                 </div>
 
-                <!-- INLINE CARD ITEMS & CLICKABLE ITEM FULL DETAIL -->
                 <div id="adminInlineCardPanel" class="hidden card-bg p-5 rounded-2xl border border-amber-500/30 space-y-3"></div>
 
                 <div class="card-bg p-5 rounded-2xl border border-white/10">
@@ -1763,7 +2299,7 @@
         }
 
         // =========================================================================
-        // ADMIN UPLOAD LOGO (PHONE STORAGE + STORED LOGOS PICKER)
+        // ADMIN UPLOAD LOGO, FELLOWSHIPS, WORKERS, DUTIES, BANK & SETTINGS
         // =========================================================================
         function renderAdminUploadLogoView() {
             const main = document.getElementById('mainAdminContent');
@@ -1861,9 +2397,6 @@
             showModal('Logo Applied', `Switched active ministry logo to "${chosen.name}".`);
         }
 
-        // =========================================================================
-        // ADMIN FELLOWSHIP GROUPS & LEADER / VICE ASSIGNMENT
-        // =========================================================================
         async function renderFellowshipGroupsOverview() {
             const main = document.getElementById('mainAdminContent');
             if (!main) return;
@@ -1873,7 +2406,7 @@
             const counts = {};
             FELLOWSHIP_GROUPS.forEach(g => { counts[g] = 0; });
             allMembers.forEach(m => {
-                const g = m?.member_fellowships?.[0]?.fellowships?.name || inferFellowshipFromMember(m);
+                const g = inferFellowshipFromMember(m);
                 if (counts[g] !== undefined) counts[g]++;
             });
 
@@ -1886,7 +2419,7 @@
                         <h3 class="text-base font-bold text-emerald-400">Fellowship Groups</h3>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                         ${FELLOWSHIP_GROUPS.map(grp => `
                             <div onclick="openFellowshipGroupDetail('${grp}')" class="premium-stat-card p-5 rounded-2xl border border-white/10 hover:border-emerald-400 cursor-pointer transition space-y-1.5">
                                 <p class="text-sm font-extrabold text-white">${grp}</p>
@@ -2029,20 +2562,25 @@
             showModal('Role Updated', `${memberName} — action "${action}" applied for ${fellowshipName}.`);
         }
 
-        // =========================================================================
-        // WORKERS & ASSIGN WORKERS LEADER
-        // =========================================================================
         async function renderWorkersDirectoryView(isMemberPortal = false) {
             const main = isMemberPortal ? document.getElementById('mainMemberContent') : document.getElementById('mainAdminContent');
             if (!main) return;
             const all = await fetchAllMembersFromSupabase();
+            const localDeptMap = getLocalDepartmentAssignmentsMap();
+            const localWorkers = Object.values(localDeptMap).flat();
+
             const workers = all.filter(m => m.is_worker || (m.assigned_department && m.assigned_department !== 'None'));
+            localWorkers.forEach(lw => {
+                if (!workers.some(w => w.phone === lw.phone && w.full_name === lw.full_name)) {
+                    workers.push({ ...lw, assigned_department: lw.department });
+                }
+            });
 
             main.innerHTML = `
                 <div class="card-bg p-6 rounded-2xl border border-purple-500/30 space-y-4">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-3">
                         <div class="flex items-center space-x-3">
-                            <button type="button" onclick="${isMemberPortal ? "switchMemberView('dashboard')" : "adminGoBack()"}" class="bg-white/10 hover:bg-white/15 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5">
+                            <button type="button" onclick="${isMemberPortal ? "renderMemberDashboardShell()" : "adminGoBack()"}" class="bg-white/10 hover:bg-white/15 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5">
                                 <i class="fa-solid fa-arrow-left"></i><span>Back</span>
                             </button>
                             <h3 class="text-base font-bold text-purple-300">Workers (${workers.length})</h3>
@@ -2069,13 +2607,13 @@
                 )
                 : workers;
 
-            container.innerHTML = filtered.length > 0 ? filtered.map(w => `
+            container.innerHTML = filtered.length > 0 ? filtered.map((w, idx) => `
                 <div class="p-3 rounded-xl bg-black/30 border border-white/10 space-y-2">
-                    <button type="button" onclick="const d = document.getElementById('wDetail-${w.id}'); d.classList.toggle('hidden');" class="w-full flex items-center justify-between text-left font-bold text-white">
+                    <button type="button" onclick="const d = document.getElementById('wDetail-${idx}'); d.classList.toggle('hidden');" class="w-full flex items-center justify-between text-left font-bold text-white">
                         <span>${w.full_name}</span>
                         <span class="text-purple-300 text-[11px]">${w.assigned_department || 'Worker'}</span>
                     </button>
-                    <div id="wDetail-${w.id}" class="hidden pt-2 border-t border-white/10 text-gray-300 space-y-1">
+                    <div id="wDetail-${idx}" class="hidden pt-2 border-t border-white/10 text-gray-300 space-y-1">
                         <p><strong>Department:</strong> ${w.assigned_department || 'Worker'}</p>
                         <p><strong>Phone:</strong> ${w.phone || 'N/A'}</p>
                         <p><strong>WhatsApp:</strong> ${w.whatsapp || 'N/A'}</p>
@@ -2130,9 +2668,6 @@
             showModal('Saved', 'Workers Leader and Vice Leader assignments updated.');
         }
 
-        // =========================================================================
-        // ADMIN ASSIGN DUTIES, ADD BANK, SETTINGS & RESET CARDS
-        // =========================================================================
         async function renderAdminAssignDutiesWorkspace() {
             const main = document.getElementById('mainAdminContent');
             if (!main) return;
@@ -2467,7 +3002,7 @@
             applyActiveThemeAndTemplate();
 
             const leadership = getMemberAssignedLeadership(m);
-            const fellowshipName = leadership?.fellowshipName || m?.member_fellowships?.[0]?.fellowships?.name || inferFellowshipFromMember(m);
+            const fellowshipName = leadership?.fellowshipName || inferFellowshipFromMember(m);
             const container = document.getElementById('appContainer');
 
             container.innerHTML = `
@@ -2554,7 +3089,7 @@
         }
 
         // =========================================================================
-        // GROUP LEADER / GROUP VICE LEADERSHIP DASHBOARD (WITH ALL CARDS & SIDEBAR)
+        // GROUP LEADER / GROUP VICE LEADERSHIP DASHBOARD
         // =========================================================================
         function computeGroupFinancialAndMemberStats(fellowshipName, members) {
             const defaultRate = getGlobalDefaultDues();
@@ -2977,7 +3512,6 @@
                 return;
             }
 
-            // Default Leadership Home Cards Grid
             main.innerHTML = `
                 <div class="grid grid-cols-3 gap-2.5 sm:gap-3.5">
                     <div onclick="navigateLeadershipSubView('card-group-inflow')" class="premium-stat-card p-3 rounded-xl border border-emerald-500/25 hover:border-emerald-400 cursor-pointer transition">
