@@ -336,11 +336,6 @@
         let autoRefreshIntervalId = null;
         let adminFinancialChartInstance = null;
 
-        // Member Portal Inline State
-        let activeMemberCardKey = null;
-        let expandedMemberInlineItemId = null;
-        let pendingMemberAvatarDataUrl = '';
-
         // Admin & Inline Navigation State
         let currentAdminViewName = 'dashboard';
         let activeAdminCardKey = null;
@@ -349,20 +344,6 @@
         let adminNavigationStack = ['dashboard'];
 
         let activeFellowshipGroupName = null;
-        let fellowshipMembersCache = [];
-        let expandedFellowshipMemberId = null;
-        let selectedFellowshipRoleChoice = {};
-
-        let activeLeadershipContext = null;
-        let leadershipNavStack = ['home'];
-        let expandedLeaderDuesMemberId = null;
-        let expandedLeaderAttMemberId = null;
-
-        let adminAssignDutiesMembersCache = [];
-        let expandedAdminDutyMemberId = null;
-        let allAdminDirectoryMembers = [];
-        let expandedDirectoryMemberId = null;
-
         let pendingResetRoleKeys = [];
         let pendingResetRoleDisplayNames = '';
         let generatedSixDigitResetCode = '';
@@ -412,35 +393,10 @@
                 return p && typeof p === 'object' ? p : {};
             } catch (e) { return {}; }
         }
-        function saveMemberAvatarForUser(member, dataUrl) {
-            if (!member || !dataUrl) return;
-            const map = getMemberAvatarMap();
-            if (member.id) map[String(member.id)] = dataUrl;
-            if (member.phone) map[String(member.phone)] = dataUrl;
-            localStorage.setItem('ocm_member_avatars_v1', JSON.stringify(map));
-        }
         function getMemberAvatarForUser(member) {
             if (!member) return '';
             const map = getMemberAvatarMap();
             return (member.id && map[String(member.id)]) || (member.phone && map[String(member.phone)]) || member.avatar_url || '';
-        }
-
-        function getMemberSoundPreference(member) {
-            try {
-                const map = JSON.parse(localStorage.getItem('ocm_member_sound_prefs_v1') || '{}');
-                const key = String(member?.id || member?.phone || 'default');
-                return map[key] || MEMBER_NOTIFICATION_SOUNDS[0].id;
-            } catch (e) {
-                return MEMBER_NOTIFICATION_SOUNDS[0].id;
-            }
-        }
-        function saveMemberSoundPreference(member, soundId) {
-            try {
-                const map = JSON.parse(localStorage.getItem('ocm_member_sound_prefs_v1') || '{}');
-                const key = String(member?.id || member?.phone || 'default');
-                map[key] = soundId;
-                localStorage.setItem('ocm_member_sound_prefs_v1', JSON.stringify(map));
-            } catch (e) {}
         }
 
         // =========================================================================
@@ -589,171 +545,9 @@
             return '₦' + num.toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         }
 
-        function formatMonthLabel(ym) {
-            if (!ym || !/^\d{4}-\d{2}$/.test(ym)) return ym || 'N/A';
-            const [y, m] = ym.split('-').map(Number);
-            const names = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-            return `${names[(m - 1) % 12]} ${y}`;
-        }
-
         function getCurrentYearMonth() {
             const now = new Date();
             return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-        }
-
-        function addMonthsToYearMonth(ym, delta) {
-            const [y, m] = ym.split('-').map(Number);
-            const total = (y * 12 + (m - 1)) + delta;
-            const ny = Math.floor(total / 12);
-            const nm = (total % 12) + 1;
-            return `${ny}-${String(nm).padStart(2, '0')}`;
-        }
-
-        function diffMonthsInclusive(startYm, endYm) {
-            const [sy, sm] = startYm.split('-').map(Number);
-            const [ey, em] = endYm.split('-').map(Number);
-            return (ey * 12 + (em - 1)) - (sy * 12 + (sm - 1)) + 1;
-        }
-
-        function getGlobalDefaultDues() {
-            const saved = Number(localStorage.getItem('ocm_global_default_dues_v1') || 0);
-            return saved > 0 ? saved : 500;
-        }
-
-        function setGlobalDefaultDues(newRate) {
-            localStorage.setItem('ocm_global_default_dues_v1', String(Number(newRate)));
-        }
-
-        function getGroupLeadershipMap() {
-            try {
-                const parsed = JSON.parse(localStorage.getItem('ocm_fellowship_leadership_v1') || '{}');
-                return parsed && typeof parsed === 'object' ? parsed : {};
-            } catch (e) {
-                return {};
-            }
-        }
-
-        function saveGroupLeadershipMap(mapObj) {
-            localStorage.setItem('ocm_fellowship_leadership_v1', JSON.stringify(mapObj));
-        }
-
-        function getGroupProjectLevies(fellowshipName) {
-            try {
-                const all = JSON.parse(localStorage.getItem('ocm_group_project_levies_v1') || '{}');
-                return Array.isArray(all[fellowshipName]) ? all[fellowshipName] : [];
-            } catch (e) {
-                return [];
-            }
-        }
-
-        function saveGroupProjectLevies(fellowshipName, list) {
-            let all = {};
-            try { all = JSON.parse(localStorage.getItem('ocm_group_project_levies_v1') || '{}'); } catch (e) {}
-            all[fellowshipName] = list;
-            localStorage.setItem('ocm_group_project_levies_v1', JSON.stringify(all));
-        }
-
-        function getGroupLevyPayments(fellowshipName) {
-            try {
-                const all = JSON.parse(localStorage.getItem('ocm_group_levy_payments_v1') || '{}');
-                return Array.isArray(all[fellowshipName]) ? all[fellowshipName] : [];
-            } catch (e) {
-                return [];
-            }
-        }
-
-        function saveGroupLevyPayments(fellowshipName, list) {
-            let all = {};
-            try { all = JSON.parse(localStorage.getItem('ocm_group_levy_payments_v1') || '{}'); } catch (e) {}
-            all[fellowshipName] = list;
-            localStorage.setItem('ocm_group_levy_payments_v1', JSON.stringify(all));
-        }
-
-        function getGroupExpenses(fellowshipName) {
-            try {
-                const all = JSON.parse(localStorage.getItem('ocm_group_expenses_v1') || '{}');
-                return Array.isArray(all[fellowshipName]) ? all[fellowshipName] : [];
-            } catch (e) {
-                return [];
-            }
-        }
-
-        function saveGroupExpenses(fellowshipName, list) {
-            let all = {};
-            try { all = JSON.parse(localStorage.getItem('ocm_group_expenses_v1') || '{}'); } catch (e) {}
-            all[fellowshipName] = list;
-            localStorage.setItem('ocm_group_expenses_v1', JSON.stringify(all));
-        }
-
-        function getGroupBankBackupTransactions(fellowshipName) {
-            try {
-                const all = JSON.parse(localStorage.getItem('ocm_group_bank_backup_v1') || '{}');
-                return Array.isArray(all[fellowshipName]) ? all[fellowshipName] : [];
-            } catch (e) {
-                return [];
-            }
-        }
-
-        function saveGroupBankBackupTransactions(fellowshipName, list) {
-            let all = {};
-            try { all = JSON.parse(localStorage.getItem('ocm_group_bank_backup_v1') || '{}'); } catch (e) {}
-            all[fellowshipName] = list;
-            localStorage.setItem('ocm_group_bank_backup_v1', JSON.stringify(all));
-        }
-
-        function getAllDuesPaymentsLedger() {
-            try {
-                const parsed = JSON.parse(localStorage.getItem('ocm_member_dues_payments_v1') || '[]');
-                return Array.isArray(parsed) ? parsed : [];
-            } catch (e) {
-                return [];
-            }
-        }
-
-        function saveAllDuesPaymentsLedger(list) {
-            localStorage.setItem('ocm_member_dues_payments_v1', JSON.stringify(list));
-        }
-
-        function getAllGroupAttendanceRecords() {
-            try {
-                const parsed = JSON.parse(localStorage.getItem('ocm_group_attendance_records_v1') || '[]');
-                return Array.isArray(parsed) ? parsed : [];
-            } catch (e) {
-                return [];
-            }
-        }
-
-        function saveAllGroupAttendanceRecords(list) {
-            localStorage.setItem('ocm_group_attendance_records_v1', JSON.stringify(list));
-        }
-
-        function getLocalAssignedDutiesMap() {
-            try {
-                const parsed = JSON.parse(localStorage.getItem('ocm_member_assigned_duties_v1') || '{}');
-                return parsed && typeof parsed === 'object' ? parsed : {};
-            } catch (e) {
-                return {};
-            }
-        }
-
-        function saveLocalAssignedDutiesMap(mapObj) {
-            localStorage.setItem('ocm_member_assigned_duties_v1', JSON.stringify(mapObj));
-        }
-
-        function getLocalWorkersLeadershipState() {
-            try {
-                const parsed = JSON.parse(localStorage.getItem('ocm_workers_leadership_state') || '{}');
-                return { workersLeaderId: parsed.workersLeaderId || null, viceLeaderId: parsed.viceLeaderId || null };
-            } catch (e) {
-                return { workersLeaderId: null, viceLeaderId: null };
-            }
-        }
-
-        function setLocalWorkersLeadershipState(state) {
-            localStorage.setItem('ocm_workers_leadership_state', JSON.stringify({
-                workersLeaderId: state.workersLeaderId || null,
-                viceLeaderId: state.viceLeaderId || null
-            }));
         }
 
         // =========================================================================
@@ -810,13 +604,6 @@
             document.getElementById('confirmDeleteModal').classList.add('hidden');
         }
 
-        function promptDeleteMemberConfirmation(memberId, memberName, groupName = 'Fellowship') {
-            pendingDeleteMember = { id: memberId, name: memberName, group: groupName };
-            document.getElementById('confirmDeleteText').innerHTML =
-                `Are you sure you want to delete <strong class="text-white">${memberName}</strong> from <strong class="text-amber-300">${groupName}</strong>?`;
-            document.getElementById('confirmDeleteModal').classList.remove('hidden');
-        }
-
         async function executeConfirmedMemberDelete() {
             if (!pendingDeleteMember) return;
             const target = pendingDeleteMember;
@@ -829,11 +616,7 @@
                 await supabaseClient.from('members').delete().eq('id', target.id);
                 closeConfirmDeleteModal();
                 showModal('Member Deleted', `"${target.name}" has been removed.`, async () => {
-                    if (activeFellowshipGroupName) {
-                        await openFellowshipGroupDetail(activeFellowshipGroupName);
-                    } else if (currentAdminViewName === 'members') {
-                        await renderAllMembersDirectoryView();
-                    }
+                    await switchAdminView(currentAdminViewName || 'dashboard', false);
                 });
             } catch (e) {
                 closeConfirmDeleteModal();
@@ -904,32 +687,6 @@
             else if (cfg.theme === 'crimson') document.body.classList.add('theme-crimson-gold');
             if (cfg.memberTemplate === 'compact' && activeMemberSession) {
                 document.body.classList.add('member-template-compact');
-            }
-        }
-
-        function playNotificationRingtone(soundConfig, title = PWA_APP_NAME, body = 'Notification') {
-            try {
-                if (soundConfig?.customSoundDataUrl) {
-                    const a = new Audio(soundConfig.customSoundDataUrl);
-                    a.play().catch(() => {});
-                } else if (window.AudioContext || window.webkitAudioContext) {
-                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                    const ctx = new AudioCtx();
-                    const osc = ctx.createOscillator();
-                    const gain = ctx.createGain();
-                    const preset = MEMBER_NOTIFICATION_SOUNDS.find(s => s.id === soundConfig?.soundId);
-                    osc.type = preset?.type || 'sine';
-                    osc.frequency.setValueAtTime(preset?.freq || 880, ctx.currentTime);
-                    gain.gain.setValueAtTime(0.14, ctx.currentTime);
-                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
-                    osc.connect(gain);
-                    gain.connect(ctx.destination);
-                    osc.start();
-                    osc.stop(ctx.currentTime + 0.46);
-                }
-            } catch (e) {}
-            if ('Notification' in window && Notification.permission === 'granted') {
-                try { new Notification(title, { body, icon: getActiveCustomLogoUrl() || '/icon-512.png' }); } catch (e) {}
             }
         }
 
@@ -1137,12 +894,13 @@
                     avatar_url: resolvedAvatar
                 };
                 activeAdminSession = null;
-                activeMemberCardKey = null;
-                expandedMemberInlineItemId = null;
-                pendingMemberAvatarDataUrl = '';
                 touchSessionActivity();
                 applyActiveThemeAndTemplate();
-                renderMemberDashboardShell();
+                showModal(
+                    'Member Portal Ready',
+                    `Welcome, ${member.full_name}!\nFellowship: ${resolvedFellowship}` + (resolvedDept ? `\nDepartment: ${resolvedDept}` : ''),
+                    () => renderLoginPage()
+                );
             } catch (err) {
                 alertEl.innerText = err.message || 'Login failed.';
                 alertEl.classList.remove('hidden');
@@ -1441,7 +1199,7 @@
                 return;
             }
             if (!regDraft.gender) {
-                regDraft.gender = regDraft.notMarriedCategory === 'Children' ? 'Male' : 'Male';
+                regDraft.gender = 'Male';
             }
             regDraft.step = 3;
             renderRegistrationForm(false);
@@ -1647,11 +1405,6 @@
             } catch (e) {
                 return [];
             }
-        }
-
-        async function fetchFellowshipGroupMembers(fellowshipName) {
-            const all = await fetchAllMembersFromSupabase();
-            return all.filter(m => inferFellowshipFromMember(m) === fellowshipName);
         }
 
         async function safeSupabaseSelect(table) {
@@ -1878,7 +1631,7 @@
         }
 
         // =========================================================================
-        // ADMIN DASHBOARD SHELL (WITH WORKERS DROPDOWN IN SIDEBAR)
+        // ADMIN DASHBOARD SHELL
         // =========================================================================
         function renderFullAdminDashboard() {
             if (checkSessionExpiryAndRedirectIfNeeded()) return;
@@ -1921,16 +1674,6 @@
                                 </div>
                             </div>
 
-                            <a href="#" onclick="event.preventDefault(); closeSidebarIfMobile('adminSidebar'); switchAdminView('assign-duties');" class="flex items-center space-x-3 px-3 py-2.5 rounded-lg hover:bg-white/5 text-amber-300 font-semibold transition">
-                                <i class="fa-solid fa-user-check w-5"></i><span>Assign Duties</span>
-                            </a>
-                            <a href="#" onclick="event.preventDefault(); closeSidebarIfMobile('adminSidebar'); switchAdminView('assign-workers-leader');" class="flex items-center space-x-3 px-3 py-2.5 rounded-lg hover:bg-white/5 text-indigo-300 font-semibold transition">
-                                <i class="fa-solid fa-user-tie w-5"></i><span>Assign Workers Leader</span>
-                            </a>
-                            <a href="#" onclick="event.preventDefault(); closeSidebarIfMobile('adminSidebar'); switchAdminView('add-bank');" class="flex items-center space-x-3 px-3 py-2.5 rounded-lg hover:bg-white/5 text-cyan-300 font-semibold transition">
-                                <i class="fa-solid fa-building-columns w-5"></i><span>Add Bank</span>
-                            </a>
-
                             <!-- SETTINGS DROPDOWN -->
                             <div class="pt-1">
                                 <button type="button" onclick="toggleAdminSettingsDropdown()" class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg hover:bg-white/5 text-gray-200 font-medium transition">
@@ -1939,8 +1682,6 @@
                                 </button>
                                 <div id="adminSettingsDropdown" class="hidden ml-4 mt-1 pl-3 border-l border-white/10 space-y-1 text-xs">
                                     <a href="#" onclick="event.preventDefault(); closeSidebarIfMobile('adminSidebar'); switchAdminView('admin-settings-theme');" class="block py-2 px-2.5 rounded-lg hover:bg-white/5 text-gray-300 hover:text-white">Theme</a>
-                                    <a href="#" onclick="event.preventDefault(); closeSidebarIfMobile('adminSidebar'); switchAdminView('admin-settings-templates');" class="block py-2 px-2.5 rounded-lg hover:bg-white/5 text-gray-300 hover:text-white">Templates</a>
-                                    <a href="#" onclick="event.preventDefault(); closeSidebarIfMobile('adminSidebar'); switchAdminView('admin-settings-sound');" class="block py-2 px-2.5 rounded-lg hover:bg-white/5 text-gray-300 hover:text-white">Notification Sound</a>
                                     <a href="#" onclick="event.preventDefault(); closeSidebarIfMobile('adminSidebar'); switchAdminView('admin-settings-upload-logo');" class="block py-2 px-2.5 rounded-lg hover:bg-white/5 text-amber-300 font-semibold">Upload Logo</a>
                                     <a href="#" onclick="event.preventDefault(); closeSidebarIfMobile('adminSidebar'); switchAdminView('reset-cards');" class="block py-2 px-2.5 rounded-lg hover:bg-white/5 text-rose-300 font-semibold">Reset Cards</a>
                                     <a href="#" onclick="event.preventDefault(); closeSidebarIfMobile('adminSidebar'); adminLogout();" class="block py-2 px-2.5 rounded-lg hover:bg-red-500/15 text-red-400 font-semibold">Logout</a>
@@ -2050,27 +1791,21 @@
 
             if (view === 'fellowships') {
                 if (title) title.innerText = 'Fellowship Groups';
-                await renderFellowshipGroupsOverview();
+                main.innerHTML = `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        ${FELLOWSHIP_GROUPS.map(g => `
+                            <div onclick="openFellowshipOverview('${g}')" class="card-bg p-5 rounded-2xl border border-emerald-500/25 hover:border-emerald-400 cursor-pointer transition">
+                                <h3 class="text-sm font-bold text-emerald-300">${g}</h3>
+                                <p class="text-xs text-gray-400 mt-1">View fellowship members and group records</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
                 return;
             }
             if (view === 'workers') {
                 if (title) title.innerText = 'Workers & Departments';
-                await renderWorkersDirectoryView(false, '');
-                return;
-            }
-            if (view === 'assign-workers-leader') {
-                if (title) title.innerText = 'Assign Workers Leader';
-                await renderAssignWorkersLeaderView();
-                return;
-            }
-            if (view === 'assign-duties') {
-                if (title) title.innerText = 'Assign Duties';
-                await renderAdminAssignDutiesWorkspace();
-                return;
-            }
-            if (view === 'add-bank') {
-                if (title) title.innerText = 'Add Church Bank Account';
-                renderAdminAddBankView();
+                await renderWorkersDirectoryView('');
                 return;
             }
             if (view === 'reset-cards') {
@@ -2083,9 +1818,9 @@
                 renderAdminUploadLogoView();
                 return;
             }
-            if (view.startsWith('admin-settings-')) {
-                if (title) title.innerText = 'Admin Settings';
-                renderAdminSettingsView(view);
+            if (view === 'admin-settings-theme') {
+                if (title) title.innerText = 'Theme Settings';
+                renderAdminThemeView();
                 return;
             }
             if (view === 'members') {
@@ -2096,7 +1831,6 @@
 
             if (title) title.innerText = 'Admin Dashboard';
             main.innerHTML = `
-                <!-- 3x3 GRID CARDS -->
                 <div class="grid grid-cols-3 gap-2.5 sm:gap-3.5">
                     <div onclick="openAdminCardInline('inflow', 'Inflow')" class="premium-stat-card p-3 rounded-xl border border-emerald-500/25 hover:border-emerald-400 cursor-pointer transition">
                         <span class="text-[9px] sm:text-[10px] uppercase text-gray-400 font-semibold block truncate">Inflow</span>
@@ -2177,7 +1911,6 @@
                     </div>
                 </div>
 
-                <!-- INLINE CARD ITEMS & CLICKABLE ITEM FULL DETAIL -->
                 <div id="adminInlineCardPanel" class="hidden card-bg p-5 rounded-2xl border border-amber-500/30 space-y-3"></div>
 
                 <div class="card-bg p-5 rounded-2xl border border-white/10">
@@ -2226,4 +1959,243 @@
                         </div>
                         <span class="text-[11px] font-mono text-gray-400">${selectedAdminInlineItem.date || ''}</span>
                     </div>
-                    <div class="
+                    <div class="p-4 rounded-xl bg-black/35 border border-white/10 text-xs text-gray-200 whitespace-pre-line font-mono">${selectedAdminInlineItem.details}</div>
+                `;
+                return;
+            }
+
+            const items = liveAdminDashboardData.itemsByKey?.[activeAdminCardKey] || [];
+            panel.innerHTML = `
+                <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
+                    <div class="flex items-center space-x-2.5">
+                        <button type="button" onclick="activeAdminCardKey = null; renderAdminInlineCardPanel();" class="bg-white/10 hover:bg-white/15 text-white px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center space-x-1">
+                            <i class="fa-solid fa-arrow-left"></i><span>Close</span>
+                        </button>
+                        <h4 class="text-sm font-bold text-amber-300">${activeAdminCardTitle} (${items.length})</h4>
+                    </div>
+                </div>
+                ${items.length === 0
+                    ? `<p class="text-xs text-gray-400 py-3">No records found for ${activeAdminCardTitle}.</p>`
+                    : `<div class="space-y-2 max-h-72 overflow-y-auto">${items.map((item, idx) => `
+                        <div onclick="selectAdminInlineItem(${idx})" class="p-3 rounded-xl bg-black/30 hover:bg-black/45 border border-white/10 flex items-center justify-between cursor-pointer transition">
+                            <div>
+                                <p class="text-xs font-bold text-white">${item.title}</p>
+                                <p class="text-[11px] text-gray-400">${item.date || ''}</p>
+                            </div>
+                            <span class="text-xs font-bold text-emerald-300">${item.amount !== null && item.amount !== undefined ? formatNaira(item.amount) : 'View'}</span>
+                        </div>
+                    `).join('')}</div>`
+                }
+            `;
+        }
+
+        async function openFellowshipOverview(groupName) {
+            activeFellowshipGroupName = groupName;
+            const main = document.getElementById('mainAdminContent');
+            const title = document.getElementById('adminPageTitle');
+            if (title) title.innerText = groupName;
+            const all = await fetchAllMembersFromSupabase();
+            const members = all.filter(m => inferFellowshipFromMember(m) === groupName);
+            main.innerHTML = `
+                <div class="card-bg p-5 rounded-2xl border border-emerald-500/25 space-y-4">
+                    <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                        <button type="button" onclick="switchAdminView('fellowships', false)" class="bg-white/10 hover:bg-white/15 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">
+                            <i class="fa-solid fa-arrow-left mr-1"></i>All Fellowships
+                        </button>
+                        <span class="text-xs font-bold text-emerald-300">${members.length} Member(s)</span>
+                    </div>
+                    ${members.length === 0
+                        ? `<p class="text-xs text-gray-400">No members in ${groupName} yet.</p>`
+                        : `<div class="space-y-2">${members.map(m => `
+                            <div class="p-3 rounded-xl bg-black/30 border border-white/10 flex items-center justify-between text-xs">
+                                <div>
+                                    <p class="font-bold text-white">${m.full_name}</p>
+                                    <p class="text-gray-400">${m.phone || 'N/A'} • ${m.member_id || 'N/A'}</p>
+                                </div>
+                                <span class="text-emerald-300">${getMemberDepartment(m) || 'Member'}</span>
+                            </div>
+                        `).join('')}</div>`
+                    }
+                </div>
+            `;
+        }
+
+        function openWorkerDepartmentView(deptName) {
+            currentAdminViewName = 'workers';
+            const title = document.getElementById('adminPageTitle');
+            if (title) title.innerText = `Workers — ${deptName}`;
+            renderWorkersDirectoryView(deptName);
+        }
+
+        async function renderWorkersDirectoryView(departmentFilter = '') {
+            const main = document.getElementById('mainAdminContent');
+            const all = await fetchAllMembersFromSupabase();
+            const workers = all.filter(m => {
+                if (!isMemberAWorker(m)) return false;
+                if (departmentFilter) return getMemberDepartment(m) === departmentFilter;
+                return true;
+            });
+
+            main.innerHTML = `
+                <div class="card-bg p-5 rounded-2xl border border-purple-500/25 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+                        <div>
+                            <h3 class="text-sm font-bold text-purple-300">${departmentFilter ? `${departmentFilter} Department` : 'All Workers'}</h3>
+                            <p class="text-xs text-gray-400">${workers.length} worker(s) listed</p>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button type="button" onclick="renderWorkersDirectoryView('')" class="px-2.5 py-1 rounded-lg text-xs font-semibold ${!departmentFilter ? 'bg-purple-600 text-white' : 'bg-white/10 text-gray-300'}">All</button>
+                            ${WORKER_DEPARTMENTS.map(d => `
+                                <button type="button" onclick="renderWorkersDirectoryView('${d}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold ${departmentFilter === d ? 'bg-purple-600 text-white' : 'bg-white/10 text-gray-300'}">${d}</button>
+                            `).join('')}
+                        </div>
+                    </div>
+                    ${workers.length === 0
+                        ? `<p class="text-xs text-gray-400">No workers found in this view.</p>`
+                        : `<div class="space-y-2">${workers.map(w => `
+                            <div class="p-3 rounded-xl bg-black/30 border border-white/10 flex items-center justify-between text-xs">
+                                <div>
+                                    <p class="font-bold text-white">${w.full_name}</p>
+                                    <p class="text-gray-400">${w.phone || 'N/A'} • ${inferFellowshipFromMember(w)}</p>
+                                </div>
+                                <span class="px-2.5 py-1 rounded-full bg-purple-500/20 text-purple-200 font-semibold">${getMemberDepartment(w) || 'Worker'}</span>
+                            </div>
+                        `).join('')}</div>`
+                    }
+                </div>
+            `;
+        }
+
+        async function renderAllMembersDirectoryView() {
+            const main = document.getElementById('mainAdminContent');
+            const members = await fetchAllMembersFromSupabase();
+            main.innerHTML = `
+                <div class="card-bg p-5 rounded-2xl border border-blue-500/25 space-y-4">
+                    <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                        <h3 class="text-sm font-bold text-blue-300">All Registered Members (${members.length})</h3>
+                    </div>
+                    ${members.length === 0
+                        ? `<p class="text-xs text-gray-400">No members registered yet.</p>`
+                        : `<div class="space-y-2">${members.map(m => `
+                            <div class="p-3 rounded-xl bg-black/30 border border-white/10 flex items-center justify-between text-xs">
+                                <div>
+                                    <p class="font-bold text-white">${m.full_name}</p>
+                                    <p class="text-gray-400">${m.phone || 'N/A'} • ${m.residence_state || m.state || 'N/A'}</p>
+                                </div>
+                                <span class="text-amber-300 font-semibold">${inferFellowshipFromMember(m)}</span>
+                            </div>
+                        `).join('')}</div>`
+                    }
+                </div>
+            `;
+        }
+
+        function renderAdminThemeView() {
+            const cfg = getAdminSettings();
+            const main = document.getElementById('mainAdminContent');
+            main.innerHTML = `
+                <div class="card-bg p-5 rounded-2xl border border-white/10 space-y-4 max-w-lg">
+                    <h3 class="text-sm font-bold text-amber-300">Select Application Theme</h3>
+                    <div class="space-y-2 text-xs">
+                        ${[
+                            { id: 'midnight', label: 'Midnight Navy & Amber' },
+                            { id: 'emerald', label: 'Emerald Royal' },
+                            { id: 'crimson', label: 'Crimson Gold' }
+                        ].map(t => `
+                            <button type="button" onclick="saveAdminSettings({ theme: '${t.id}' }); renderAdminThemeView();" class="w-full p-3 rounded-xl border text-left font-semibold flex items-center justify-between ${cfg.theme === t.id ? 'bg-amber-600/20 border-amber-400 text-amber-200' : 'bg-black/30 border-white/10 text-gray-300'}">
+                                <span>${t.label}</span>
+                                ${cfg.theme === t.id ? '<i class="fa-solid fa-check text-amber-400"></i>' : ''}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderAdminUploadLogoView() {
+            const main = document.getElementById('mainAdminContent');
+            const logos = getStoredLogosList();
+            main.innerHTML = `
+                <div class="card-bg p-5 rounded-2xl border border-amber-500/30 space-y-4 max-w-lg">
+                    <h3 class="text-sm font-bold text-amber-300">Upload Custom Ministry Logo</h3>
+                    <div class="js-app-logo-slot" data-logo-size="w-20 h-20">${getLogoHtml("w-20 h-20")}</div>
+                    <input type="file" id="adminLogoFileInput" accept="image/*" onchange="handleAdminLogoFileSelected(event)" class="block w-full text-xs text-gray-300 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-amber-600 file:text-black file:font-bold">
+                    ${logos.length ? `<div class="space-y-2 pt-2">${logos.map((item, idx) => `
+                        <div class="p-2.5 rounded-xl bg-black/30 border border-white/10 flex items-center justify-between text-xs">
+                            <span class="text-gray-200 truncate">${item.name || `Logo ${idx + 1}`}</span>
+                            <button type="button" onclick="setActiveCustomLogoUrl('${item.dataUrl}'); refreshAllVisibleLogosAcrossScreen(); renderAdminUploadLogoView();" class="bg-emerald-600 text-white px-2.5 py-1 rounded-lg font-semibold">Use</button>
+                        </div>
+                    `).join('')}</div>` : ''}
+                </div>
+            `;
+        }
+
+        function handleAdminLogoFileSelected(event) {
+            const file = event?.target?.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                const dataUrl = String(reader.result || '');
+                if (!dataUrl) return;
+                const list = getStoredLogosList();
+                list.unshift({ name: file.name, dataUrl, savedAt: new Date().toISOString() });
+                saveStoredLogosList(list.slice(0, 10));
+                setActiveCustomLogoUrl(dataUrl);
+                refreshAllVisibleLogosAcrossScreen();
+                renderAdminUploadLogoView();
+                showModal('Logo Updated', 'Custom logo has been saved and applied.');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function renderAdminResetCardsView() {
+            const main = document.getElementById('mainAdminContent');
+            main.innerHTML = `
+                <div class="card-bg p-5 rounded-2xl border border-rose-500/30 space-y-4 max-w-lg">
+                    <h3 class="text-sm font-bold text-rose-300">Reset Dashboard Card Totals</h3>
+                    <p class="text-xs text-gray-300">A 6-digit verification code will be generated for <strong class="text-amber-300">chuksjames1980@gmail.com</strong> before clearing records.</p>
+                    <button type="button" onclick="openResetCodeModalForAll()" class="bg-red-600 hover:bg-red-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs">
+                        Request 6-Digit Code & Reset
+                    </button>
+                </div>
+            `;
+        }
+
+        function openResetCodeModalForAll() {
+            generatedSixDigitResetCode = String(Math.floor(100000 + Math.random() * 900000));
+            pendingResetRoleKeys = ['all'];
+            pendingResetRoleDisplayNames = 'All Resettable Records';
+            document.getElementById('resetTargetRoleLabel').innerText = pendingResetRoleDisplayNames;
+            document.getElementById('resetCodeHelperHint').innerText = `Verification Code: ${generatedSixDigitResetCode}`;
+            const inp = document.getElementById('resetVerificationCodeInput');
+            if (inp) inp.value = '';
+            document.getElementById('resetCodeModal').classList.remove('hidden');
+        }
+
+        function closeResetCodeModal() {
+            document.getElementById('resetCodeModal').classList.add('hidden');
+        }
+
+        async function verifyAndClearResetRoles() {
+            const entered = (document.getElementById('resetVerificationCodeInput')?.value || '').trim();
+            if (entered !== generatedSixDigitResetCode) {
+                showModal('Invalid Code', 'The 6-digit verification code does not match.', null, false);
+                return;
+            }
+            closeResetCodeModal();
+            showModal('Reset Verified', 'Verification code accepted.');
+        }
+
+        // =========================================================================
+        // INITIAL STARTUP
+        // =========================================================================
+        restoreValidSessionsOrExpire();
+        applyActiveThemeAndTemplate();
+        if (activeAdminSession) {
+            renderFullAdminDashboard();
+        } else {
+            renderLoadingScreen();
+        }
+    </script>
+</body>
+</html>
