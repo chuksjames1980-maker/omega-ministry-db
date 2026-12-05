@@ -299,6 +299,13 @@
             "10. Executive Ping", "11. Soft Harp Arpeggio", "12. Radar Notification",
             "13. Golden Bell Ring", "14. Quick Double Chime", "15. Deep Bass Alert"
         ];
+        const MEMBER_REPORT_CATEGORIES = [
+            'My Dues',
+            'Unpaid Project',
+            'Project Paid',
+            'Group Expenses',
+            'General Report'
+        ];
 
         // Multi-step Registration Draft State
         let regDraft = {
@@ -335,6 +342,13 @@
         let deferredPwaInstallPrompt = null;
         let autoRefreshIntervalId = null;
         let adminFinancialChartInstance = null;
+
+        // Member Dashboard & Inline Navigation State
+        let currentMemberView = 'home'; // 'home' | 'notifications' | 'report'
+        let activeMemberCardKey = null; // 'my_dues' | 'my_arrears' | 'group_expenses' | 'group_balance' | 'project_paid' | 'unpaid_project' | 'my_attendance'
+        let selectedMemberNotificationId = null;
+        let selectedMemberReportCategory = null;
+        let memberHistoryStack = ['home'];
 
         // Admin & Inline Navigation State
         let currentAdminViewName = 'dashboard';
@@ -397,6 +411,82 @@
             if (!member) return '';
             const map = getMemberAvatarMap();
             return (member.id && map[String(member.id)]) || (member.phone && map[String(member.phone)]) || member.avatar_url || '';
+        }
+
+        // =========================================================================
+        // MEMBER NOTIFICATIONS, REPORTS & REPLIES STORE
+        // =========================================================================
+        function getMemberNotificationsStore() {
+            try {
+                const raw = JSON.parse(localStorage.getItem('ocm_member_notifications_v1') || 'null');
+                if (Array.isArray(raw) && raw.length > 0) return raw;
+            } catch (e) {}
+            const seed = [
+                {
+                    id: 'notif-admin-1',
+                    title: 'Ministry Thanksgiving & Monthly Dues Notice',
+                    senderRole: 'Admin',
+                    senderName: 'Main Admin',
+                    targetFellowship: 'ALL',
+                    targetMemberKey: 'ALL',
+                    date: '2026-12-01',
+                    body: 'Welcome to December! Kindly review your monthly dues status and upcoming fellowship programs.',
+                    readBy: [],
+                    replies: []
+                },
+                {
+                    id: 'notif-leader-1',
+                    title: 'Fellowship General Meeting & Project Update',
+                    senderRole: 'Group Leader',
+                    senderName: 'Fellowship Leader',
+                    targetFellowship: 'ALL',
+                    targetMemberKey: 'ALL',
+                    date: '2026-12-03',
+                    body: 'All members are encouraged to attend this week’s fellowship meeting and check active group projects.',
+                    readBy: [],
+                    replies: []
+                },
+                {
+                    id: 'notif-exco-1',
+                    title: 'Excos Dues & Welfare Reminder',
+                    senderRole: 'Excos',
+                    senderName: 'Fellowship Excos',
+                    targetFellowship: 'ALL',
+                    targetMemberKey: 'ALL',
+                    date: '2026-12-05',
+                    body: 'Dues Collector & Excos: Please confirm your monthly dues and reach out if you need any clarification.',
+                    readBy: [],
+                    replies: []
+                }
+            ];
+            localStorage.setItem('ocm_member_notifications_v1', JSON.stringify(seed));
+            return seed;
+        }
+
+        function saveMemberNotificationsStore(list) {
+            localStorage.setItem('ocm_member_notifications_v1', JSON.stringify(list));
+        }
+
+        function getMemberUserKey(member) {
+            if (!member) return 'guest';
+            return String(member.id || member.member_id || member.phone || member.full_name || 'member');
+        }
+
+        function isNotificationVisibleToMember(notif, member) {
+            const group = member?.resolvedFellowship || inferFellowshipFromMember(member);
+            const key = getMemberUserKey(member);
+            const groupMatch = !notif.targetFellowship || notif.targetFellowship === 'ALL' || notif.targetFellowship === group;
+            const memberMatch = !notif.targetMemberKey || notif.targetMemberKey === 'ALL' || notif.targetMemberKey === key || notif.senderKey === key;
+            return groupMatch && memberMatch;
+        }
+
+        function getUnreadMemberNotificationsCount(member) {
+            const key = getMemberUserKey(member);
+            return getMemberNotificationsStore().filter(n => {
+                if (!isNotificationVisibleToMember(n, member)) return false;
+                const readList = Array.isArray(n.readBy) ? n.readBy : [];
+                return !readList.includes(key);
+            }).length;
         }
 
         // =========================================================================
@@ -896,11 +986,7 @@
                 activeAdminSession = null;
                 touchSessionActivity();
                 applyActiveThemeAndTemplate();
-                showModal(
-                    'Member Portal Ready',
-                    `Welcome, ${member.full_name}!\nFellowship: ${resolvedFellowship}` + (resolvedDept ? `\nDepartment: ${resolvedDept}` : ''),
-                    () => renderLoginPage()
-                );
+                renderMemberDashboard();
             } catch (err) {
                 alertEl.innerText = err.message || 'Login failed.';
                 alertEl.classList.remove('hidden');
@@ -936,440 +1022,801 @@
         });
 
         // =========================================================================
-        // MULTI-STEP REGISTRATION FORM (4 STEPS + DEPENDENT L.G.A. + ROUTING)
+        // MEMBER DASHBOARD, CARDS, SIDEBAR, BELL & REPORT WORKFLOWS
         // =========================================================================
-        function buildStateOptionsHtml(selected = '') {
-            return `<option value="">Select State / FCT</option>` + NIGERIA_STATES_AND_FCT.map(st =>
-                `<option value="${st}" ${selected === st ? 'selected' : ''}>${st}</option>`
-            ).join('');
-        }
+        function getMemberPersonalDataBundle(member) {
+            const mKey = getMemberUserKey(member);
+            const group = member?.resolvedFellowship || inferFellowshipFromMember(member);
+            const yearNow = new Date().getFullYear();
 
-        function buildLgaOptionsHtml(stateName = '', selectedLga = '') {
-            const lgas = STATE_LGAS_MAP[stateName] || [];
-            if (!stateName || lgas.length === 0) {
-                return `<option value="">Select State first</option>`;
+            // Dues records (paid marked with green check; arrears marked with red X)
+            let paidDues = [];
+            let unpaidArrears = [];
+            try {
+                const customMap = JSON.parse(localStorage.getItem('ocm_member_dues_v1') || '{}');
+                if (customMap[mKey]) {
+                    paidDues = Array.isArray(customMap[mKey].paid) ? customMap[mKey].paid : [];
+                    unpaidArrears = Array.isArray(customMap[mKey].arrears) ? customMap[mKey].arrears : [];
+                }
+            } catch (e) {}
+
+            if (paidDues.length === 0 && unpaidArrears.length === 0) {
+                paidDues = [
+                    { month: 'January', year: yearNow, amount: 1000, datePaid: `${yearNow}-01-14` },
+                    { month: 'February', year: yearNow, amount: 1000, datePaid: `${yearNow}-02-11` },
+                    { month: 'March', year: yearNow, amount: 1000, datePaid: `${yearNow}-03-10` }
+                ];
+                unpaidArrears = [
+                    { month: 'November', year: yearNow, amount: 1000 },
+                    { month: 'December', year: yearNow, amount: 1000 }
+                ];
             }
-            return `<option value="">Select L.G.A</option>` + lgas.map(lga =>
-                `<option value="${lga}" ${selectedLga === lga ? 'selected' : ''}>${lga}</option>`
-            ).join('');
-        }
 
-        function computeFellowshipFromDraft() {
-            if (regDraft.married === 'Yes') {
-                return regDraft.gender === 'Female' ? 'Women Fellowship' : 'Men Fellowship';
+            // Group expenses & group balance
+            let groupExpenses = [];
+            let groupInflowTotal = 85000;
+            try {
+                const expMap = JSON.parse(localStorage.getItem('ocm_group_expenses_v1') || '{}');
+                if (Array.isArray(expMap[group]) && expMap[group].length > 0) {
+                    groupExpenses = expMap[group];
+                }
+            } catch (e) {}
+            if (groupExpenses.length === 0) {
+                groupExpenses = [
+                    { title: `${group} Welfare & Outreach`, date: `${yearNow}-11-18`, amount: 18500, notes: 'Approved in group leader & excos meeting' },
+                    { title: `${group} Meeting Refreshment & Logistics`, date: `${yearNow}-12-01`, amount: 9500, notes: 'Recorded by group treasurer/leader' }
+                ];
             }
-            return regDraft.notMarriedCategory === 'Children' ? 'Children Fellowship' : 'Youth Fellowship';
+            const totalGroupExpenses = groupExpenses.reduce((s, r) => s + Number(r.amount || 0), 0);
+            const groupBalance = groupInflowTotal - totalGroupExpenses;
+
+            // Projects (only this member's paid vs unpaid projects)
+            let allProjects = [
+                { id: 'proj-1', name: `${group} Auditorium Chairs Project`, amount: 15000, date: `${yearNow}-08-15` },
+                { id: 'proj-2', name: `${group} Sound & Media Upgrade`, amount: 10000, date: `${yearNow}-10-02` },
+                { id: 'proj-3', name: `${group} End-of-Year Retreat Project`, amount: 12000, date: `${yearNow}-12-12` }
+            ];
+            let paidProjectIds = ['proj-1'];
+            try {
+                const pMap = JSON.parse(localStorage.getItem('ocm_member_projects_v1') || '{}');
+                if (Array.isArray(pMap.projects) && pMap.projects.length > 0) allProjects = pMap.projects;
+                if (pMap.paidByMember && Array.isArray(pMap.paidByMember[mKey])) {
+                    paidProjectIds = pMap.paidByMember[mKey];
+                }
+            } catch (e) {}
+
+            const projectPaid = allProjects.filter(p => paidProjectIds.includes(p.id));
+            const unpaidProject = allProjects.filter(p => !paidProjectIds.includes(p.id));
+
+            // Member attendance history with date
+            let attendanceHistory = [];
+            try {
+                const aMap = JSON.parse(localStorage.getItem('ocm_member_attendance_v1') || '{}');
+                if (Array.isArray(aMap[mKey]) && aMap[mKey].length > 0) {
+                    attendanceHistory = aMap[mKey];
+                }
+            } catch (e) {}
+            if (attendanceHistory.length === 0) {
+                attendanceHistory = [
+                    { date: `${yearNow}-11-22`, service: 'Sunday Glorious Service', status: 'Present' },
+                    { date: `${yearNow}-11-29`, service: 'Sunday Glorious Service', status: 'Present' },
+                    { date: `${yearNow}-12-02`, service: `${group} Fellowship Meeting`, status: 'Present' }
+                ];
+            }
+
+            return {
+                group,
+                paidDues,
+                unpaidArrears,
+                groupExpenses,
+                totalGroupExpenses,
+                groupBalance,
+                groupInflowTotal,
+                projectPaid,
+                unpaidProject,
+                attendanceHistory
+            };
         }
 
-        function renderRegistrationForm(resetDraft = false) {
+        function renderMemberDashboard() {
+            if (checkSessionExpiryAndRedirectIfNeeded()) return;
             if (loadingTimer) clearTimeout(loadingTimer);
-            if (resetDraft) {
-                regDraft = {
-                    step: 1,
-                    fullName: '',
-                    phone: '',
-                    whatsapp: '',
-                    email: '',
-                    dob: '',
-                    nationality: 'Nigeria',
-                    stateOrigin: '',
-                    lgaOrigin: '',
-                    stateRes: '',
-                    lgaRes: '',
-                    address: '',
-                    married: 'No',
-                    gender: '',
-                    notMarriedCategory: 'Single',
-                    fellowship: 'Youth Fellowship',
-                    isWorker: 'No',
-                    department: '',
-                    yearJoined: new Date().toISOString().slice(0, 10),
-                    pin: '',
-                    confirmPin: ''
-                };
+            if (!activeMemberSession) {
+                renderLoginPage();
+                return;
             }
+            touchSessionActivity();
+            applyActiveThemeAndTemplate();
+
+            currentMemberView = 'home';
+            activeMemberCardKey = null;
+            selectedMemberNotificationId = null;
+            selectedMemberReportCategory = null;
+            memberHistoryStack = ['home'];
+
+            renderMemberShell();
+        }
+
+        function renderMemberShell() {
+            const member = activeMemberSession;
+            const group = member.resolvedFellowship || inferFellowshipFromMember(member);
+            const unreadCount = getUnreadMemberNotificationsCount(member);
+            const avatarUrl = getMemberAvatarForUser(member);
 
             const container = document.getElementById('appContainer');
-            const step = regDraft.step || 1;
-
             container.innerHTML = `
-                <div class="flex-1 flex items-center justify-center p-4">
-                    <div class="card-bg w-full max-w-lg p-7 rounded-2xl border border-white/10 space-y-4 my-6">
-                        <div class="flex items-center justify-between border-b border-white/10 pb-3">
-                            <button type="button" onclick="${step === 1 ? 'renderLoginPage()' : `regDraft.step = ${step - 1}; renderRegistrationForm(false);`}" class="bg-white/10 hover:bg-white/15 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5">
-                                <i class="fa-solid fa-arrow-left"></i><span>${step === 1 ? 'Back to Login' : 'Previous'}</span>
-                            </button>
-                            <div class="text-right">
-                                <h2 class="text-base font-bold text-blue-400">Registration Form</h2>
-                                <p class="text-[11px] text-amber-300 font-semibold">Step ${step} of 4</p>
+                <div class="flex h-screen overflow-hidden relative">
+                    <!-- MEMBER SIDEBAR -->
+                    <aside id="memberSidebar" class="fixed inset-y-0 left-0 z-50 w-64 sidebar-glass transform -translate-x-full transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-auto flex flex-col shadow-2xl">
+                        <div class="p-4 border-b border-white/10 flex items-center space-x-3">
+                            ${avatarUrl
+                                ? `<img src="${avatarUrl}" alt="Member Avatar" class="w-10 h-10 rounded-full object-cover border border-amber-400/50 shrink-0">`
+                                : `<div class="js-app-logo-slot shrink-0" data-logo-size="w-10 h-10">${getLogoHtml("w-10 h-10")}</div>`
+                            }
+                            <div class="min-w-0">
+                                <h1 class="text-xs font-extrabold tracking-wide uppercase text-amber-400 truncate">${member.full_name}</h1>
+                                <p class="text-[10px] text-emerald-300 font-semibold truncate">${group}</p>
                             </div>
                         </div>
 
-                        <div class="grid grid-cols-4 gap-1.5">
-                            ${[1, 2, 3, 4].map(n => `<div class="h-1.5 rounded-full ${n <= step ? 'bg-blue-500' : 'bg-white/10'}"></div>`).join('')}
+                        <nav class="flex-1 overflow-y-auto p-3 space-y-1.5 text-sm">
+                            <!-- HOME -->
+                            <button type="button" onclick="closeSidebarIfMobile('memberSidebar'); memberNavigateTo('home');" class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg ${currentMemberView === 'home' && !activeMemberCardKey ? 'bg-blue-600 text-white font-bold shadow-md' : 'hover:bg-white/5 text-gray-200 font-semibold'} transition text-left">
+                                <i class="fa-solid fa-house w-5 text-amber-300"></i>
+                                <span>Home</span>
+                            </button>
+
+                            <!-- NOTIFICATION ICON BELL WITH COUNT -->
+                            <button type="button" onclick="closeSidebarIfMobile('memberSidebar'); memberNavigateTo('notifications');" class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg ${currentMemberView === 'notifications' ? 'bg-blue-600 text-white font-bold shadow-md' : 'hover:bg-white/5 text-gray-200 font-semibold'} transition text-left">
+                                <span class="flex items-center space-x-3">
+                                    <i class="fa-solid fa-bell w-5 text-amber-400"></i>
+                                    <span>Notifications</span>
+                                </span>
+                                <span id="memberSidebarBellCount" class="px-2 py-0.5 text-[11px] font-extrabold rounded-full ${unreadCount > 0 ? 'bg-red-600 text-white' : 'bg-white/10 text-gray-400'}">${unreadCount}</span>
+                            </button>
+
+                            <!-- MY REPORT DROPDOWN -->
+                            <div class="pt-1">
+                                <button type="button" onclick="toggleMemberReportDropdown()" class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg ${currentMemberView === 'report' ? 'bg-emerald-600/25 border border-emerald-500/40 text-emerald-200 font-bold' : 'hover:bg-white/5 text-gray-200 font-semibold'} transition text-left">
+                                    <span class="flex items-center space-x-3">
+                                        <i class="fa-solid fa-file-lines w-5 text-emerald-400"></i>
+                                        <span>My Report</span>
+                                    </span>
+                                    <i id="memberReportChevron" class="fa-solid fa-chevron-down text-xs text-gray-400 transition-transform"></i>
+                                </button>
+                                <div id="memberReportDropdown" class="ml-4 mt-1 pl-3 border-l border-emerald-500/30 space-y-1 text-xs">
+                                    ${MEMBER_REPORT_CATEGORIES.map(cat => `
+                                        <button type="button" onclick="closeSidebarIfMobile('memberSidebar'); openMemberReportInline('${cat}');" class="w-full text-left py-2 px-2.5 rounded-lg transition flex items-center justify-between ${selectedMemberReportCategory === cat && currentMemberView === 'report' ? 'bg-emerald-600 text-white font-bold' : 'hover:bg-white/5 text-gray-300 hover:text-white'}">
+                                            <span>${cat}</span>
+                                            <i class="fa-solid fa-angle-right text-[10px] opacity-70"></i>
+                                        </button>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        </nav>
+
+                        <div class="p-3 border-t border-white/10">
+                            <button type="button" onclick="memberLogout()" class="w-full flex items-center justify-center space-x-2 py-2.5 px-3 rounded-xl bg-red-600/15 hover:bg-red-600/25 border border-red-500/30 text-red-300 text-xs font-bold transition">
+                                <i class="fa-solid fa-right-from-bracket"></i>
+                                <span>Logout</span>
+                            </button>
+                        </div>
+                    </aside>
+
+                    <!-- MAIN CONTENT AREA -->
+                    <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+                        <header class="card-bg border-b border-white/10 h-16 flex items-center justify-between px-4 sm:px-6 z-40">
+                            <div class="flex items-center space-x-2.5 min-w-0">
+                                <button type="button" data-sidebar-toggle="true" onclick="toggleMemberSidebar(event)" class="lg:hidden text-gray-300 hover:text-white shrink-0">
+                                    <i class="fa-solid fa-bars text-xl"></i>
+                                </button>
+                                <button type="button" onclick="memberGoBack()" class="bg-white/10 hover:bg-white/15 text-amber-300 px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1 shrink-0">
+                                    <i class="fa-solid fa-arrow-left"></i><span>Back</span>
+                                </button>
+                                <h2 id="memberHeaderTitle" class="text-sm sm:text-base font-bold text-amber-400 truncate">Member Dashboard</h2>
+                            </div>
+
+                            <!-- TOP BELL ICON WITH UNREAD COUNTER -->
+                            <button type="button" onclick="memberNavigateTo('notifications')" class="relative p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-amber-300 transition shrink-0" title="Notifications">
+                                <i class="fa-solid fa-bell text-base"></i>
+                                <span id="memberTopBellCount" class="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-extrabold flex items-center justify-center ${unreadCount > 0 ? 'bg-red-600 text-white' : 'bg-gray-700 text-gray-300'}">${unreadCount}</span>
+                            </button>
+                        </header>
+
+                        <main id="memberMainContent" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5"></main>
+                    </div>
+                </div>
+            `;
+
+            renderMemberMainBody();
+            refreshAllVisibleLogosAcrossScreen();
+        }
+
+        function toggleMemberSidebar(e) {
+            if (e) e.stopPropagation();
+            const sb = document.getElementById('memberSidebar');
+            if (sb) sb.classList.toggle('-translate-x-full');
+        }
+
+        function toggleMemberReportDropdown() {
+            const dd = document.getElementById('memberReportDropdown');
+            const chev = document.getElementById('memberReportChevron');
+            if (!dd) return;
+            dd.classList.toggle('hidden');
+            if (chev) chev.classList.toggle('rotate-180');
+        }
+
+        function memberLogout() {
+            clearAllActiveSessions();
+            applyActiveThemeAndTemplate();
+            renderLoginPage();
+        }
+
+        function memberNavigateTo(viewName) {
+            if (checkSessionExpiryAndRedirectIfNeeded()) return;
+            touchSessionActivity();
+            activeMemberCardKey = null;
+            selectedMemberNotificationId = null;
+            if (viewName === 'home') {
+                selectedMemberReportCategory = null;
+            }
+            currentMemberView = viewName;
+            if (memberHistoryStack[memberHistoryStack.length - 1] !== viewName) {
+                memberHistoryStack.push(viewName);
+            }
+            renderMemberShell();
+        }
+
+        function openMemberCardInline(cardKey) {
+            if (checkSessionExpiryAndRedirectIfNeeded()) return;
+            touchSessionActivity();
+            currentMemberView = 'home';
+            selectedMemberNotificationId = null;
+            selectedMemberReportCategory = null;
+            activeMemberCardKey = cardKey;
+            renderMemberMainBody();
+        }
+
+        function openMemberReportInline(categoryName) {
+            if (checkSessionExpiryAndRedirectIfNeeded()) return;
+            touchSessionActivity();
+            activeMemberCardKey = null;
+            selectedMemberNotificationId = null;
+            currentMemberView = 'report';
+            selectedMemberReportCategory = categoryName;
+            if (memberHistoryStack[memberHistoryStack.length - 1] !== 'report') {
+                memberHistoryStack.push('report');
+            }
+            renderMemberShell();
+        }
+
+        function memberGoBack() {
+            if (checkSessionExpiryAndRedirectIfNeeded()) return;
+            touchSessionActivity();
+
+            if (currentMemberView === 'notifications' && selectedMemberNotificationId) {
+                selectedMemberNotificationId = null;
+                renderMemberMainBody();
+                return;
+            }
+            if (activeMemberCardKey) {
+                activeMemberCardKey = null;
+                renderMemberMainBody();
+                return;
+            }
+            if (currentMemberView === 'report' && selectedMemberReportCategory) {
+                selectedMemberReportCategory = null;
+                currentMemberView = 'home';
+                memberHistoryStack = ['home'];
+                renderMemberShell();
+                return;
+            }
+            if (currentMemberView !== 'home') {
+                currentMemberView = 'home';
+                selectedMemberReportCategory = null;
+                memberHistoryStack = ['home'];
+                renderMemberShell();
+                return;
+            }
+            renderMemberMainBody();
+        }
+
+        function renderMemberMainBody() {
+            const main = document.getElementById('memberMainContent');
+            const headerTitle = document.getElementById('memberHeaderTitle');
+            if (!main || !activeMemberSession) return;
+
+            const bundle = getMemberPersonalDataBundle(activeMemberSession);
+
+            if (currentMemberView === 'notifications') {
+                if (headerTitle) headerTitle.innerText = 'Notifications';
+                renderMemberNotificationsView(main);
+                return;
+            }
+
+            if (currentMemberView === 'report') {
+                if (headerTitle) headerTitle.innerText = selectedMemberReportCategory ? `My Report — ${selectedMemberReportCategory}` : 'My Report';
+                renderMemberReportView(main);
+                return;
+            }
+
+            if (headerTitle) headerTitle.innerText = 'Member Dashboard';
+
+            const cards = [
+                { key: 'my_dues', label: 'My Dues', value: `${bundle.paidDues.length} Paid`, icon: 'fa-circle-check', color: 'text-emerald-400', border: 'border-emerald-500/25 hover:border-emerald-400' },
+                { key: 'my_arrears', label: 'My Arrears', value: `${bundle.unpaidArrears.length} Owing`, icon: 'fa-circle-xmark', color: 'text-red-400', border: 'border-red-500/25 hover:border-red-400' },
+                { key: 'group_expenses', label: 'Group Expenses', value: formatNaira(bundle.totalGroupExpenses), icon: 'fa-receipt', color: 'text-amber-400', border: 'border-amber-500/25 hover:border-amber-400' },
+                { key: 'group_balance', label: 'Group Balance', value: formatNaira(bundle.groupBalance), icon: 'fa-scale-balanced', color: 'text-cyan-300', border: 'border-cyan-500/25 hover:border-cyan-400' },
+                { key: 'project_paid', label: 'Project Paid', value: `${bundle.projectPaid.length} Paid`, icon: 'fa-folder-check', color: 'text-blue-400', border: 'border-blue-500/25 hover:border-blue-400' },
+                { key: 'unpaid_project', label: 'Unpaid Project', value: `${bundle.unpaidProject.length} Unpaid`, icon: 'fa-folder-open', color: 'text-purple-400', border: 'border-purple-500/25 hover:border-purple-400' },
+                { key: 'my_attendance', label: 'My Attendance', value: `${bundle.attendanceHistory.length} Dates`, icon: 'fa-calendar-check', color: 'text-teal-300', border: 'border-teal-500/25 hover:border-teal-400' }
+            ];
+
+            main.innerHTML = `
+                <div class="card-bg p-4 rounded-2xl border border-white/10 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <p class="text-xs text-gray-400">Logged in as <strong class="text-white">${activeMemberSession.full_name}</strong></p>
+                        <p class="text-[11px] text-emerald-300 font-semibold">${bundle.group}${activeMemberSession.assigned_department ? ` • ${activeMemberSession.assigned_department}` : ''}</p>
+                    </div>
+                    <span class="text-[11px] font-mono text-amber-300 bg-amber-500/10 border border-amber-500/30 px-2.5 py-1 rounded-full">
+                        ID: ${activeMemberSession.member_id || activeMemberSession.phone}
+                    </span>
+                </div>
+
+                <!-- 7 MEMBER DASHBOARD CARDS -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+                    ${cards.map(c => `
+                        <button type="button" onclick="openMemberCardInline('${c.key}')" class="premium-stat-card p-3.5 rounded-xl border ${c.border} text-left transition cursor-pointer ${activeMemberCardKey === c.key ? 'ring-2 ring-amber-400' : ''}">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-[10px] sm:text-xs uppercase font-bold text-gray-300 truncate">${c.label}</span>
+                                <i class="fa-solid ${c.icon} ${c.color} text-sm shrink-0"></i>
+                            </div>
+                            <p class="text-xs sm:text-sm font-extrabold ${c.color} truncate">${c.value}</p>
+                        </button>
+                    `).join('')}
+                </div>
+
+                <!-- INLINE CARD DETAIL PANEL -->
+                <div id="memberCardInlinePanel" class="${activeMemberCardKey ? '' : 'hidden'} card-bg p-5 rounded-2xl border border-amber-500/30 space-y-4">
+                    ${activeMemberCardKey ? buildMemberCardDetailHtml(activeMemberCardKey, bundle) : ''}
+                </div>
+            `;
+        }
+
+        function buildMemberCardDetailHtml(cardKey, bundle) {
+            const backBtn = `
+                <button type="button" onclick="activeMemberCardKey = null; renderMemberMainBody();" class="bg-white/10 hover:bg-white/15 text-amber-300 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5">
+                    <i class="fa-solid fa-arrow-left"></i><span>Back</span>
+                </button>
+            `;
+
+            if (cardKey === 'my_dues') {
+                return `
+                    <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                        <div class="flex items-center space-x-3">
+                            ${backBtn}
+                            <h3 class="text-sm font-bold text-emerald-300">My Dues (Paid Records)</h3>
+                        </div>
+                        <span class="text-xs font-bold text-emerald-400">${bundle.paidDues.length} Month(s)</span>
+                    </div>
+                    ${bundle.paidDues.length === 0
+                        ? `<p class="text-xs text-gray-400">No paid dues records yet.</p>`
+                        : `<div class="space-y-2">${bundle.paidDues.map(d => `
+                            <div class="p-3 rounded-xl bg-black/30 border border-emerald-500/20 flex items-center justify-between text-xs">
+                                <div class="flex items-center space-x-3">
+                                    <i class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
+                                    <div>
+                                        <p class="font-bold text-white">${d.month} ${d.year}</p>
+                                        <p class="text-[11px] text-gray-400">Paid Date: ${d.datePaid || 'Recorded'}</p>
+                                    </div>
+                                </div>
+                                <span class="font-bold text-emerald-300">${formatNaira(d.amount)}</span>
+                            </div>
+                        `).join('')}</div>`
+                    }
+                `;
+            }
+
+            if (cardKey === 'my_arrears') {
+                return `
+                    <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                        <div class="flex items-center space-x-3">
+                            ${backBtn}
+                            <h3 class="text-sm font-bold text-red-300">My Arrears (Owing Dues)</h3>
+                        </div>
+                        <span class="text-xs font-bold text-red-400">${bundle.unpaidArrears.length} Month(s) Owing</span>
+                    </div>
+                    ${bundle.unpaidArrears.length === 0
+                        ? `<div class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-300 flex items-center space-x-2"><i class="fa-solid fa-circle-check text-emerald-400"></i><span>You have no owing dues arrears.</span></div>`
+                        : `<div class="space-y-2">${bundle.unpaidArrears.map(a => `
+                            <div class="p-3 rounded-xl bg-black/30 border border-red-500/25 flex items-center justify-between text-xs">
+                                <div class="flex items-center space-x-3">
+                                    <i class="fa-solid fa-circle-xmark text-red-500 text-base"></i>
+                                    <div>
+                                        <p class="font-bold text-white">${a.month} ${a.year}</p>
+                                        <p class="text-[11px] text-red-300">Owing Dues</p>
+                                    </div>
+                                </div>
+                                <span class="font-bold text-red-400">${formatNaira(a.amount)}</span>
+                            </div>
+                        `).join('')}</div>`
+                    }
+                `;
+            }
+
+            if (cardKey === 'group_expenses') {
+                return `
+                    <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                        <div class="flex items-center space-x-3">
+                            ${backBtn}
+                            <h3 class="text-sm font-bold text-amber-300">${bundle.group} — Group Expenses</h3>
+                        </div>
+                        <span class="text-xs font-bold text-amber-400">${formatNaira(bundle.totalGroupExpenses)}</span>
+                    </div>
+                    <div class="space-y-2">${bundle.groupExpenses.map(ex => `
+                        <div class="p-3.5 rounded-xl bg-black/30 border border-white/10 text-xs space-y-1">
+                            <div class="flex items-center justify-between">
+                                <p class="font-bold text-white">${ex.title}</p>
+                                <span class="font-bold text-rose-300">${formatNaira(ex.amount)}</span>
+                            </div>
+                            <p class="text-[11px] text-gray-400">Date: ${ex.date}</p>
+                            <p class="text-gray-300">${ex.notes || ''}</p>
+                        </div>
+                    `).join('')}</div>
+                `;
+            }
+
+            if (cardKey === 'unpaid_project') {
+                return `
+                    <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                        <div class="flex items-center space-x-3">
+                            ${backBtn}
+                            <h3 class="text-sm font-bold text-purple-300">Unpaid Projects (Your Pending Projects)</h3>
+                        </div>
+                        <span class="text-xs font-bold text-purple-300">${bundle.unpaidProject.length} Unpaid</span>
+                    </div>
+                    ${bundle.unpaidProject.length === 0
+                        ? `<p class="text-xs text-emerald-300">You have paid all listed projects.</p>`
+                        : `<div class="space-y-2">${bundle.unpaidProject.map(p => `
+                            <div class="p-3.5 rounded-xl bg-black/30 border border-purple-500/25 flex items-center justify-between text-xs">
+                                <div>
+                                    <p class="font-bold text-white">${p.name}</p>
+                                    <p class="text-[11px] text-gray-400">Target Date: ${p.date}</p>
+                                </div>
+                                <span class="font-bold text-purple-300">${formatNaira(p.amount)}</span>
+                            </div>
+                        `).join('')}</div>`
+                    }
+                `;
+            }
+
+            if (cardKey === 'project_paid') {
+                return `
+                    <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                        <div class="flex items-center space-x-3">
+                            ${backBtn}
+                            <h3 class="text-sm font-bold text-blue-300">Project Paid (Your Paid Projects)</h3>
+                        </div>
+                        <span class="text-xs font-bold text-blue-300">${bundle.projectPaid.length} Paid</span>
+                    </div>
+                    ${bundle.projectPaid.length === 0
+                        ? `<p class="text-xs text-gray-400">You have not marked any project as paid yet.</p>`
+                        : `<div class="space-y-2">${bundle.projectPaid.map(p => `
+                            <div class="p-3.5 rounded-xl bg-black/30 border border-blue-500/25 flex items-center justify-between text-xs">
+                                <div class="flex items-center space-x-2.5">
+                                    <i class="fa-solid fa-circle-check text-emerald-400"></i>
+                                    <div>
+                                        <p class="font-bold text-white">${p.name}</p>
+                                        <p class="text-[11px] text-gray-400">Date: ${p.date}</p>
+                                    </div>
+                                </div>
+                                <span class="font-bold text-emerald-300">${formatNaira(p.amount)}</span>
+                            </div>
+                        `).join('')}</div>`
+                    }
+                `;
+            }
+
+            if (cardKey === 'group_balance') {
+                return `
+                    <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                        <div class="flex items-center space-x-3">
+                            ${backBtn}
+                            <h3 class="text-sm font-bold text-cyan-300">${bundle.group} — Group Balance</h3>
+                        </div>
+                        <span class="text-sm font-extrabold text-cyan-300">${formatNaira(bundle.groupBalance)}</span>
+                    </div>
+                    <div class="p-4 rounded-xl bg-black/35 border border-cyan-500/25 text-xs space-y-2">
+                        <div class="flex justify-between"><span class="text-gray-400">Fellowship Group:</span><strong class="text-white">${bundle.group}</strong></div>
+                        <div class="flex justify-between"><span class="text-gray-400">Total Group Inflow:</span><strong class="text-emerald-300">${formatNaira(bundle.groupInflowTotal)}</strong></div>
+                        <div class="flex justify-between"><span class="text-gray-400">Total Group Expenses:</span><strong class="text-rose-300">${formatNaira(bundle.totalGroupExpenses)}</strong></div>
+                        <div class="pt-2 border-t border-white/10 flex justify-between text-sm"><span class="font-bold text-cyan-200">Total Group Balance:</span><strong class="text-cyan-300">${formatNaira(bundle.groupBalance)}</strong></div>
+                    </div>
+                `;
+            }
+
+            // my_attendance
+            return `
+                <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                    <div class="flex items-center space-x-3">
+                        ${backBtn}
+                        <h3 class="text-sm font-bold text-teal-300">My Attendance History</h3>
+                    </div>
+                    <span class="text-xs font-bold text-teal-300">${bundle.attendanceHistory.length} Record(s)</span>
+                </div>
+                <div class="space-y-2">${bundle.attendanceHistory.map(att => `
+                    <div class="p-3 rounded-xl bg-black/30 border border-teal-500/20 flex items-center justify-between text-xs">
+                        <div>
+                            <p class="font-bold text-white">${att.date}</p>
+                            <p class="text-[11px] text-gray-400">${att.service || 'Service Attendance'}</p>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 font-semibold">${att.status || 'Present'}</span>
+                    </div>
+                `).join('')}</div>
+            `;
+        }
+
+        // =========================================================================
+        // MEMBER NOTIFICATIONS VIEW (COUNT DECREMENT ON CLICK + REPLY THREAD)
+        // =========================================================================
+        function updateMemberBellBadges() {
+            const count = getUnreadMemberNotificationsCount(activeMemberSession);
+            const sideBadge = document.getElementById('memberSidebarBellCount');
+            const topBadge = document.getElementById('memberTopBellCount');
+            if (sideBadge) {
+                sideBadge.innerText = String(count);
+                sideBadge.className = `px-2 py-0.5 text-[11px] font-extrabold rounded-full ${count > 0 ? 'bg-red-600 text-white' : 'bg-white/10 text-gray-400'}`;
+            }
+            if (topBadge) {
+                topBadge.innerText = String(count);
+                topBadge.className = `absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-extrabold flex items-center justify-center ${count > 0 ? 'bg-red-600 text-white' : 'bg-gray-700 text-gray-300'}`;
+            }
+        }
+
+        function openMemberNotificationInline(notifId) {
+            if (checkSessionExpiryAndRedirectIfNeeded()) return;
+            touchSessionActivity();
+
+            const memberKey = getMemberUserKey(activeMemberSession);
+            const all = getMemberNotificationsStore();
+            const updated = all.map(n => {
+                if (n.id === notifId) {
+                    const readBy = Array.isArray(n.readBy) ? [...n.readBy] : [];
+                    if (!readBy.includes(memberKey)) readBy.push(memberKey);
+                    return { ...n, readBy };
+                }
+                return n;
+            });
+            saveMemberNotificationsStore(updated);
+            selectedMemberNotificationId = notifId;
+            updateMemberBellBadges();
+            renderMemberMainBody();
+        }
+
+        function submitMemberNotificationReply(notifId) {
+            const inputEl = document.getElementById('memberNotifReplyInput');
+            const roleEl = document.getElementById('memberNotifReplyAsRole');
+            const text = (inputEl?.value || '').trim();
+            if (!text) {
+                showModal('Empty Reply', 'Please enter a reply message before sending.', null, false);
+                return;
+            }
+            const replyAs = roleEl?.value || 'Member';
+            const all = getMemberNotificationsStore();
+            const updated = all.map(n => {
+                if (n.id === notifId) {
+                    const replies = Array.isArray(n.replies) ? [...n.replies] : [];
+                    replies.push({
+                        senderName: activeMemberSession.full_name,
+                        senderRole: replyAs,
+                        message: text,
+                        timestamp: new Date().toISOString().replace('T', ' ').slice(0, 16)
+                    });
+                    return { ...n, replies };
+                }
+                return n;
+            });
+            saveMemberNotificationsStore(updated);
+            renderMemberMainBody();
+        }
+
+        function renderMemberNotificationsView(main) {
+            const member = activeMemberSession;
+            const memberKey = getMemberUserKey(member);
+            const list = getMemberNotificationsStore().filter(n => isNotificationVisibleToMember(n, member));
+
+            if (selectedMemberNotificationId) {
+                const notif = list.find(n => n.id === selectedMemberNotificationId);
+                if (!notif) {
+                    selectedMemberNotificationId = null;
+                    renderMemberNotificationsView(main);
+                    return;
+                }
+                const replies = Array.isArray(notif.replies) ? notif.replies : [];
+                main.innerHTML = `
+                    <div class="card-bg p-5 rounded-2xl border border-amber-500/30 space-y-4">
+                        <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                            <button type="button" onclick="selectedMemberNotificationId = null; renderMemberMainBody();" class="bg-white/10 hover:bg-white/15 text-amber-300 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5">
+                                <i class="fa-solid fa-arrow-left"></i><span>Back to Notifications</span>
+                            </button>
+                            <span class="text-[11px] font-mono text-gray-400">${notif.date || ''}</span>
                         </div>
 
-                        <div id="regStepAlert" class="hidden p-3 rounded-lg text-xs bg-red-500/15 border border-red-500/30 text-red-300"></div>
+                        <div class="space-y-1.5">
+                            <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amber-500/20 text-amber-300">
+                                From: ${notif.senderRole || 'Admin'} (${notif.senderName || ''})
+                            </span>
+                            <h3 class="text-base font-bold text-white">${notif.title}</h3>
+                            <p class="text-xs text-gray-200 leading-relaxed whitespace-pre-line bg-black/30 p-3.5 rounded-xl border border-white/10">${notif.body}</p>
+                        </div>
 
-                        <div id="regStepBody" class="space-y-3 text-sm"></div>
+                        <div class="space-y-2 pt-2 border-t border-white/10">
+                            <h4 class="text-xs font-bold text-emerald-300 uppercase">Replies (${replies.length})</h4>
+                            ${replies.length === 0
+                                ? `<p class="text-xs text-gray-400">No replies yet.</p>`
+                                : `<div class="space-y-2">${replies.map(r => `
+                                    <div class="p-3 rounded-xl bg-black/25 border border-white/10 text-xs space-y-1">
+                                        <div class="flex items-center justify-between">
+                                            <strong class="text-amber-200">${r.senderName} <span class="text-[10px] text-emerald-300">(${r.senderRole})</span></strong>
+                                            <span class="text-[10px] text-gray-400">${r.timestamp || ''}</span>
+                                        </div>
+                                        <p class="text-gray-200 whitespace-pre-line">${r.message}</p>
+                                    </div>
+                                `).join('')}</div>`
+                            }
+                        </div>
+
+                        <div class="space-y-2 pt-2 border-t border-white/10">
+                            <div class="flex items-center justify-between">
+                                <label class="text-xs font-semibold text-gray-300">Reply to Notification</label>
+                                <select id="memberNotifReplyAsRole" class="bg-black/50 border border-white/15 rounded-lg px-2.5 py-1 text-[11px] text-amber-200">
+                                    <option value="Member">Reply as Member</option>
+                                    <option value="Group Leader">Reply as Group Leader</option>
+                                    <option value="Excos">Reply as Excos</option>
+                                </select>
+                            </div>
+                            <textarea id="memberNotifReplyInput" rows="3" placeholder="Type your reply here..." class="w-full bg-black/40 border border-white/15 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-blue-500"></textarea>
+                            <button type="button" onclick="submitMemberNotificationReply('${notif.id}')" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-4 py-2 rounded-xl text-xs transition shadow-lg">
+                                <i class="fa-solid fa-reply mr-1.5"></i>Send Reply
+                            </button>
+                        </div>
                     </div>
-                </div>
-            `;
-
-            if (step === 1) renderRegStep1();
-            else if (step === 2) renderRegStep2();
-            else if (step === 3) renderRegStep3();
-            else renderRegStep4();
-        }
-
-        function renderRegStep1() {
-            const body = document.getElementById('regStepBody');
-            body.innerHTML = `
-                <div>
-                    <label class="block text-xs text-gray-300 mb-1">Full Name</label>
-                    <input type="text" id="regFullName" value="${regDraft.fullName}" required class="w-full bg-black/40 border border-white/15 rounded-lg px-4 py-2 text-white">
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs text-gray-300 mb-1">Phone Number</label>
-                        <input type="tel" id="regPhone" value="${regDraft.phone}" required class="w-full bg-black/40 border border-white/15 rounded-lg px-4 py-2 text-white">
-                    </div>
-                    <div>
-                        <label class="block text-xs text-gray-300 mb-1">WhatsApp Number</label>
-                        <input type="tel" id="regWhatsapp" value="${regDraft.whatsapp}" required class="w-full bg-black/40 border border-white/15 rounded-lg px-4 py-2 text-white">
-                    </div>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs text-gray-300 mb-1">Email Address</label>
-                        <input type="email" id="regEmail" value="${regDraft.email}" required class="w-full bg-black/40 border border-white/15 rounded-lg px-4 py-2 text-white">
-                    </div>
-                    <div>
-                        <label class="block text-xs text-gray-300 mb-1">Date of Birth</label>
-                        <input type="date" id="regDob" value="${regDraft.dob}" required class="w-full bg-black/40 border border-white/15 rounded-lg px-3.5 py-2 text-white">
-                    </div>
-                </div>
-                <div>
-                    <label class="block text-xs text-gray-300 mb-1">Nationality</label>
-                    <select id="regNationality" class="w-full bg-black/50 border border-white/15 rounded-lg px-3 py-2 text-white">
-                        <option value="Nigeria" selected>Nigeria</option>
-                    </select>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs text-gray-300 mb-1">State of Origin</label>
-                        <select id="regStateOrigin" onchange="onRegStateOriginChange()" class="w-full bg-black/50 border border-white/15 rounded-lg px-3 py-2 text-white">
-                            ${buildStateOptionsHtml(regDraft.stateOrigin)}
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs text-gray-300 mb-1">L.G.A (Origin)</label>
-                        <select id="regLgaOrigin" class="w-full bg-black/50 border border-white/15 rounded-lg px-3 py-2 text-white">
-                            ${buildLgaOptionsHtml(regDraft.stateOrigin, regDraft.lgaOrigin)}
-                        </select>
-                    </div>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs text-gray-300 mb-1">State of Residence</label>
-                        <select id="regStateRes" onchange="onRegStateResChange()" class="w-full bg-black/50 border border-white/15 rounded-lg px-3 py-2 text-white">
-                            ${buildStateOptionsHtml(regDraft.stateRes)}
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs text-gray-300 mb-1">L.G.A (Residence)</label>
-                        <select id="regLgaRes" class="w-full bg-black/50 border border-white/15 rounded-lg px-3 py-2 text-white">
-                            ${buildLgaOptionsHtml(regDraft.stateRes, regDraft.lgaRes)}
-                        </select>
-                    </div>
-                </div>
-                <div>
-                    <label class="block text-xs text-gray-300 mb-1">House Address</label>
-                    <input type="text" id="regAddress" value="${regDraft.address}" required class="w-full bg-black/40 border border-white/15 rounded-lg px-4 py-2 text-white">
-                </div>
-                <button type="button" onclick="continueFromRegStep1()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-lg text-sm transition shadow-lg">
-                    Continue <i class="fa-solid fa-arrow-right ml-1"></i>
-                </button>
-            `;
-        }
-
-        function onRegStateOriginChange() {
-            const st = document.getElementById('regStateOrigin')?.value || '';
-            const lgaEl = document.getElementById('regLgaOrigin');
-            if (lgaEl) lgaEl.innerHTML = buildLgaOptionsHtml(st, '');
-        }
-
-        function onRegStateResChange() {
-            const st = document.getElementById('regStateRes')?.value || '';
-            const lgaEl = document.getElementById('regLgaRes');
-            if (lgaEl) lgaEl.innerHTML = buildLgaOptionsHtml(st, '');
-        }
-
-        function showRegAlert(msg) {
-            const el = document.getElementById('regStepAlert');
-            if (!el) return;
-            el.innerText = msg;
-            el.classList.remove('hidden');
-        }
-
-        function continueFromRegStep1() {
-            regDraft.fullName = (document.getElementById('regFullName')?.value || '').trim();
-            regDraft.phone = (document.getElementById('regPhone')?.value || '').trim();
-            regDraft.whatsapp = (document.getElementById('regWhatsapp')?.value || '').trim();
-            regDraft.email = (document.getElementById('regEmail')?.value || '').trim();
-            regDraft.dob = document.getElementById('regDob')?.value || '';
-            regDraft.nationality = document.getElementById('regNationality')?.value || 'Nigeria';
-            regDraft.stateOrigin = document.getElementById('regStateOrigin')?.value || '';
-            regDraft.lgaOrigin = document.getElementById('regLgaOrigin')?.value || '';
-            regDraft.stateRes = document.getElementById('regStateRes')?.value || '';
-            regDraft.lgaRes = document.getElementById('regLgaRes')?.value || '';
-            regDraft.address = (document.getElementById('regAddress')?.value || '').trim();
-
-            if (!regDraft.fullName || !regDraft.phone || !regDraft.email || !regDraft.dob ||
-                !regDraft.stateOrigin || !regDraft.lgaOrigin || !regDraft.stateRes || !regDraft.lgaRes || !regDraft.address) {
-                showRegAlert('Please fill out all required fields in Step 1, including State and L.G.A.');
-                return;
-            }
-            regDraft.step = 2;
-            renderRegistrationForm(false);
-        }
-
-        function renderRegStep2() {
-            const body = document.getElementById('regStepBody');
-            regDraft.fellowship = computeFellowshipFromDraft();
-
-            body.innerHTML = `
-                <div>
-                    <label class="block text-xs text-gray-300 mb-1">Are you married?</label>
-                    <select id="regMarried" onchange="onRegMarriedChange()" class="w-full bg-black/50 border border-white/15 rounded-lg px-3.5 py-2.5 text-white">
-                        <option value="No" ${regDraft.married === 'No' ? 'selected' : ''}>No</option>
-                        <option value="Yes" ${regDraft.married === 'Yes' ? 'selected' : ''}>Yes</option>
-                    </select>
-                </div>
-
-                <div id="regMarriedBranchBox" class="${regDraft.married === 'Yes' ? '' : 'hidden'} space-y-2">
-                    <label class="block text-xs text-gray-300 mb-1">Gender</label>
-                    <select id="regGender" onchange="updateRegFellowshipPreview()" class="w-full bg-black/50 border border-white/15 rounded-lg px-3.5 py-2.5 text-white">
-                        <option value="">Select Gender</option>
-                        <option value="Male" ${regDraft.gender === 'Male' ? 'selected' : ''}>Male</option>
-                        <option value="Female" ${regDraft.gender === 'Female' ? 'selected' : ''}>Female</option>
-                    </select>
-                </div>
-
-                <div id="regUnmarriedBranchBox" class="${regDraft.married === 'No' ? '' : 'hidden'} space-y-2">
-                    <label class="block text-xs text-gray-300 mb-1">Select Category</label>
-                    <select id="regNotMarriedCat" onchange="updateRegFellowshipPreview()" class="w-full bg-black/50 border border-white/15 rounded-lg px-3.5 py-2.5 text-white">
-                        <option value="Single" ${regDraft.notMarriedCategory === 'Single' ? 'selected' : ''}>Single</option>
-                        <option value="Children" ${regDraft.notMarriedCategory === 'Children' ? 'selected' : ''}>Children</option>
-                    </select>
-                </div>
-
-                <div class="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs">
-                    <span class="text-gray-300">Automatic Fellowship Destination: </span>
-                    <strong id="regFellowshipPreview" class="text-emerald-300 font-bold">${regDraft.fellowship}</strong>
-                </div>
-
-                <button type="button" onclick="continueFromRegStep2()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-lg text-sm transition shadow-lg">
-                    Continue <i class="fa-solid fa-arrow-right ml-1"></i>
-                </button>
-            `;
-        }
-
-        function onRegMarriedChange() {
-            regDraft.married = document.getElementById('regMarried')?.value || 'No';
-            document.getElementById('regMarriedBranchBox')?.classList.toggle('hidden', regDraft.married !== 'Yes');
-            document.getElementById('regUnmarriedBranchBox')?.classList.toggle('hidden', regDraft.married !== 'No');
-            updateRegFellowshipPreview();
-        }
-
-        function updateRegFellowshipPreview() {
-            const gEl = document.getElementById('regGender');
-            const cEl = document.getElementById('regNotMarriedCat');
-            if (gEl) regDraft.gender = gEl.value;
-            if (cEl) regDraft.notMarriedCategory = cEl.value;
-            regDraft.fellowship = computeFellowshipFromDraft();
-            const prev = document.getElementById('regFellowshipPreview');
-            if (prev) prev.innerText = regDraft.fellowship;
-        }
-
-        function continueFromRegStep2() {
-            updateRegFellowshipPreview();
-            if (regDraft.married === 'Yes' && !regDraft.gender) {
-                showRegAlert('Please choose Male or Female.');
-                return;
-            }
-            if (!regDraft.gender) {
-                regDraft.gender = 'Male';
-            }
-            regDraft.step = 3;
-            renderRegistrationForm(false);
-        }
-
-        function renderRegStep3() {
-            const body = document.getElementById('regStepBody');
-            body.innerHTML = `
-                <div>
-                    <label class="block text-xs text-gray-300 mb-1">Are you a worker?</label>
-                    <select id="regIsWorker" onchange="onRegWorkerChange()" class="w-full bg-black/50 border border-white/15 rounded-lg px-3.5 py-2.5 text-white">
-                        <option value="No" ${regDraft.isWorker === 'No' ? 'selected' : ''}>No</option>
-                        <option value="Yes" ${regDraft.isWorker === 'Yes' ? 'selected' : ''}>Yes</option>
-                    </select>
-                </div>
-
-                <div id="regWorkerDeptBox" class="${regDraft.isWorker === 'Yes' ? '' : 'hidden'} space-y-2">
-                    <label class="block text-xs text-gray-300 mb-1">Department</label>
-                    <select id="regDepartment" onchange="regDraft.department = this.value" class="w-full bg-black/50 border border-white/15 rounded-lg px-3.5 py-2.5 text-white">
-                        <option value="">Select Department</option>
-                        ${WORKER_DEPARTMENTS.map(d => `<option value="${d}" ${regDraft.department === d ? 'selected' : ''}>${d}</option>`).join('')}
-                    </select>
-                    <p class="text-[11px] text-purple-300">System will place you under <strong>Workers</strong> and fix you to your selected department.</p>
-                </div>
-
-                <div>
-                    <label class="block text-xs text-gray-300 mb-1">What year did you join us?</label>
-                    <input type="date" id="regYearJoined" value="${regDraft.yearJoined}" required class="w-full bg-black/40 border border-white/15 rounded-lg px-3.5 py-2 text-white">
-                </div>
-
-                <button type="button" onclick="continueFromRegStep3()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-lg text-sm transition shadow-lg">
-                    Continue <i class="fa-solid fa-arrow-right ml-1"></i>
-                </button>
-            `;
-        }
-
-        function onRegWorkerChange() {
-            regDraft.isWorker = document.getElementById('regIsWorker')?.value || 'No';
-            document.getElementById('regWorkerDeptBox')?.classList.toggle('hidden', regDraft.isWorker !== 'Yes');
-        }
-
-        function continueFromRegStep3() {
-            regDraft.isWorker = document.getElementById('regIsWorker')?.value || 'No';
-            regDraft.department = regDraft.isWorker === 'Yes' ? (document.getElementById('regDepartment')?.value || '') : '';
-            regDraft.yearJoined = document.getElementById('regYearJoined')?.value || new Date().toISOString().slice(0, 10);
-
-            if (regDraft.isWorker === 'Yes' && !regDraft.department) {
-                showRegAlert('Please select a worker department.');
-                return;
-            }
-            regDraft.step = 4;
-            renderRegistrationForm(false);
-        }
-
-        function renderRegStep4() {
-            const body = document.getElementById('regStepBody');
-            body.innerHTML = `
-                <div>
-                    <label class="block text-xs text-gray-300 mb-1">Enter your 4-digit PIN</label>
-                    <input type="password" id="regPinInput" maxlength="4" inputmode="numeric" value="${regDraft.pin}" placeholder="••••" class="w-full bg-black/40 border border-white/15 rounded-lg px-4 py-2.5 text-white tracking-widest">
-                </div>
-                <div>
-                    <label class="block text-xs text-gray-300 mb-1">Confirm your 4-digit PIN</label>
-                    <input type="password" id="regConfirmPinInput" maxlength="4" inputmode="numeric" value="${regDraft.confirmPin}" placeholder="••••" class="w-full bg-black/40 border border-white/15 rounded-lg px-4 py-2.5 text-white tracking-widest">
-                </div>
-                <button type="button" id="regSaveAndLoginBtn" onclick="saveRegistrationAndRedirectToLogin()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-lg text-sm transition shadow-lg">
-                    Save and Login
-                </button>
-            `;
-        }
-
-        async function saveRegistrationAndRedirectToLogin() {
-            const pin = (document.getElementById('regPinInput')?.value || '').trim();
-            const confirmPin = (document.getElementById('regConfirmPinInput')?.value || '').trim();
-
-            if (!/^\d{4}$/.test(pin)) {
-                showRegAlert('PIN must be exactly 4 digits.');
-                return;
-            }
-            if (pin !== confirmPin) {
-                showRegAlert('PIN and Confirm PIN do not match.');
+                `;
                 return;
             }
 
-            const btn = document.getElementById('regSaveAndLoginBtn');
-            btn.disabled = true;
-            btn.innerText = 'Saving...';
+            const unread = getUnreadMemberNotificationsCount(member);
+            main.innerHTML = `
+                <div class="card-bg p-5 rounded-2xl border border-amber-500/25 space-y-4">
+                    <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                        <div class="flex items-center space-x-3">
+                            <button type="button" onclick="memberNavigateTo('home')" class="bg-white/10 hover:bg-white/15 text-amber-300 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5">
+                                <i class="fa-solid fa-arrow-left"></i><span>Back</span>
+                            </button>
+                            <h3 class="text-sm font-bold text-amber-300">Notifications (Admin, Group Leader & Excos)</h3>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full text-xs font-extrabold ${unread > 0 ? 'bg-red-600 text-white' : 'bg-white/10 text-gray-300'}">
+                            ${unread} Unread
+                        </span>
+                    </div>
 
-            try {
-                const pinHash = await hashPin(pin);
-                const memberId = `OCM/MEM/${new Date().getFullYear()}/${Math.floor(1000 + Math.random() * 9000)}`;
-                const isWorkerBool = regDraft.isWorker === 'Yes';
-
-                const insertPayload = {
-                    member_id: memberId,
-                    full_name: regDraft.fullName,
-                    phone: regDraft.phone,
-                    whatsapp: regDraft.whatsapp || null,
-                    email: regDraft.email || null,
-                    date_of_birth: regDraft.dob || null,
-                    nationality: regDraft.nationality || 'Nigeria',
-                    gender: regDraft.gender || 'Male',
-                    is_married: regDraft.married === 'Yes',
-                    state: regDraft.stateOrigin,
-                    lga_origin: regDraft.lgaOrigin,
-                    residence_state: regDraft.stateRes,
-                    lga_residence: regDraft.lgaRes,
-                    address: regDraft.address,
-                    date_joined: regDraft.yearJoined || new Date().toISOString().slice(0, 10),
-                    is_worker: isWorkerBool,
-                    assigned_department: isWorkerBool ? regDraft.department : null,
-                    pin_code: pinHash
-                };
-
-                let createdMember = null;
-                let res = await supabaseClient.from('members').insert([insertPayload]).select().single();
-                if (res.error) {
-                    const fallbackPayload = {
-                        member_id: memberId,
-                        full_name: regDraft.fullName,
-                        phone: regDraft.phone,
-                        whatsapp: regDraft.whatsapp || null,
-                        gender: regDraft.gender || 'Male',
-                        is_married: regDraft.married === 'Yes',
-                        state: regDraft.stateOrigin,
-                        residence_state: regDraft.stateRes,
-                        address: `${regDraft.address} (LGA: ${regDraft.lgaRes})`,
-                        date_joined: regDraft.yearJoined || new Date().toISOString().slice(0, 10),
-                        pin_code: pinHash
-                    };
-                    const fbRes = await supabaseClient.from('members').insert([fallbackPayload]).select().single();
-                    if (fbRes.error) throw fbRes.error;
-                    createdMember = fbRes.data;
-                } else {
-                    createdMember = res.data;
-                }
-
-                saveMemberFellowshipOverride(createdMember.id, regDraft.fellowship);
-                saveMemberFellowshipOverride(regDraft.phone, regDraft.fellowship);
-                if (isWorkerBool && regDraft.department) {
-                    saveMemberDepartmentOverride(createdMember.id, regDraft.department);
-                    saveMemberDepartmentOverride(regDraft.phone, regDraft.department);
-                }
-
-                try {
-                    const { data: fRow } = await supabaseClient.from('fellowships').select('id').eq('name', regDraft.fellowship).maybeSingle();
-                    if (fRow?.id) {
-                        await supabaseClient.from('member_fellowships').insert([{ member_id: createdMember.id, fellowship_id: fRow.id }]);
+                    ${list.length === 0
+                        ? `<p class="text-xs text-gray-400">No notifications available.</p>`
+                        : `<div class="space-y-2.5">${list.map(n => {
+                            const isRead = Array.isArray(n.readBy) && n.readBy.includes(memberKey);
+                            return `
+                                <button type="button" onclick="openMemberNotificationInline('${n.id}')" class="w-full text-left p-3.5 rounded-xl border transition flex items-center justify-between gap-3 ${isRead ? 'bg-black/25 border-white/10 text-gray-300' : 'bg-amber-500/10 border-amber-400/40 text-white'}">
+                                    <div class="min-w-0 space-y-0.5">
+                                        <div class="flex items-center space-x-2">
+                                            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-white/10 text-amber-300">${n.senderRole || 'Admin'}</span>
+                                            <span class="text-[10px] text-gray-400">${n.date || ''}</span>
+                                            ${!isRead ? '<span class="w-2 h-2 rounded-full bg-red-500 inline-block"></span>' : ''}
+                                        </div>
+                                        <p class="text-xs font-bold truncate">${n.title}</p>
+                                    </div>
+                                    <i class="fa-solid fa-chevron-right text-xs text-gray-400 shrink-0"></i>
+                                </button>
+                            `;
+                        }).join('')}</div>`
                     }
-                    if (isWorkerBool && regDraft.department) {
-                        const { data: dRow } = await supabaseClient.from('departments').select('id').eq('name', regDraft.department).maybeSingle();
-                        if (dRow?.id) {
-                            await supabaseClient.from('member_departments').insert([{ member_id: createdMember.id, department_id: dRow.id }]);
-                        }
-                    }
-                } catch (e) {}
+                </div>
+            `;
+        }
 
-                const summaryMsg =
-                    `Registration successful for ${regDraft.fullName}!\n` +
-                    `Fellowship: ${regDraft.fellowship}` +
-                    (isWorkerBool ? `\nWorkers Department: ${regDraft.department}` : '') +
-                    `\n\nPlease log in with your Phone Number (${regDraft.phone}) and 4-digit PIN.`;
+        // =========================================================================
+        // MEMBER REPORT VIEW (DROPDOWN SELECTION -> INLINE COMPOSER -> SEND TO LEADER & EXCOS)
+        // =========================================================================
+        function renderMemberReportView(main) {
+            const member = activeMemberSession;
+            const group = member.resolvedFellowship || inferFellowshipFromMember(member);
+            const selectedCat = selectedMemberReportCategory;
 
-                regDraft.step = 1;
-                showModal('Registration Saved', summaryMsg, () => renderLoginPage());
-            } catch (err) {
-                showRegAlert(err.message || 'Could not complete registration.');
-                btn.disabled = false;
-                btn.innerText = 'Save and Login';
+            main.innerHTML = `
+                <div class="card-bg p-5 rounded-2xl border border-emerald-500/25 space-y-4">
+                    <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                        <div class="flex items-center space-x-3">
+                            <button type="button" onclick="memberGoBack()" class="bg-white/10 hover:bg-white/15 text-amber-300 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5">
+                                <i class="fa-solid fa-arrow-left"></i><span>Back</span>
+                            </button>
+                            <h3 class="text-sm font-bold text-emerald-300">My Report</h3>
+                        </div>
+                        <span class="text-[11px] text-amber-300 font-semibold">${group}</span>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-300 mb-1.5">Select Report Type</label>
+                        <select id="memberReportCategorySelect" onchange="if(this.value) openMemberReportInline(this.value);" class="w-full bg-black/50 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-500">
+                            <option value="">-- Choose Report Category --</option>
+                            ${MEMBER_REPORT_CATEGORIES.map(cat => `
+                                <option value="${cat}" ${selectedCat === cat ? 'selected' : ''}>${cat}</option>
+                            `).join('')}
+                        </select>
+                    </div>
+
+                    ${selectedCat ? `
+                        <div class="p-4 rounded-2xl bg-black/35 border border-emerald-500/30 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <h4 class="text-sm font-bold text-amber-300">${selectedCat}</h4>
+                                <span class="text-[11px] text-gray-400">To: ${group} Leader & Excos</span>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-300 mb-1">Enter ${selectedCat} Details</label>
+                                <textarea id="memberReportDetailsTextarea" rows="5" placeholder="Enter ${selectedCat} details here..." class="w-full bg-black/40 border border-white/15 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-emerald-500"></textarea>
+                            </div>
+                            <button type="button" onclick="sendMemberReportToLeaderAndExcos('${selectedCat}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-xl text-xs transition shadow-lg">
+                                <i class="fa-solid fa-paper-plane mr-1.5"></i>Send Report
+                            </button>
+                        </div>
+                    ` : `
+                        <p class="text-xs text-gray-400">Select a report category from the dropdown (My Dues, Unpaid Project, Project Paid, Group Expenses, or General Report) to enter your report details.</p>
+                    `}
+                </div>
+            `;
+        }
+
+        function sendMemberReportToLeaderAndExcos(categoryName) {
+            if (checkSessionExpiryAndRedirectIfNeeded()) return;
+            touchSessionActivity();
+
+            const textarea = document.getElementById('memberReportDetailsTextarea');
+            const details = (textarea?.value || '').trim();
+            if (!details) {
+                showModal('Missing Details', `Please enter ${categoryName} details before clicking Send Report.`, null, false);
+                return;
             }
+
+            const member = activeMemberSession;
+            const group = member.resolvedFellowship || inferFellowshipFromMember(member);
+            const senderKey = getMemberUserKey(member);
+            const nowStr = new Date().toISOString().replace('T', ' ').slice(0, 16);
+            const todayDate = new Date().toISOString().slice(0, 10);
+
+            const all = getMemberNotificationsStore();
+            const newNotif = {
+                id: 'rep-' + Date.now(),
+                title: `${categoryName} Report from ${member.full_name}`,
+                senderRole: 'Member Report',
+                senderName: member.full_name,
+                senderKey,
+                targetFellowship: group,
+                targetMemberKey: 'ALL',
+                date: todayDate,
+                timestamp: nowStr,
+                category: categoryName,
+                body: `Report Type: ${categoryName}\nFrom: ${member.full_name} (${member.phone || 'N/A'})\nFellowship: ${group}\n\nDetails:\n${details}`,
+                readBy: [],
+                replies: []
+            };
+
+            all.unshift(newNotif);
+            saveMemberNotificationsStore(all);
+
+            if (textarea) textarea.value = '';
+            showModal(
+                'Report Sent',
+                `Your ${categoryName} report has been sent to ${group} Leader and Excos as a notification.`,
+                () => memberNavigateTo('home')
+            );
         }
 
         // =========================================================================
@@ -1749,6 +2196,9 @@
                 if (isFormControlTarget(document.activeElement)) return;
                 if (activeAdminSession) {
                     await refreshLiveAdminDashboardData();
+                    refreshAllVisibleLogosAcrossScreen();
+                } else if (activeMemberSession) {
+                    updateMemberBellBadges();
                     refreshAllVisibleLogosAcrossScreen();
                 }
             }, 10000);
@@ -2193,6 +2643,8 @@
         applyActiveThemeAndTemplate();
         if (activeAdminSession) {
             renderFullAdminDashboard();
+        } else if (activeMemberSession) {
+            renderMemberDashboard();
         } else {
             renderLoadingScreen();
         }
