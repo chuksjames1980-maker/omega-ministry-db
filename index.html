@@ -342,6 +342,7 @@
         let deferredPwaInstallPrompt = null;
         let autoRefreshIntervalId = null;
         let adminFinancialChartInstance = null;
+        let memberFinancialChartInstance = null;
 
         // Member Dashboard & Inline Navigation State
         let currentMemberView = 'home'; // 'home' | 'notifications' | 'report'
@@ -1044,7 +1045,7 @@
         });
 
         // =========================================================================
-        // MEMBER DASHBOARD, CARDS, SIDEBAR, BELL & REPORT WORKFLOWS
+        // MEMBER DASHBOARD, CARDS, FINANCIAL CHART, SIDEBAR, BELL & REPORT
         // =========================================================================
         function getMemberPersonalDataBundle(member) {
             const mKey = getMemberUserKey(member);
@@ -1126,6 +1127,29 @@
                 ];
             }
 
+            // Compute percentages for Financial Chart:
+            // 1. Dues percentage
+            const totalDuesMonths = paidDues.length + unpaidArrears.length;
+            const duesPercentage = totalDuesMonths > 0
+                ? Number(((paidDues.length / totalDuesMonths) * 100).toFixed(1))
+                : 0;
+
+            // 2. Meeting attendance percentage
+            const totalAttendanceEntries = attendanceHistory.length;
+            const presentEntries = attendanceHistory.filter(a => {
+                const st = String(a.status || 'Present').toLowerCase();
+                return st === 'present' || st === 'attended' || st === 'yes' || st === '1';
+            }).length;
+            const meetingAttendancePercentage = totalAttendanceEntries > 0
+                ? Number(((presentEntries / totalAttendanceEntries) * 100).toFixed(1))
+                : 0;
+
+            // 3. Project paid percentage
+            const totalProjectsCount = allProjects.length;
+            const projectPaidPercentage = totalProjectsCount > 0
+                ? Number(((projectPaid.length / totalProjectsCount) * 100).toFixed(1))
+                : 0;
+
             return {
                 group,
                 paidDues,
@@ -1136,7 +1160,10 @@
                 groupInflowTotal,
                 projectPaid,
                 unpaidProject,
-                attendanceHistory
+                attendanceHistory,
+                duesPercentage,
+                meetingAttendancePercentage,
+                projectPaidPercentage
             };
         }
 
@@ -1348,6 +1375,62 @@
             renderMemberMainBody();
         }
 
+        function renderMemberFinancialChart(bundle) {
+            const canvas = document.getElementById('memberFinancialChartCanvas');
+            if (!canvas || typeof Chart === 'undefined') return;
+            if (memberFinancialChartInstance) {
+                memberFinancialChartInstance.destroy();
+                memberFinancialChartInstance = null;
+            }
+            memberFinancialChartInstance = new Chart(canvas.getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: ['Dues (%)', 'Meeting Attendance (%)', 'Project Paid (%)'],
+                    datasets: [{
+                        label: 'Percentage (%)',
+                        data: [
+                            bundle.duesPercentage,
+                            bundle.meetingAttendancePercentage,
+                            bundle.projectPaidPercentage
+                        ],
+                        backgroundColor: ['#10b981', '#22d3ee', '#8b5cf6'],
+                        borderColor: ['#34d399', '#67e8f9', '#a78bfa'],
+                        borderWidth: 1,
+                        borderRadius: 8,
+                        maxBarThickness: 64
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { labels: { color: '#e5e7eb', font: { size: 11 } } },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => `${ctx.dataset.label}: ${Number(ctx.parsed.y || 0).toFixed(1)}%`
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: { color: '#d1d5db', font: { size: 11, weight: 'bold' } },
+                            grid: { color: 'rgba(255,255,255,0.06)' }
+                        },
+                        y: {
+                            min: 0,
+                            max: 100,
+                            ticks: {
+                                color: '#9ca3af',
+                                font: { size: 10 },
+                                callback: (val) => `${val}%`
+                            },
+                            grid: { color: 'rgba(255,255,255,0.06)' }
+                        }
+                    }
+                }
+            });
+        }
+
         function renderMemberMainBody() {
             const main = document.getElementById('memberMainContent');
             const headerTitle = document.getElementById('memberHeaderTitle');
@@ -1407,7 +1490,36 @@
                 <div id="memberCardInlinePanel" class="${activeMemberCardKey ? '' : 'hidden'} card-bg p-5 rounded-2xl border border-amber-500/30 space-y-4">
                     ${activeMemberCardKey ? buildMemberCardDetailHtml(activeMemberCardKey, bundle) : ''}
                 </div>
+
+                <!-- FINANCIAL CHART AFTER CARDS -->
+                <div class="card-bg p-5 rounded-2xl border border-white/10 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+                        <h3 class="text-sm font-bold text-amber-300">Financial Chart</h3>
+                        <span class="text-[11px] text-gray-400">Dues • Meeting Attendance • Project Paid</span>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2.5 text-center">
+                        <div class="p-2.5 rounded-xl bg-black/30 border border-emerald-500/25">
+                            <p class="text-[10px] uppercase font-bold text-gray-400 truncate">Dues %</p>
+                            <p class="text-xs sm:text-sm font-extrabold text-emerald-400 mt-0.5">${bundle.duesPercentage.toFixed(1)}%</p>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-black/30 border border-cyan-500/25">
+                            <p class="text-[10px] uppercase font-bold text-gray-400 truncate">Attendance %</p>
+                            <p class="text-xs sm:text-sm font-extrabold text-cyan-300 mt-0.5">${bundle.meetingAttendancePercentage.toFixed(1)}%</p>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-black/30 border border-purple-500/25">
+                            <p class="text-[10px] uppercase font-bold text-gray-400 truncate">Project Paid %</p>
+                            <p class="text-xs sm:text-sm font-extrabold text-purple-300 mt-0.5">${bundle.projectPaidPercentage.toFixed(1)}%</p>
+                        </div>
+                    </div>
+
+                    <div class="h-56">
+                        <canvas id="memberFinancialChartCanvas"></canvas>
+                    </div>
+                </div>
             `;
+
+            renderMemberFinancialChart(bundle);
         }
 
         function buildMemberCardDetailHtml(cardKey, bundle) {
@@ -1647,7 +1759,6 @@
             const targetNotif = allMemberNotifs.find(n => n.id === notifId);
             if (!targetNotif) return;
 
-            // Attach reply to the notification thread
             const replyEntry = {
                 id: 'rpl-' + Date.now(),
                 senderName: member.full_name,
@@ -1669,8 +1780,6 @@
             });
             saveMemberNotificationsStore(updatedMemberNotifs);
 
-            // Both the sent message and receiver's replied message appear as notification messages
-            // in the Group Leader Notification Center
             const leaderList = getGroupLeaderNotificationsStore();
             const sentMsgNotif = {
                 id: 'gl-sent-' + Date.now(),
@@ -1761,7 +1870,6 @@
             });
             saveGroupLeaderNotificationsStore(updatedLeaderList);
 
-            // Deliver Group Leader's notification reply to BOTH the former sender and the receiver
             const formerSenderKey = targetLeaderNotif.senderKey || 'sender';
             const formerSenderName = targetLeaderNotif.senderName || 'Former Sender';
             const receiverKey = targetLeaderNotif.receiverKey || getMemberUserKey(member);
@@ -1799,7 +1907,6 @@
             const list = getMemberNotificationsStore().filter(n => isNotificationVisibleToMember(n, member));
             const leaderList = getGroupLeaderNotificationsStore();
 
-            // Opened Member Notification View
             if (selectedMemberNotificationId) {
                 const notif = list.find(n => n.id === selectedMemberNotificationId);
                 if (!notif) {
@@ -1858,7 +1965,6 @@
                 return;
             }
 
-            // Opened Group Leader Notification View
             if (selectedLeaderNotificationId) {
                 const lNotif = leaderList.find(n => n.id === selectedLeaderNotificationId);
                 if (!lNotif) {
@@ -1917,7 +2023,6 @@
                 return;
             }
 
-            // Clean Notifications List (no extra header label or unread badge inside card)
             main.innerHTML = `
                 <div class="card-bg p-4 sm:p-5 rounded-2xl border border-amber-500/25 space-y-3">
                     <div class="flex items-center justify-between border-b border-white/10 pb-3">
