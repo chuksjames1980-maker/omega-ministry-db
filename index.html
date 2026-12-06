@@ -347,8 +347,13 @@
         let currentMemberView = 'home'; // 'home' | 'notifications' | 'report'
         let activeMemberCardKey = null; // 'my_dues' | 'my_arrears' | 'group_expenses' | 'group_balance' | 'project_paid' | 'unpaid_project' | 'my_attendance'
         let selectedMemberNotificationId = null;
+        let memberReplyComposerOpen = false;
         let selectedMemberReportCategory = null;
         let memberHistoryStack = ['home'];
+
+        // Group Leader Notification Center State
+        let selectedLeaderNotificationId = null;
+        let leaderReplyComposerOpen = false;
 
         // Admin & Inline Navigation State
         let currentAdminViewName = 'dashboard';
@@ -414,7 +419,7 @@
         }
 
         // =========================================================================
-        // MEMBER NOTIFICATIONS, REPORTS & REPLIES STORE
+        // MEMBER NOTIFICATIONS, GROUP LEADER NOTIFICATION CENTER & REPLIES STORE
         // =========================================================================
         function getMemberNotificationsStore() {
             try {
@@ -427,6 +432,7 @@
                     title: 'Ministry Thanksgiving & Monthly Dues Notice',
                     senderRole: 'Admin',
                     senderName: 'Main Admin',
+                    senderKey: 'admin-main',
                     targetFellowship: 'ALL',
                     targetMemberKey: 'ALL',
                     date: '2026-12-01',
@@ -439,6 +445,7 @@
                     title: 'Fellowship General Meeting & Project Update',
                     senderRole: 'Group Leader',
                     senderName: 'Fellowship Leader',
+                    senderKey: 'group-leader',
                     targetFellowship: 'ALL',
                     targetMemberKey: 'ALL',
                     date: '2026-12-03',
@@ -451,6 +458,7 @@
                     title: 'Excos Dues & Welfare Reminder',
                     senderRole: 'Excos',
                     senderName: 'Fellowship Excos',
+                    senderKey: 'group-excos',
                     targetFellowship: 'ALL',
                     targetMemberKey: 'ALL',
                     date: '2026-12-05',
@@ -465,6 +473,20 @@
 
         function saveMemberNotificationsStore(list) {
             localStorage.setItem('ocm_member_notifications_v1', JSON.stringify(list));
+        }
+
+        function getGroupLeaderNotificationsStore() {
+            try {
+                const raw = JSON.parse(localStorage.getItem('ocm_group_leader_notifications_v1') || 'null');
+                if (Array.isArray(raw)) return raw;
+            } catch (e) {}
+            const seed = [];
+            localStorage.setItem('ocm_group_leader_notifications_v1', JSON.stringify(seed));
+            return seed;
+        }
+
+        function saveGroupLeaderNotificationsStore(list) {
+            localStorage.setItem('ocm_group_leader_notifications_v1', JSON.stringify(list));
         }
 
         function getMemberUserKey(member) {
@@ -1131,6 +1153,7 @@
             currentMemberView = 'home';
             activeMemberCardKey = null;
             selectedMemberNotificationId = null;
+            memberReplyComposerOpen = false;
             selectedMemberReportCategory = null;
             memberHistoryStack = ['home'];
 
@@ -1257,6 +1280,7 @@
             touchSessionActivity();
             activeMemberCardKey = null;
             selectedMemberNotificationId = null;
+            memberReplyComposerOpen = false;
             if (viewName === 'home') {
                 selectedMemberReportCategory = null;
             }
@@ -1272,6 +1296,7 @@
             touchSessionActivity();
             currentMemberView = 'home';
             selectedMemberNotificationId = null;
+            memberReplyComposerOpen = false;
             selectedMemberReportCategory = null;
             activeMemberCardKey = cardKey;
             renderMemberMainBody();
@@ -1282,6 +1307,7 @@
             touchSessionActivity();
             activeMemberCardKey = null;
             selectedMemberNotificationId = null;
+            memberReplyComposerOpen = false;
             currentMemberView = 'report';
             selectedMemberReportCategory = categoryName;
             if (memberHistoryStack[memberHistoryStack.length - 1] !== 'report') {
@@ -1296,6 +1322,7 @@
 
             if (currentMemberView === 'notifications' && selectedMemberNotificationId) {
                 selectedMemberNotificationId = null;
+                memberReplyComposerOpen = false;
                 renderMemberMainBody();
                 return;
             }
@@ -1557,7 +1584,7 @@
         }
 
         // =========================================================================
-        // MEMBER NOTIFICATIONS VIEW (COUNT DECREMENT ON CLICK + REPLY THREAD)
+        // MEMBER NOTIFICATIONS & GROUP LEADER NOTIFICATION CENTER
         // =========================================================================
         function updateMemberBellBadges() {
             const count = getUnreadMemberNotificationsCount(activeMemberSession);
@@ -1589,135 +1616,354 @@
             });
             saveMemberNotificationsStore(updated);
             selectedMemberNotificationId = notifId;
+            memberReplyComposerOpen = false;
             updateMemberBellBadges();
             renderMemberMainBody();
         }
 
+        function toggleMemberReplyComposer() {
+            memberReplyComposerOpen = !memberReplyComposerOpen;
+            renderMemberMainBody();
+        }
+
         function submitMemberNotificationReply(notifId) {
+            if (checkSessionExpiryAndRedirectIfNeeded()) return;
+            touchSessionActivity();
+
             const inputEl = document.getElementById('memberNotifReplyInput');
-            const roleEl = document.getElementById('memberNotifReplyAsRole');
-            const text = (inputEl?.value || '').trim();
-            if (!text) {
-                showModal('Empty Reply', 'Please enter a reply message before sending.', null, false);
+            const replyText = (inputEl?.value || '').trim();
+            if (!replyText) {
+                showModal('Empty Reply', 'Please enter your reply details before clicking Send.', null, false);
                 return;
             }
-            const replyAs = roleEl?.value || 'Member';
-            const all = getMemberNotificationsStore();
-            const updated = all.map(n => {
+
+            const member = activeMemberSession;
+            const memberKey = getMemberUserKey(member);
+            const group = member.resolvedFellowship || inferFellowshipFromMember(member);
+            const nowTimestamp = new Date().toISOString().replace('T', ' ').slice(0, 16);
+            const todayDate = new Date().toISOString().slice(0, 10);
+
+            const allMemberNotifs = getMemberNotificationsStore();
+            const targetNotif = allMemberNotifs.find(n => n.id === notifId);
+            if (!targetNotif) return;
+
+            // Attach reply to the notification thread
+            const replyEntry = {
+                id: 'rpl-' + Date.now(),
+                senderName: member.full_name,
+                senderRole: 'Member',
+                senderKey: memberKey,
+                recipientName: targetNotif.senderName || targetNotif.senderRole || 'Sender',
+                recipientKey: targetNotif.senderKey || 'sender',
+                message: replyText,
+                timestamp: nowTimestamp
+            };
+
+            const updatedMemberNotifs = allMemberNotifs.map(n => {
                 if (n.id === notifId) {
                     const replies = Array.isArray(n.replies) ? [...n.replies] : [];
-                    replies.push({
-                        senderName: activeMemberSession.full_name,
-                        senderRole: replyAs,
-                        message: text,
-                        timestamp: new Date().toISOString().replace('T', ' ').slice(0, 16)
-                    });
+                    replies.push(replyEntry);
                     return { ...n, replies };
                 }
                 return n;
             });
-            saveMemberNotificationsStore(updated);
+            saveMemberNotificationsStore(updatedMemberNotifs);
+
+            // Both the sent message and receiver's replied message appear as notification messages
+            // in the Group Leader Notification Center
+            const leaderList = getGroupLeaderNotificationsStore();
+            const sentMsgNotif = {
+                id: 'gl-sent-' + Date.now(),
+                threadId: notifId,
+                entryKind: 'Sent Message',
+                title: targetNotif.title,
+                senderName: targetNotif.senderName || targetNotif.senderRole || 'Sender',
+                senderRole: targetNotif.senderRole || 'Sender',
+                senderKey: targetNotif.senderKey || 'sender',
+                receiverName: member.full_name,
+                receiverRole: 'Member',
+                receiverKey: memberKey,
+                targetFellowship: group,
+                date: todayDate,
+                timestamp: targetNotif.timestamp || nowTimestamp,
+                body: targetNotif.body,
+                replies: []
+            };
+            const receiverReplyNotif = {
+                id: 'gl-reply-' + (Date.now() + 1),
+                threadId: notifId,
+                entryKind: 'Replied Message',
+                title: `Re: ${targetNotif.title}`,
+                senderName: member.full_name,
+                senderRole: 'Member (Receiver Reply)',
+                senderKey: memberKey,
+                receiverName: targetNotif.senderName || targetNotif.senderRole || 'Sender',
+                receiverRole: targetNotif.senderRole || 'Sender',
+                receiverKey: targetNotif.senderKey || 'sender',
+                targetFellowship: group,
+                date: todayDate,
+                timestamp: nowTimestamp,
+                body: replyText,
+                originalSentMessage: targetNotif.body,
+                replies: []
+            };
+
+            leaderList.unshift(receiverReplyNotif, sentMsgNotif);
+            saveGroupLeaderNotificationsStore(leaderList);
+
+            memberReplyComposerOpen = false;
+            renderMemberMainBody();
+        }
+
+        function openGroupLeaderNotificationInline(leaderNotifId) {
+            selectedLeaderNotificationId = leaderNotifId;
+            leaderReplyComposerOpen = false;
+            renderMemberMainBody();
+        }
+
+        function toggleGroupLeaderReplyComposer() {
+            leaderReplyComposerOpen = !leaderReplyComposerOpen;
+            renderMemberMainBody();
+        }
+
+        function submitGroupLeaderNotificationReply(leaderNotifId) {
+            const inputEl = document.getElementById('leaderNotifReplyInput');
+            const replyText = (inputEl?.value || '').trim();
+            if (!replyText) {
+                showModal('Empty Reply', 'Please enter your reply details before clicking Send.', null, false);
+                return;
+            }
+
+            const member = activeMemberSession;
+            const group = member?.resolvedFellowship || inferFellowshipFromMember(member);
+            const nowTimestamp = new Date().toISOString().replace('T', ' ').slice(0, 16);
+            const todayDate = new Date().toISOString().slice(0, 10);
+
+            const leaderList = getGroupLeaderNotificationsStore();
+            const targetLeaderNotif = leaderList.find(n => n.id === leaderNotifId);
+            if (!targetLeaderNotif) return;
+
+            const leaderReplyEntry = {
+                id: 'gl-rpl-' + Date.now(),
+                senderName: 'Group Leader',
+                senderRole: 'Group Leader',
+                message: replyText,
+                timestamp: nowTimestamp
+            };
+
+            const updatedLeaderList = leaderList.map(n => {
+                if (n.id === leaderNotifId || (targetLeaderNotif.threadId && n.threadId === targetLeaderNotif.threadId)) {
+                    const replies = Array.isArray(n.replies) ? [...n.replies] : [];
+                    replies.push(leaderReplyEntry);
+                    return { ...n, replies };
+                }
+                return n;
+            });
+            saveGroupLeaderNotificationsStore(updatedLeaderList);
+
+            // Deliver Group Leader's notification reply to BOTH the former sender and the receiver
+            const formerSenderKey = targetLeaderNotif.senderKey || 'sender';
+            const formerSenderName = targetLeaderNotif.senderName || 'Former Sender';
+            const receiverKey = targetLeaderNotif.receiverKey || getMemberUserKey(member);
+            const receiverName = targetLeaderNotif.receiverName || member?.full_name || 'Receiver';
+
+            const memberNotifs = getMemberNotificationsStore();
+            const deliveredNotif = {
+                id: 'notif-gl-deliv-' + Date.now(),
+                title: `Group Leader Reply: ${targetLeaderNotif.title}`,
+                senderRole: 'Group Leader',
+                senderName: 'Group Leader',
+                senderKey: 'group-leader',
+                targetFellowship: targetLeaderNotif.targetFellowship || group,
+                targetMemberKey: 'ALL',
+                formerSenderKey,
+                formerSenderName,
+                receiverKey,
+                receiverName,
+                date: todayDate,
+                timestamp: nowTimestamp,
+                body: `To Former Sender (${formerSenderName}) & Receiver (${receiverName}):\n\n${replyText}`,
+                readBy: [],
+                replies: []
+            };
+            memberNotifs.unshift(deliveredNotif);
+            saveMemberNotificationsStore(memberNotifs);
+
+            leaderReplyComposerOpen = false;
+            updateMemberBellBadges();
             renderMemberMainBody();
         }
 
         function renderMemberNotificationsView(main) {
             const member = activeMemberSession;
-            const memberKey = getMemberUserKey(member);
             const list = getMemberNotificationsStore().filter(n => isNotificationVisibleToMember(n, member));
+            const leaderList = getGroupLeaderNotificationsStore();
 
+            // Opened Member Notification View
             if (selectedMemberNotificationId) {
                 const notif = list.find(n => n.id === selectedMemberNotificationId);
                 if (!notif) {
                     selectedMemberNotificationId = null;
+                    memberReplyComposerOpen = false;
                     renderMemberNotificationsView(main);
                     return;
                 }
                 const replies = Array.isArray(notif.replies) ? notif.replies : [];
+
                 main.innerHTML = `
                     <div class="card-bg p-5 rounded-2xl border border-amber-500/30 space-y-4">
                         <div class="flex items-center justify-between border-b border-white/10 pb-3">
-                            <button type="button" onclick="selectedMemberNotificationId = null; renderMemberMainBody();" class="bg-white/10 hover:bg-white/15 text-amber-300 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5">
-                                <i class="fa-solid fa-arrow-left"></i><span>Back to Notifications</span>
+                            <button type="button" onclick="selectedMemberNotificationId = null; memberReplyComposerOpen = false; renderMemberMainBody();" class="bg-white/10 hover:bg-white/15 text-amber-300 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5">
+                                <i class="fa-solid fa-arrow-left"></i><span>Back</span>
                             </button>
                             <span class="text-[11px] font-mono text-gray-400">${notif.date || ''}</span>
                         </div>
 
                         <div class="space-y-1.5">
-                            <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amber-500/20 text-amber-300">
-                                From: ${notif.senderRole || 'Admin'} (${notif.senderName || ''})
-                            </span>
+                            <p class="text-[11px] text-amber-300 font-semibold">From: ${notif.senderName || notif.senderRole || 'Sender'}</p>
                             <h3 class="text-base font-bold text-white">${notif.title}</h3>
                             <p class="text-xs text-gray-200 leading-relaxed whitespace-pre-line bg-black/30 p-3.5 rounded-xl border border-white/10">${notif.body}</p>
                         </div>
 
-                        <div class="space-y-2 pt-2 border-t border-white/10">
-                            <h4 class="text-xs font-bold text-emerald-300 uppercase">Replies (${replies.length})</h4>
-                            ${replies.length === 0
-                                ? `<p class="text-xs text-gray-400">No replies yet.</p>`
-                                : `<div class="space-y-2">${replies.map(r => `
+                        ${replies.length > 0 ? `
+                            <div class="space-y-2 pt-2 border-t border-white/10">
+                                ${replies.map(r => `
                                     <div class="p-3 rounded-xl bg-black/25 border border-white/10 text-xs space-y-1">
                                         <div class="flex items-center justify-between">
-                                            <strong class="text-amber-200">${r.senderName} <span class="text-[10px] text-emerald-300">(${r.senderRole})</span></strong>
+                                            <strong class="text-amber-200">${r.senderName}</strong>
                                             <span class="text-[10px] text-gray-400">${r.timestamp || ''}</span>
                                         </div>
                                         <p class="text-gray-200 whitespace-pre-line">${r.message}</p>
                                     </div>
-                                `).join('')}</div>`
-                            }
-                        </div>
-
-                        <div class="space-y-2 pt-2 border-t border-white/10">
-                            <div class="flex items-center justify-between">
-                                <label class="text-xs font-semibold text-gray-300">Reply to Notification</label>
-                                <select id="memberNotifReplyAsRole" class="bg-black/50 border border-white/15 rounded-lg px-2.5 py-1 text-[11px] text-amber-200">
-                                    <option value="Member">Reply as Member</option>
-                                    <option value="Group Leader">Reply as Group Leader</option>
-                                    <option value="Excos">Reply as Excos</option>
-                                </select>
+                                `).join('')}
                             </div>
-                            <textarea id="memberNotifReplyInput" rows="3" placeholder="Type your reply here..." class="w-full bg-black/40 border border-white/15 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-blue-500"></textarea>
-                            <button type="button" onclick="submitMemberNotificationReply('${notif.id}')" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-4 py-2 rounded-xl text-xs transition shadow-lg">
-                                <i class="fa-solid fa-reply mr-1.5"></i>Send Reply
+                        ` : ''}
+
+                        <div class="pt-2 border-t border-white/10 space-y-2.5">
+                            <button type="button" onclick="toggleMemberReplyComposer()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-4 py-2 rounded-xl text-xs transition shadow-lg">
+                                <i class="fa-solid fa-reply mr-1.5"></i>Reply
                             </button>
+
+                            ${memberReplyComposerOpen ? `
+                                <div class="p-3.5 rounded-xl bg-black/35 border border-blue-500/30 space-y-2.5">
+                                    <textarea id="memberNotifReplyInput" rows="3" placeholder="Enter reply details..." class="w-full bg-black/40 border border-white/15 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-blue-500"></textarea>
+                                    <button type="button" onclick="submitMemberNotificationReply('${notif.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-xl text-xs transition shadow-lg">
+                                        <i class="fa-solid fa-paper-plane mr-1.5"></i>Send
+                                    </button>
+                                </div>
+                            ` : ''}
                         </div>
                     </div>
                 `;
                 return;
             }
 
-            const unread = getUnreadMemberNotificationsCount(member);
-            main.innerHTML = `
-                <div class="card-bg p-5 rounded-2xl border border-amber-500/25 space-y-4">
-                    <div class="flex items-center justify-between border-b border-white/10 pb-3">
-                        <div class="flex items-center space-x-3">
-                            <button type="button" onclick="memberNavigateTo('home')" class="bg-white/10 hover:bg-white/15 text-amber-300 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5">
+            // Opened Group Leader Notification View
+            if (selectedLeaderNotificationId) {
+                const lNotif = leaderList.find(n => n.id === selectedLeaderNotificationId);
+                if (!lNotif) {
+                    selectedLeaderNotificationId = null;
+                    leaderReplyComposerOpen = false;
+                    renderMemberNotificationsView(main);
+                    return;
+                }
+                const lReplies = Array.isArray(lNotif.replies) ? lNotif.replies : [];
+
+                main.innerHTML = `
+                    <div class="card-bg p-5 rounded-2xl border border-emerald-500/30 space-y-4">
+                        <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                            <button type="button" onclick="selectedLeaderNotificationId = null; leaderReplyComposerOpen = false; renderMemberMainBody();" class="bg-white/10 hover:bg-white/15 text-amber-300 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5">
                                 <i class="fa-solid fa-arrow-left"></i><span>Back</span>
                             </button>
-                            <h3 class="text-sm font-bold text-amber-300">Notifications (Admin, Group Leader & Excos)</h3>
+                            <span class="text-[11px] font-mono text-gray-400">${lNotif.timestamp || lNotif.date || ''}</span>
                         </div>
-                        <span class="px-2.5 py-1 rounded-full text-xs font-extrabold ${unread > 0 ? 'bg-red-600 text-white' : 'bg-white/10 text-gray-300'}">
-                            ${unread} Unread
-                        </span>
+
+                        <div class="space-y-1.5">
+                            <p class="text-[11px] text-emerald-300 font-semibold">${lNotif.entryKind || 'Notification'} • From: ${lNotif.senderName || 'Sender'} → To: ${lNotif.receiverName || 'Receiver'}</p>
+                            <h3 class="text-base font-bold text-white">${lNotif.title}</h3>
+                            <p class="text-xs text-gray-200 leading-relaxed whitespace-pre-line bg-black/30 p-3.5 rounded-xl border border-white/10">${lNotif.body}</p>
+                        </div>
+
+                        ${lReplies.length > 0 ? `
+                            <div class="space-y-2 pt-2 border-t border-white/10">
+                                ${lReplies.map(r => `
+                                    <div class="p-3 rounded-xl bg-black/25 border border-white/10 text-xs space-y-1">
+                                        <div class="flex items-center justify-between">
+                                            <strong class="text-emerald-200">${r.senderName}</strong>
+                                            <span class="text-[10px] text-gray-400">${r.timestamp || ''}</span>
+                                        </div>
+                                        <p class="text-gray-200 whitespace-pre-line">${r.message}</p>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        ` : ''}
+
+                        <div class="pt-2 border-t border-white/10 space-y-2.5">
+                            <button type="button" onclick="toggleGroupLeaderReplyComposer()" class="bg-amber-600 hover:bg-amber-700 text-black font-bold px-4 py-2 rounded-xl text-xs transition shadow-lg">
+                                <i class="fa-solid fa-reply mr-1.5"></i>Reply
+                            </button>
+
+                            ${leaderReplyComposerOpen ? `
+                                <div class="p-3.5 rounded-xl bg-black/35 border border-amber-500/30 space-y-2.5">
+                                    <textarea id="leaderNotifReplyInput" rows="3" placeholder="Enter reply details..." class="w-full bg-black/40 border border-white/15 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-amber-500"></textarea>
+                                    <button type="button" onclick="submitGroupLeaderNotificationReply('${lNotif.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-xl text-xs transition shadow-lg">
+                                        <i class="fa-solid fa-paper-plane mr-1.5"></i>Send
+                                    </button>
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            // Clean Notifications List (no extra header label or unread badge inside card)
+            main.innerHTML = `
+                <div class="card-bg p-4 sm:p-5 rounded-2xl border border-amber-500/25 space-y-3">
+                    <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                        <button type="button" onclick="memberNavigateTo('home')" class="bg-white/10 hover:bg-white/15 text-amber-300 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5">
+                            <i class="fa-solid fa-arrow-left"></i><span>Back</span>
+                        </button>
                     </div>
 
                     ${list.length === 0
                         ? `<p class="text-xs text-gray-400">No notifications available.</p>`
-                        : `<div class="space-y-2.5">${list.map(n => {
-                            const isRead = Array.isArray(n.readBy) && n.readBy.includes(memberKey);
-                            return `
-                                <button type="button" onclick="openMemberNotificationInline('${n.id}')" class="w-full text-left p-3.5 rounded-xl border transition flex items-center justify-between gap-3 ${isRead ? 'bg-black/25 border-white/10 text-gray-300' : 'bg-amber-500/10 border-amber-400/40 text-white'}">
-                                    <div class="min-w-0 space-y-0.5">
-                                        <div class="flex items-center space-x-2">
-                                            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-white/10 text-amber-300">${n.senderRole || 'Admin'}</span>
-                                            <span class="text-[10px] text-gray-400">${n.date || ''}</span>
-                                            ${!isRead ? '<span class="w-2 h-2 rounded-full bg-red-500 inline-block"></span>' : ''}
-                                        </div>
-                                        <p class="text-xs font-bold truncate">${n.title}</p>
+                        : `<div class="space-y-2.5">${list.map(n => `
+                            <button type="button" onclick="openMemberNotificationInline('${n.id}')" class="w-full text-left p-3.5 rounded-xl border bg-black/25 hover:bg-black/40 border-white/10 text-white transition flex items-center justify-between gap-3">
+                                <div class="min-w-0 space-y-0.5">
+                                    <div class="flex items-center space-x-2">
+                                        <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-white/10 text-amber-300">${n.senderName || n.senderRole || 'Sender'}</span>
+                                        <span class="text-[10px] text-gray-400">${n.date || ''}</span>
                                     </div>
-                                    <i class="fa-solid fa-chevron-right text-xs text-gray-400 shrink-0"></i>
-                                </button>
-                            `;
-                        }).join('')}</div>`
+                                    <p class="text-xs font-bold truncate">${n.title}</p>
+                                </div>
+                                <i class="fa-solid fa-chevron-right text-xs text-gray-400 shrink-0"></i>
+                            </button>
+                        `).join('')}</div>`
+                    }
+                </div>
+
+                <!-- GROUP LEADER NOTIFICATION CENTER -->
+                <div class="card-bg p-4 sm:p-5 rounded-2xl border border-emerald-500/25 space-y-3">
+                    <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
+                        <h3 class="text-xs sm:text-sm font-bold text-emerald-300">Group Leader Notification Center</h3>
+                    </div>
+
+                    ${leaderList.length === 0
+                        ? `<p class="text-xs text-gray-400">No sent or replied notification messages yet.</p>`
+                        : `<div class="space-y-2.5">${leaderList.map(ln => `
+                            <button type="button" onclick="openGroupLeaderNotificationInline('${ln.id}')" class="w-full text-left p-3.5 rounded-xl border bg-black/25 hover:bg-black/40 border-emerald-500/20 text-white transition flex items-center justify-between gap-3">
+                                <div class="min-w-0 space-y-0.5">
+                                    <div class="flex items-center space-x-2">
+                                        <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">${ln.entryKind || 'Message'}</span>
+                                        <span class="text-[10px] text-gray-400">${ln.timestamp || ln.date || ''}</span>
+                                    </div>
+                                    <p class="text-xs font-bold truncate">${ln.title}</p>
+                                    <p class="text-[11px] text-gray-300 truncate">${ln.senderName || ''} → ${ln.receiverName || ''}: ${ln.body || ''}</p>
+                                </div>
+                                <i class="fa-solid fa-chevron-right text-xs text-gray-400 shrink-0"></i>
+                            </button>
+                        `).join('')}</div>`
                     }
                 </div>
             `;
