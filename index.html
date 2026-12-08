@@ -3701,55 +3701,54 @@
             touchSessionActivity();
             applyActiveThemeAndTemplate();
             const container = document.getElementById('appContainer');
-            container.innerHTML = `<div class="flex h-screen overflow-hidden relative"><aside id="adminSidebar" class="fixed inset-y-0 left-0 z-50 w-64 sidebar-glass transform -translate-x-full transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-auto flex flex-col shadow-2xl"><div class="p-4 border-b border-white/10 flex items-center space-x-3"><div class="js-app-logo-slot shrink-0" data-logo-size="w-10 h-10">${getLogoHtml("w-10 h-10")}</div><div><h1 class="text-xs font-extrabold tracking-wide uppercase text-amber-400">C O M DB</h1><p class="text-[10px] text-gray-400">Main Admin Portal</p></div></div><nav class="flex-1 overflow-y-auto p-3 space-y-1 text-sm"><button type="button" onclick="closeSidebarIfMobile('adminSidebar'); switchAdminView('dashboard');" class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg bg-blue-600 text-white font-semibold text-left"><i class="fa-solid fa-gauge w-5"></i><span>Dashboard</span></button><button type="button" onclick="closeSidebarIfMobile('adminSidebar'); switchAdminView('members');" class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg hover:bg-white/5 text-gray-300 text-left"><i class="fa-solid fa-users w-5 text-blue-400"></i><span>All Members</span></button><button type="button" onclick="closeSidebarIfMobile('adminSidebar'); switchAdminView('add_member');" class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg hover:bg-white/5 text-gray-300 text-left"><i class="fa-solid fa-user-plus w-5 text-emerald-400"></i><span>Add Member</span></button><button type="button" onclick="closeSidebarIfMobile('adminSidebar'); switchAdminView('settings');" class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg hover:bg-white/5 text-gray-300 text-left"><i class="fa-solid fa-gear w-5 text-amber-400"></i><span>Settings</span></button></nav></aside><div class="flex-1 flex flex-col min-w-0 overflow-hidden"><header class="card-bg border-b border-white/10 h-16 flex items-center justify-between px-4 sm:px-6 z-40"><div class="flex items-center space-x-3"><button type="button" data-sidebar-toggle="true" onclick="toggleAdminSidebar(event)" class="lg:hidden text-gray-300 hover:text-white"><i class="fa-solid fa-bars text-xl"></i></button><h2 id="adminHeaderTitle" class="text-base font-bold text-amber-400">Main Admin Dashboard</h2></div><button type="button" onclick="adminLogout()" class="text-xs font-semibold text-red-400 hover:text-red-300">Logout</button></header><main id="adminMainContent" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6"></main></div></div>`;
+            container.innerHTML = `<div class="flex h-screen overflow-hidden relative"><aside id="adminSidebar" class="fixed inset-y-0 left-0 z-50 w-64 sidebar-glass transform -translate-x-full transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-auto flex flex-col shadow-2xl"><div class="p-4 border-b border-white/10 flex items-center space-x-3"><div class="js-app-logo-slot shrink-0" data-logo-size="w-10 h-10">${getLogoHtml("w-10 h-10")}</div><div><h1 class="text-xs font-extrabold tracking-wide uppercase text-amber-400">C O M DB</h1><p class="text-[10px] text-gray-400">Main Admin Portal</p></div></div><nav class="flex-1 overflow-y-auto p-3 space-y-1 text-sm"><button type="button" onclick="closeSidebarIfMobile('adminSidebar'); switchAdminView('dashboard');" class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg bg-blue-600 text-white font-semibold text-left"><i class="fa-solid fa-gauge w-5"></i><span>Dashboard</span></button><button type="button" onclick="closeSidebarIfMobile('adminSidebar'); switchAdminView('members');" class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg hover:bg-white/5 text-gray-300 text-left"><i class="fa-solid fa-users w-5 text-blue-400"></i><span>Members</span></button><button type="button" onclick="closeSidebarIfMobile('adminSidebar'); switchAdminView('add_member');" class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg hover:bg-white/5 text-gray-300 text-left"><i class="fa-solid fa-user-plus w-5 text-emerald-400"></i><span>Add Member</span></button><button type="button" onclick="closeSidebarIfMobile('adminSidebar'); adminLogout();" class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg hover:bg-red-500/15 text-red-400 text-left"><i class="fa-solid fa-right-from-bracket w-5"></i><span>Logout</span></button></nav></aside><div class="flex-1 flex flex-col min-w-0 overflow-hidden"><header class="card-bg border-b border-white/10 h-16 flex items-center justify-between px-4 sm:px-6 z-40"><div class="flex items-center space-x-3"><button type="button" data-sidebar-toggle="true" onclick="toggleAdminSidebar(event)" class="lg:hidden text-gray-300 hover:text-white"><i class="fa-solid fa-bars text-xl"></i></button><h2 id="adminHeaderTitle" class="text-base font-bold text-amber-400">Ministry Overview</h2></div><span class="text-xs text-gray-400">${activeAdminSession.full_name || 'Main Admin'}</span></header><main id="adminMainContent" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6"></main></div></div>`;
             switchAdminView('dashboard', false);
-            refreshAllVisibleLogosAcrossScreen();
         }
 
         function toggleAdminSidebar(e) { if (e) e.stopPropagation(); const sb = document.getElementById('adminSidebar'); if (sb) sb.classList.toggle('-translate-x-full'); }
         function adminLogout() { clearAllActiveSessions(); applyActiveThemeAndTemplate(); renderLoginPage(); }
 
         async function switchAdminView(viewName, pushHistory = true) {
-            if (checkSessionExpiryAndRedirectIfNeeded()) return;
-            touchSessionActivity();
             currentAdminViewName = viewName;
-            activeAdminCardKey = null;
-            selectedAdminInlineItem = null;
-            if (pushHistory) adminNavigationStack.push(viewName);
             const main = document.getElementById('adminMainContent');
             if (!main) return;
-            if (viewName === 'add_member') {
-                main.innerHTML = `<div class="card-bg p-6 rounded-2xl border border-white/10 max-w-xl space-y-4"><h3 class="text-base font-bold text-emerald-400">Add Member</h3><input type="text" id="newMemName" placeholder="Full Name" class="w-full bg-black/40 border border-white/15 rounded-lg px-4 py-2.5 text-xs text-white"><input type="text" id="newMemPhone" placeholder="Phone Number" class="w-full bg-black/40 border border-white/15 rounded-lg px-4 py-2.5 text-xs text-white"><input type="password" id="newMemPin" maxlength="4" placeholder="4-Digit PIN" class="w-full bg-black/40 border border-white/15 rounded-lg px-4 py-2.5 text-xs text-white"><select id="newMemGroup" class="w-full bg-black/50 border border-white/15 rounded-lg px-4 py-2.5 text-xs text-white">${FELLOWSHIP_GROUPS.map(g => `<option value="${g}">${g}</option>`).join('')}</select><button type="button" onclick="submitNewMemberFromAdmin()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-xl text-xs">Save Member</button></div>`;
+            if (viewName === 'members' || viewName === 'add_member') {
+                const members = await fetchAllMembersFromSupabase();
+                if (viewName === 'members') {
+                    main.innerHTML = `<div class="card-bg p-5 rounded-2xl border border-white/10 space-y-3"><h3 class="text-sm font-bold text-blue-300">All Members (${members.length})</h3>${members.map(m => `<div class="p-3 rounded-xl bg-black/30 border border-white/10 text-xs flex justify-between"><span class="font-bold text-white">${m.full_name}</span><span class="text-gray-400">${m.phone || ''}</span></div>`).join('')}</div>`;
+                } else {
+                    main.innerHTML = `<div class="card-bg p-5 rounded-2xl border border-emerald-500/30 space-y-3 max-w-lg"><h3 class="text-sm font-bold text-emerald-300">Add Member</h3><input type="text" id="newMemFullName" placeholder="Full Name" class="w-full bg-black/40 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white"><input type="text" id="newMemPhone" placeholder="Phone Number" class="w-full bg-black/40 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white"><input type="password" id="newMemPin" maxlength="4" placeholder="4-Digit PIN" class="w-full bg-black/40 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white"><button type="button" onclick="saveNewMemberFromAdmin()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-xl text-xs">Save Member</button></div>`;
+                }
                 return;
             }
             const members = await fetchAllMembersFromSupabase();
-            main.innerHTML = `<div class="card-bg p-6 rounded-2xl border border-white/10 space-y-4"><h3 class="text-base font-bold text-amber-400">Members (${members.length})</h3><div class="space-y-2">${members.map(m => `<div class="p-3 rounded-xl bg-black/30 border border-white/10 flex items-center justify-between text-xs"><div><p class="font-bold text-white">${m.full_name}</p><p class="text-gray-400">${m.phone || ''} • ${inferFellowshipFromMember(m)}</p></div><span class="text-amber-300 font-mono">${m.member_id || ''}</span></div>`).join('')}</div></div>`;
+            main.innerHTML = `<div class="grid grid-cols-2 sm:grid-cols-3 gap-3"><div class="premium-stat-card p-4 rounded-xl border border-blue-500/25"><span class="text-[11px] text-gray-400 font-bold uppercase">Total Members</span><p class="text-lg font-extrabold text-blue-300 mt-1">${members.length}</p></div></div>`;
         }
 
-        async function submitNewMemberFromAdmin() {
-            const fullName = (document.getElementById('newMemName')?.value || '').trim();
+        async function saveNewMemberFromAdmin() {
+            const fullName = (document.getElementById('newMemFullName')?.value || '').trim();
             const phone = (document.getElementById('newMemPhone')?.value || '').trim();
             const pin = (document.getElementById('newMemPin')?.value || '').trim();
-            const group = document.getElementById('newMemGroup')?.value || 'Youth Fellowship';
-            if (!fullName || !phone || pin.length !== 4) { showModal('Missing Fields', 'Enter Full Name, Phone Number, and 4-Digit PIN.', null, false); return; }
+            if (!fullName || !phone || !/^\d{4}$/.test(pin)) {
+                showModal('Invalid Input', 'Enter Full Name, Phone Number, and a 4-digit PIN.', null, false);
+                return;
+            }
             const pinHash = await hashPin(pin);
-            const memberId = 'OCM-' + Math.floor(1000 + Math.random() * 9000);
-            const { data: created, error } = await supabaseClient.from('members').insert([{ full_name: fullName, phone, pin_code: pinHash, member_id: memberId }]).select().single();
-            if (error) { showModal('Error', error.message, null, false); return; }
-            const fMap = getMemberFellowshipOverrideMap();
-            if (created?.id) fMap[String(created.id)] = group;
-            fMap[phone] = group;
-            localStorage.setItem('ocm_member_fellowship_map_v1', JSON.stringify(fMap));
-            showModal('Member Added', `${fullName} added to ${group} (ID: ${memberId}).`, () => switchAdminView('members'));
+            await supabaseClient.from('members').insert([{ full_name: fullName, phone, pin_code: pinHash }]);
+            showModal('Member Added', `${fullName} added successfully.`, () => switchAdminView('members', false));
         }
 
-        window.addEventListener('DOMContentLoaded', () => {
-            applyActiveThemeAndTemplate();
-            restoreValidSessionsOrExpire();
-            if (activeAdminSession) renderFullAdminDashboard();
-            else if (activeMemberSession) renderMemberDashboard();
-            else renderLoadingScreen();
-        });
+        function closeResetCodeModal() { document.getElementById('resetCodeModal').classList.add('hidden'); }
+        function verifyAndClearResetRoles() { closeResetCodeModal(); }
+
+        restoreValidSessionsOrExpire();
+        if (activeAdminSession) {
+            renderFullAdminDashboard();
+        } else if (activeMemberSession) {
+            renderMemberDashboard();
+        } else {
+            renderLoadingScreen();
+        }
     </script>
 </body>
 </html>
