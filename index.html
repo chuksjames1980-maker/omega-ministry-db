@@ -241,6 +241,10 @@
             5500, 6000, 6500, 7000, 7500, 8000, 8500, 9000, 9500, 10000,
             10500, 11000, 11500, 12000
         ];
+        const CALENDAR_MONTH_NAMES = [
+            'January', 'February', 'March', 'April', 'May', 'June',
+            'July', 'August', 'September', 'October', 'November', 'December'
+        ];
 
         const ASSIGNABLE_DUTIES_LIST = [
             'Testimony record',
@@ -308,6 +312,9 @@
         let provostSearchQuery = '';
         let selectedProvostMemberKey = null;
         let selectedMemberProjectDetailId = null;
+        let duesCollectorSearchQuery = '';
+        let duesCollectorSelectedKey = '';
+        let duesCollectorSelectedAmount = null;
 
         // Group Leader Notification Center State
         let selectedLeaderNotificationId = null;
@@ -1563,11 +1570,12 @@
             provostSubView = 'menu';
             selectedProvostMemberKey = null;
             provostSearchQuery = '';
-            if (leaderGroupMembersCache.length === 0) {
-                const group = activeMemberSession?.resolvedFellowship || inferFellowshipFromMember(activeMemberSession);
-                const all = await fetchAllMembersFromSupabase();
-                leaderGroupMembersCache = all.filter(m => inferFellowshipFromMember(m) === group);
-            }
+            duesCollectorSearchQuery = '';
+            duesCollectorSelectedKey = '';
+            duesCollectorSelectedAmount = null;
+            const group = activeMemberSession?.resolvedFellowship || inferFellowshipFromMember(activeMemberSession);
+            const all = await fetchAllMembersFromSupabase();
+            leaderGroupMembersCache = all.filter(m => inferFellowshipFromMember(m) === group);
             renderMemberShell();
         }
 
@@ -1744,7 +1752,11 @@
             const excoRoles = getMemberGroupExcoRoles(activeMemberSession, bundle.group);
 
             if (currentMemberView === 'exco_portal' && activeExcoPortalRole) {
-                if (headerTitle) headerTitle.innerText = `${activeExcoPortalRole.toUpperCase()} PORTAL`;
+                if (headerTitle) {
+                    headerTitle.innerText = activeExcoPortalRole === 'Dues Collector'
+                        ? 'DUES COLLECTION PORTAL'
+                        : `${activeExcoPortalRole.toUpperCase()} PORTAL`;
+                }
                 renderExcoPortalView(main, bundle);
                 return;
             }
@@ -2089,7 +2101,8 @@
 
             if (role === 'Secretary') {
                 const today = new Date().toISOString().slice(0, 10);
-                const memberOptions = leaderGroupMembersCache.map(m => `<option value="${String(m.full_name).replace(/"/g, '&quot;')}">${m.full_name}</option>`).join('');
+                const groupOnlyMembers = leaderGroupMembersCache.filter(m => inferFellowshipFromMember(m) === group);
+                const memberOptions = groupOnlyMembers.map(m => `<option value="${String(m.full_name).replace(/"/g, '&quot;')}">${m.full_name}</option>`).join('');
                 main.innerHTML = `
                     <div class="card-bg p-5 rounded-2xl border border-yellow-500/30 space-y-4 max-w-2xl">
                         <div class="flex items-center justify-between border-b border-white/10 pb-3">
@@ -2140,36 +2153,70 @@
 
             if (role === 'Dues Collector') {
                 const duesCfg = getGroupDuesConfig(group);
-                const nameOpts = leaderGroupMembersCache.map(m => `<option value="${getMemberKey(m).replace(/"/g, '&quot;')}">${m.full_name} (${m.phone || 'N/A'})</option>`).join('');
+                // Strictly filter to ONLY members belonging to this Dues Collector's group
+                const strictGroupMembers = leaderGroupMembersCache.filter(m => inferFellowshipFromMember(m) === group);
+                const q = (duesCollectorSearchQuery || '').trim().toLowerCase();
+                const filteredGroupMembers = strictGroupMembers.filter(m => {
+                    if (!q) return true;
+                    return String(m.full_name || '').toLowerCase().includes(q) ||
+                        String(m.phone || '').toLowerCase().includes(q) ||
+                        String(m.whatsapp || '').toLowerCase().includes(q);
+                });
+
+                const selectedAmtVal = duesCollectorSelectedAmount || duesCfg.defaultAmount;
+                const nameOpts = filteredGroupMembers.map(m => {
+                    const k = getMemberKey(m);
+                    return `<option value="${k.replace(/"/g, '&quot;')}" ${duesCollectorSelectedKey === k ? 'selected' : ''}>${m.full_name} • ${m.phone || 'N/A'}${m.whatsapp ? ` • WA: ${m.whatsapp}` : ''}</option>`;
+                }).join('');
+
                 main.innerHTML = `
                     <div class="card-bg p-5 rounded-2xl border border-emerald-500/30 space-y-4 max-w-2xl">
-                        <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
                             <div class="flex items-center space-x-3">${backBtn}<h3 class="text-sm sm:text-base font-extrabold text-emerald-300">DUES COLLECTION PORTAL</h3></div>
-                            <span class="text-[11px] font-bold text-amber-300">Default: ₦${duesCfg.defaultAmount} • From Jan ${duesCfg.startYear}</span>
+                            <span class="text-[11px] font-bold text-amber-300 bg-amber-500/10 border border-amber-500/30 px-2.5 py-1 rounded-full">${group} • Default ₦${duesCfg.defaultAmount}</span>
                         </div>
+
                         <div>
-                            <label class="block text-xs font-semibold text-gray-300 mb-1">Select Member Name</label>
-                            <select id="duesCollectorMemberSelect" class="w-full bg-black/50 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white">
-                                <option value="">-- Choose Group Member --</option>
+                            <label class="block text-xs font-semibold text-gray-300 mb-1">Search ${group} Member (Name, Phone Number, WhatsApp Number)</label>
+                            <div class="relative">
+                                <input type="text" id="duesCollectorSearchInput" value="${duesCollectorSearchQuery.replace(/"/g, '&quot;')}" oninput="duesCollectorSearchQuery = this.value; renderMemberMainBody();" placeholder="Search name, phone number, or WhatsApp number in ${group}..." class="w-full bg-black/40 border border-white/15 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-500">
+                            </div>
+                            <p class="text-[11px] text-gray-400 mt-1">Showing ${filteredGroupMembers.length} of ${strictGroupMembers.length} member(s) in <strong class="text-emerald-300">${group}</strong> only.</p>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-300 mb-1">Select Member Name (${group})</label>
+                            <select id="duesCollectorMemberSelect" onchange="duesCollectorSelectedKey = this.value;" class="w-full bg-black/50 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-500">
+                                <option value="">-- Choose Member in ${group} --</option>
                                 ${nameOpts}
                             </select>
                         </div>
+
                         <div>
                             <label class="block text-xs font-semibold text-gray-300 mb-1">Enter Amount</label>
-                            <select id="duesCollectorAmountSelect" class="w-full bg-black/50 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white">
-                                ${DUES_AMOUNT_DROPDOWN_VALUES.map(v => `<option value="${v}" ${v === duesCfg.defaultAmount ? 'selected' : ''}>₦${v}</option>`).join('')}
+                            <select id="duesCollectorAmountSelect" onchange="duesCollectorSelectedAmount = Number(this.value);" class="w-full bg-black/50 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-500">
+                                ${DUES_AMOUNT_DROPDOWN_VALUES.map(v => `<option value="${v}" ${v === selectedAmtVal ? 'selected' : ''}>₦${v}</option>`).join('')}
                             </select>
                         </div>
+
                         <button type="button" onclick="prepareDuesCollectionConfirm('${group.replace(/'/g, "\\'")}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-xl text-xs transition shadow-lg">
                             Save
                         </button>
                     </div>
                 `;
+                if (duesCollectorSearchQuery) {
+                    const sInp = document.getElementById('duesCollectorSearchInput');
+                    if (sInp) {
+                        sInp.focus();
+                        sInp.setSelectionRange(sInp.value.length, sInp.value.length);
+                    }
+                }
                 return;
             }
 
             if (role === 'Financial Secretary') {
                 const projects = getGroupProjectsStore(group);
+                const groupOnlyMembers = leaderGroupMembersCache.filter(m => inferFellowshipFromMember(m) === group);
                 main.innerHTML = `
                     <div class="card-bg p-5 rounded-2xl border border-blue-500/30 space-y-4 max-w-2xl">
                         <div class="flex items-center justify-between border-b border-white/10 pb-3">
@@ -2190,7 +2237,7 @@
                             ${selectedFinSecProjectId ? (() => {
                                 const proj = projects.find(p => p.id === selectedFinSecProjectId);
                                 if (!proj) return '';
-                                const eligibleMembers = leaderGroupMembersCache.filter(m => {
+                                const eligibleMembers = groupOnlyMembers.filter(m => {
                                     const status = getMemberProjectPaymentStatus(m, proj);
                                     return !status.fullyCompleted;
                                 });
@@ -2278,14 +2325,15 @@
             }
 
             if (role === 'Provost') {
+                const groupOnlyMembers = leaderGroupMembersCache.filter(m => inferFellowshipFromMember(m) === group);
                 if (provostSubView === 'mark_attendance') {
                     const q = (provostSearchQuery || '').trim().toLowerCase();
-                    const list = leaderGroupMembersCache.filter(m => !q ||
+                    const list = groupOnlyMembers.filter(m => !q ||
                         String(m.full_name || '').toLowerCase().includes(q) ||
                         String(m.phone || '').toLowerCase().includes(q) ||
                         String(m.whatsapp || '').toLowerCase().includes(q)
                     );
-                    const chosen = selectedProvostMemberKey ? leaderGroupMembersCache.find(m => getMemberKey(m) === selectedProvostMemberKey) : null;
+                    const chosen = selectedProvostMemberKey ? groupOnlyMembers.find(m => getMemberKey(m) === selectedProvostMemberKey) : null;
 
                     main.innerHTML = `
                         <div class="card-bg p-5 rounded-2xl border border-teal-500/30 space-y-4 max-w-2xl">
@@ -2468,52 +2516,131 @@
             localStorage.setItem('ocm_member_dues_v1', JSON.stringify(map));
         }
 
+        function computeDuesCalculationBreakdown(mem, amt, duesCfg, existingEntry) {
+            const monthlyRate = Math.max(1, Number(duesCfg.defaultAmount || 500));
+            const startYear = Number(duesCfg.startYear || new Date().getFullYear());
+            const paid = Array.isArray(existingEntry?.paid) ? existingEntry.paid.map(p => ({ ...p })) : [];
+            const arrears = Array.isArray(existingEntry?.arrears) ? existingEntry.arrears.map(a => ({ ...a })) : [];
+
+            const totalArrearsBefore = arrears.reduce((s, x) => s + Number(x.amount || 0), 0);
+            const lastPaid = paid.length > 0 ? paid[paid.length - 1] : null;
+            const lastPaidMonthName = lastPaid?.month || 'January';
+            const lastPaidYearNum = Number(lastPaid?.year || startYear);
+            const lastPaidLabel = `${lastPaidMonthName} ${lastPaidYearNum}`;
+
+            let startMonthIdx = CALENDAR_MONTH_NAMES.indexOf(lastPaidMonthName);
+            let startYearNum = lastPaidYearNum;
+            if (startMonthIdx === -1) {
+                startMonthIdx = 0;
+                startYearNum = startYear;
+            } else if (paid.length > 0) {
+                startMonthIdx += 1;
+                if (startMonthIdx >= 12) {
+                    startMonthIdx = 0;
+                    startYearNum += 1;
+                }
+            }
+
+            const monthsCount = Math.max(1, Math.floor(amt / monthlyRate));
+            const countedMonths = [];
+            for (let i = 0; i < monthsCount; i++) {
+                const totalIdx = startMonthIdx + i;
+                const mName = CALENDAR_MONTH_NAMES[totalIdx % 12];
+                const yNum = startYearNum + Math.floor(totalIdx / 12);
+                countedMonths.push(`${mName} ${yNum}`);
+            }
+
+            const remainingArrearsAfter = Math.max(0, totalArrearsBefore - amt);
+            const upfrontAmount = totalArrearsBefore === 0 && amt > monthlyRate ? (amt - monthlyRate) : 0;
+
+            let arrearsStatusMessage = '';
+            if (totalArrearsBefore > 0) {
+                arrearsStatusMessage = remainingArrearsAfter > 0
+                    ? `Owing Arrears: ${formatNaira(totalArrearsBefore)} (Reduced to ${formatNaira(remainingArrearsAfter)} after this payment).`
+                    : `Owing Arrears: ${formatNaira(totalArrearsBefore)} (Cleared in full; no arrears remaining).`;
+            } else {
+                arrearsStatusMessage = `Not owing any arrears.`;
+            }
+
+            let upfrontMessage = '';
+            if (upfrontAmount > 0) {
+                upfrontMessage = `Paying upfront / advance of ${formatNaira(upfrontAmount)} beyond single monthly dues (${formatNaira(monthlyRate)}).`;
+            } else if (totalArrearsBefore === 0 && amt === monthlyRate) {
+                upfrontMessage = `Standard monthly dues payment (not paying upfront).`;
+            }
+
+            return {
+                monthlyRate,
+                startYear,
+                totalArrearsBefore,
+                remainingArrearsAfter,
+                lastPaidLabel,
+                countedMonths,
+                upfrontAmount,
+                arrearsStatusMessage,
+                upfrontMessage
+            };
+        }
+
         function prepareDuesCollectionConfirm(groupName) {
-            const mKey = document.getElementById('duesCollectorMemberSelect')?.value || '';
-            const amt = Number(document.getElementById('duesCollectorAmountSelect')?.value || 0);
+            const collectorGroup = activeMemberSession?.resolvedFellowship || inferFellowshipFromMember(activeMemberSession);
+            if (collectorGroup !== groupName) {
+                showModal('Access Restricted', `You can only mark dues for members in ${collectorGroup}.`, null, false);
+                return;
+            }
+
+            const mKey = (document.getElementById('duesCollectorMemberSelect')?.value || duesCollectorSelectedKey || '').trim();
+            const amt = Number(document.getElementById('duesCollectorAmountSelect')?.value || duesCollectorSelectedAmount || 0);
             if (!mKey || !amt) {
                 showModal('Select Member & Amount', 'Please choose a member name and amount.', null, false);
                 return;
             }
-            const mem = leaderGroupMembersCache.find(m => getMemberKey(m) === mKey);
-            if (!mem) return;
+
+            const mem = leaderGroupMembersCache.find(m => inferFellowshipFromMember(m) === groupName && getMemberKey(m) === mKey);
+            if (!mem) {
+                showModal('Group Restriction', `Selected member is not in ${groupName}. Dues marking is only for ${groupName}.`, null, false);
+                return;
+            }
+
+            duesCollectorSelectedKey = mKey;
+            duesCollectorSelectedAmount = amt;
 
             const duesCfg = getGroupDuesConfig(groupName);
             const duesMap = getMemberDuesStoreMap();
             const existing = duesMap[mKey] || { paid: [], arrears: [] };
-            const arrearsList = Array.isArray(existing.arrears) ? existing.arrears : [];
-            const totalArrears = arrearsList.reduce((s, x) => s + Number(x.amount || 0), 0);
-            const lastPaid = Array.isArray(existing.paid) && existing.paid.length > 0 ? existing.paid[existing.paid.length - 1] : null;
-            const lastPaidLabel = lastPaid ? `${lastPaid.month} ${lastPaid.year}` : `January ${duesCfg.startYear}`;
+            const calc = computeDuesCalculationBreakdown(mem, amt, duesCfg, existing);
 
-            let statusLine = '';
-            if (totalArrears > 0) {
-                const remainingAfter = Math.max(0, totalArrears - amt);
-                statusLine = `Owing Arrears: ${formatNaira(totalArrears)} (Counting from last paid: ${lastPaidLabel}; remaining arrears after payment: ${formatNaira(remainingAfter)})`;
-            } else if (amt > duesCfg.defaultAmount) {
-                statusLine = `Not owing any arrears. Paying upfront / advance (${formatNaira(amt - duesCfg.defaultAmount)} above default ${formatNaira(duesCfg.defaultAmount)}).`;
-            } else {
-                statusLine = `Not owing any arrears (Counting from last paid: ${lastPaidLabel}).`;
-            }
+            const confirmText = [
+                `This person, ${mem.full_name}, is paying the dues of ${formatNaira(amt)}.`,
+                `Arrears Status: ${calc.arrearsStatusMessage}`,
+                calc.upfrontMessage ? `Upfront Status: ${calc.upfrontMessage}` : '',
+                `Counting from last paid (${calc.lastPaidLabel}) / Dues Year ${duesCfg.startYear}: (${calc.countedMonths.join(', ')})`,
+                `Arrears after payment: ${formatNaira(calc.remainingArrearsAfter)}`,
+                `\nClick Yes to save to ${groupName} dues and ${mem.full_name}'s dues record.`
+            ].filter(Boolean).join('\n');
 
-            const confirmText = `This person (${mem.full_name}) is paying the dues of ${formatNaira(amt)}.\n${statusLine}\n\nClick Yes to save to group dues and member record.`;
             openConfirmActionModal('Confirm Dues Payment', confirmText, 'Yes', () => {
-                commitDuesCollection(groupName, mem, amt, duesCfg);
+                commitDuesCollection(groupName, mem, amt, duesCfg, calc);
             });
         }
 
-        function commitDuesCollection(groupName, mem, amt, duesCfg) {
+        function commitDuesCollection(groupName, mem, amt, duesCfg, calc) {
             const mKey = getMemberKey(mem);
             const duesMap = getMemberDuesStoreMap();
             const existing = duesMap[mKey] || { paid: [], arrears: [] };
-            let paid = Array.isArray(existing.paid) ? [...existing.paid] : [];
+            let paid = Array.isArray(existing.paid) ? existing.paid.map(p => ({ ...p })) : [];
             let arrears = Array.isArray(existing.arrears) ? existing.arrears.map(a => ({ ...a })) : [];
 
             let remainingPayment = amt;
             for (let i = 0; i < arrears.length && remainingPayment > 0; i++) {
                 const owe = Number(arrears[i].amount || 0);
                 if (remainingPayment >= owe) {
-                    paid.push({ month: arrears[i].month, year: arrears[i].year, amount: owe, datePaid: new Date().toISOString().slice(0, 10) });
+                    paid.push({
+                        month: arrears[i].month,
+                        year: arrears[i].year,
+                        amount: owe,
+                        datePaid: new Date().toISOString().slice(0, 10)
+                    });
                     remainingPayment -= owe;
                     arrears[i].amount = 0;
                 } else {
@@ -2522,20 +2649,58 @@
                 }
             }
             arrears = arrears.filter(a => Number(a.amount || 0) > 0);
+
             if (remainingPayment > 0) {
-                paid.push({
-                    month: new Date().toLocaleString('en-US', { month: 'long' }),
-                    year: new Date().getFullYear(),
-                    amount: remainingPayment,
-                    datePaid: new Date().toISOString().slice(0, 10)
-                });
+                const monthsToAdd = Math.max(1, Math.floor(remainingPayment / Math.max(1, duesCfg.defaultAmount)));
+                let baseIdx = 0;
+                let baseYear = Number(duesCfg.startYear || new Date().getFullYear());
+                if (paid.length > 0) {
+                    const lastP = paid[paid.length - 1];
+                    const idx = CALENDAR_MONTH_NAMES.indexOf(lastP.month);
+                    if (idx !== -1) {
+                        baseIdx = (idx + 1) % 12;
+                        baseYear = Number(lastP.year || baseYear) + Math.floor((idx + 1) / 12);
+                    }
+                }
+                const perMonth = remainingPayment / monthsToAdd;
+                for (let m = 0; m < monthsToAdd; m++) {
+                    const cIdx = baseIdx + m;
+                    paid.push({
+                        month: CALENDAR_MONTH_NAMES[cIdx % 12],
+                        year: baseYear + Math.floor(cIdx / 12),
+                        amount: perMonth,
+                        datePaid: new Date().toISOString().slice(0, 10)
+                    });
+                }
             }
 
             duesMap[mKey] = { paid, arrears };
             saveMemberDuesStoreMap(duesMap);
-            addGroupDuesRecord(groupName, { memberName: mem.full_name, amount: amt, date: new Date().toISOString().slice(0, 10), startYear: duesCfg.startYear });
-            pushMemberDirectNotification(mem, `Dues Recorded (${formatNaira(amt)})`, `Your dues payment of ${formatNaira(amt)} has been recorded for ${groupName}.`, `Dues Collector (${activeMemberSession.full_name})`, groupName);
-            showModal('Dues Saved', `Dues of ${formatNaira(amt)} saved to ${groupName} dues and ${mem.full_name}'s record.`, () => renderMemberMainBody());
+
+            addGroupDuesRecord(groupName, {
+                memberName: mem.full_name,
+                memberKey: mKey,
+                amount: amt,
+                countedMonths: calc.countedMonths,
+                remainingArrears: calc.remainingArrearsAfter,
+                date: new Date().toISOString().slice(0, 10),
+                startYear: duesCfg.startYear,
+                by: activeMemberSession.full_name
+            });
+
+            pushMemberDirectNotification(
+                mem,
+                `Dues Recorded (${formatNaira(amt)})`,
+                `Your dues payment of ${formatNaira(amt)} has been recorded for ${groupName}.\nMonths counted: ${calc.countedMonths.join(', ')}\nRemaining Arrears: ${formatNaira(calc.remainingArrearsAfter)}`,
+                `Dues Collector (${activeMemberSession.full_name})`,
+                groupName
+            );
+
+            showModal(
+                'Dues Saved',
+                `Dues of <strong>${formatNaira(amt)}</strong> for <strong>${mem.full_name}</strong> saved to <strong>${groupName}</strong> dues and member record.\nMonths counted: <strong>${calc.countedMonths.join(', ')}</strong>\nRemaining arrears: <strong>${formatNaira(calc.remainingArrearsAfter)}</strong>.`,
+                () => renderMemberMainBody()
+            );
         }
 
         function getMemberProjectPaymentStatus(member, proj) {
@@ -3537,72 +3702,51 @@
 
             const testimoniesItems = [
                 ...loc('testimonies'),
-                ...testimoniesRows.map(t => ({ title: `${t.topic || 'Testimony'} — ${t.testifier_name || 'Testifier'}`, date: extractRowDate(t), amount: null, details: `Testimony Topic: ${t.topic || 'N/A'}\nTestifier's Names: ${t.testifier_name || 'N/A'}\nDate Saved: ${extractRowDate(t)}\n\nTestimony:\n${t.details || 'N/A'}` }))
+                ...testimoniesRows.map(t => ({ title: `${t.topic || 'Testimony'} — ${t.testifier_name || 'Testifier'}`, date: extractRowDate(t), amount: null, details: `Testimony Topic: ${t.topic || 'N/A'}\nTestifier's Names: ${t.testifier_name || 'N/A'}\nDate: ${extractRowDate(t)}\n\n${t.details || t.message || ''}` }))
             ];
 
+            const dateMap = {};
+            const addSeriesPoint = (dt, inf, exp) => {
+                if (!dt) return;
+                if (!dateMap[dt]) dateMap[dt] = { date: dt, inflow: 0, expenses: 0 };
+                dateMap[dt].inflow += Number(inf || 0);
+                dateMap[dt].expenses += Number(exp || 0);
+            };
+            ['welfare_offering', 'tithe_record', 'offering_record', 'seed_record', 'building_offering'].forEach(k => buckets[k].forEach(it => addSeriesPoint(it.date, it.amount, 0)));
+            ['welfare_record', 'maintenance_record', 'maintenance_purchase'].forEach(k => buckets[k].forEach(it => addSeriesPoint(it.date, 0, it.amount)));
+            const seriesByDate = Object.values(dateMap).sort((a, b) => a.date.localeCompare(b.date));
+
             liveAdminDashboardData = {
-                welfareOffering, titheRecord, offeringRecord, seedRecord, buildingOffering, programRecord,
-                welfareRecord, maintenanceRecord, maintenancePurchase, carCount: carCountTotal,
+                welfareOffering, titheRecord, offeringRecord, seedRecord, buildingOffering,
+                programRecord, welfareRecord, maintenanceRecord, maintenancePurchase, carCount: carCountTotal,
                 inflow, expenses, balance, testimoniesCount: testimoniesItems.length,
                 serviceAttendanceCount: serviceAttCount, childrenAttendanceCount: childrenAttCount,
                 adultAttendanceCount: adultAttCount, workersAttendanceCount: workersAttCount,
                 ministersAttendanceCount: ministersAttCount, membersCount: membersRows.length,
                 firstTimersCount, birthdaysCount: birthdaysList.length,
-                itemsByKey: {
-                    ...buckets,
-                    testimonies: testimoniesItems,
-                    first_timers: [...loc('first_timers'), ...firstTimersRows.map(ft => ({ title: `${ft.service_day || 'Service'} (${extractRowDate(ft)}) — ${ft.full_name || 'First Timer'}`, date: extractRowDate(ft), serviceDay: ft.service_day || 'Service', amount: null, details: `Service Day: ${ft.service_day || 'N/A'}\nDate: ${extractRowDate(ft)}\nFull Name: ${ft.full_name || 'N/A'}\nPhone: ${ft.phone || 'N/A'}\nWhatsApp: ${ft.whatsapp || 'N/A'}\nHouse Address: ${ft.house_address || 'N/A'}` }))],
-                    service_attendance: serviceAttLogs.map(r => ({ title: `Service Attendance (${extractRowDate(r)})`, date: extractRowDate(r), amount: Number(r.total_count || (Number(r.adult_count || 0) + Number(r.children_count || 0) + Number(r.workers_count || 0))), details: `Date: ${extractRowDate(r)}\nAdults: ${r.adult_count || 0}\nChildren: ${r.children_count || 0}\nWorkers: ${r.workers_count || 0}\nDetails: ${r.report_details || 'N/A'}` })),
-                    children_attendance: [...loc('children_attendance'), ...serviceAttLogs.map(r => ({ title: `Children Attendance (${extractRowDate(r)})`, date: extractRowDate(r), amount: Number(r.children_count || 0), details: `Date: ${extractRowDate(r)}\nChildren Count: ${r.children_count || 0}\nNotes: ${r.report_details || 'N/A'}` }))],
-                    birthdays: birthdaysList.map(m => ({ title: `${m.full_name} (${m.date_of_birth || 'DOB'})`, date: m.date_of_birth || 'N/A', amount: null, details: `Name: ${m.full_name}\nDOB: ${m.date_of_birth || 'N/A'}\nPhone: ${m.phone || 'N/A'}\nWhatsApp: ${m.whatsapp || 'N/A'}` })),
-                    total_members: membersRows.map(m => ({ title: `${m.full_name} (${m.member_id || 'Member'})`, date: m.date_joined || 'N/A', amount: null, details: `Full Name: ${m.full_name}\nMember ID: ${m.member_id || 'N/A'}\nPhone: ${m.phone || 'N/A'}\nWhatsApp: ${m.whatsapp || 'N/A'}\nGroup: ${inferFellowshipFromMember(m)}\nAddress: ${m.address || 'N/A'}` })),
-                    inflow: [...buckets.welfare_offering.map(x => ({ ...x, title: `[Welfare Offering] ${x.title}` })), ...buckets.tithe_record.map(x => ({ ...x, title: `[Tithe] ${x.title}` })), ...buckets.offering_record.map(x => ({ ...x, title: `[Offering] ${x.title}` })), ...buckets.seed_record.map(x => ({ ...x, title: `[Seed] ${x.title}` })), ...buckets.building_offering.map(x => ({ ...x, title: `[Building] ${x.title}` }))],
-                    expenses: [...buckets.welfare_record.map(x => ({ ...x, title: `[Welfare Expense] ${x.title}` })), ...buckets.maintenance_record.map(x => ({ ...x, title: `[Maintenance] ${x.title}` })), ...buckets.maintenance_purchase.map(x => ({ ...x, title: `[Maintenance Purchase] ${x.title}` }))],
-                    balance: [{ title: 'Net Financial Balance Summary', date: new Date().toISOString().slice(0, 10), amount: balance, details: `Total Inflow: ${formatNaira(inflow)}\nTotal Expenses: ${formatNaira(expenses)}\nNet Balance: ${formatNaira(balance)}` }]
-                }
+                itemsByKey: { ...buckets, testimonies: testimoniesItems, birthdaysList },
+                seriesByDate
             };
-
-            const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
-            setTxt('adminCardInflow', formatNaira(inflow));
-            setTxt('adminCardTestimonies', String(liveAdminDashboardData.testimoniesCount));
-            setTxt('adminCardServiceAtt', String(serviceAttCount));
-            setTxt('adminCardChildrenAtt', String(childrenAttCount));
-            setTxt('adminCardAdultAtt', String(adultAttCount));
-            setTxt('adminCardWorkersAtt', String(workersAttCount));
-            setTxt('adminCardMinistersAtt', String(ministersAttCount));
-            setTxt('adminCardExpenses', formatNaira(expenses));
-            setTxt('adminCardBalance', formatNaira(balance));
-            setTxt('statTotalMembers', String(liveAdminDashboardData.membersCount));
-            setTxt('adminCardFirstTimers', String(firstTimersCount));
-            setTxt('adminCardBirthdays', String(liveAdminDashboardData.birthdaysCount));
-            setTxt('adminCardOfferingRec', formatNaira(offeringRecord));
-            setTxt('adminCardTitheRec', formatNaira(titheRecord));
-            setTxt('adminCardSeedRec', formatNaira(seedRecord));
-            setTxt('adminCardProgramRec', formatNaira(programRecord));
-            setTxt('adminCardMaintenance', formatNaira(maintenanceRecord));
-            setTxt('adminCardMaintPurchase', formatNaira(maintenancePurchase));
-            setTxt('adminCardCarCount', String(carCountTotal));
-            setTxt('adminCardBuildingOff', formatNaira(buildingOffering));
-            setTxt('adminCardWelfareRec', formatNaira(welfareRecord));
-            setTxt('adminCardWelfareOffering', formatNaira(welfareOffering));
-
-            renderAdminChart();
         }
 
-        function renderAdminChart() {
-            const canvas = document.getElementById('adminFinancialChartCanvas');
+        function renderAdminFinancialChart(canvasId) {
+            const canvas = document.getElementById(canvasId);
             if (!canvas || typeof Chart === 'undefined') return;
             if (adminFinancialChartInstance) { adminFinancialChartInstance.destroy(); adminFinancialChartInstance = null; }
+            const d = liveAdminDashboardData;
             adminFinancialChartInstance = new Chart(canvas.getContext('2d'), {
                 type: 'bar',
                 data: {
-                    labels: ['Inflow', 'Expenses', 'Balance', 'Offering', 'Tithe', 'Maintenance'],
-                    datasets: [{ label: 'Amount (₦)', data: [liveAdminDashboardData.inflow, liveAdminDashboardData.expenses, liveAdminDashboardData.balance, liveAdminDashboardData.offeringRecord, liveAdminDashboardData.titheRecord, liveAdminDashboardData.maintenanceRecord], backgroundColor: ['#10b981', '#f43f5e', '#22d3ee', '#34d399', '#fbbf24', '#fb923c'] }]
+                    labels: ['Total Inflow', 'Total Expenses', 'Balance'],
+                    datasets: [{ label: 'Amount (₦)', data: [d.inflow, d.expenses, d.balance], backgroundColor: ['#10b981', '#f43f5e', '#38bdf8'], borderColor: ['#34d399', '#fb7185', '#7dd3fc'], borderWidth: 1, borderRadius: 8, maxBarThickness: 70 }]
                 },
                 options: {
                     responsive: true, maintainAspectRatio: false,
-                    plugins: { legend: { labels: { color: '#e5e7eb', font: { size: 11 } } } },
-                    scales: { x: { ticks: { color: '#9ca3af', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.06)' } }, y: { ticks: { color: '#9ca3af', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.06)' } } }
+                    plugins: { legend: { labels: { color: '#e5e7eb', font: { size: 11 } } }, tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${formatNaira(ctx.parsed.y || 0)}` } } },
+                    scales: {
+                        x: { ticks: { color: '#d1d5db', font: { size: 11, weight: 'bold' } }, grid: { color: 'rgba(255,255,255,0.06)' } },
+                        y: { ticks: { color: '#9ca3af', font: { size: 10 }, callback: (val) => '₦' + Number(val || 0).toLocaleString('en-NG') }, grid: { color: 'rgba(255,255,255,0.06)' } }
+                    }
                 }
             });
         }
@@ -3610,88 +3754,345 @@
         function renderFullAdminDashboard() {
             if (checkSessionExpiryAndRedirectIfNeeded()) return;
             if (loadingTimer) clearTimeout(loadingTimer);
+            touchSessionActivity();
             applyActiveThemeAndTemplate();
+            currentAdminViewName = 'dashboard';
+            activeAdminCardKey = null;
+            selectedAdminInlineItem = null;
+            adminNavigationStack = ['dashboard'];
 
             const container = document.getElementById('appContainer');
             container.innerHTML = `
                 <div class="flex h-screen overflow-hidden relative">
                     <aside id="adminSidebar" class="fixed inset-y-0 left-0 z-50 w-64 sidebar-glass transform -translate-x-full transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-auto flex flex-col shadow-2xl">
                         <div class="p-4 border-b border-white/10 flex items-center space-x-3">
-                            <div class="js-app-logo-slot shrink-0" data-logo-size="w-9 h-9">${getLogoHtml("w-9 h-9")}</div>
-                            <div class="min-w-0">
-                                <h1 class="text-xs font-bold tracking-wide uppercase text-amber-400 truncate">${PWA_APP_NAME}</h1>
-                                <p class="text-[10px] text-gray-400 italic">Main Admin Portal</p>
+                            <div class="js-app-logo-slot shrink-0" data-logo-size="w-10 h-10">${getLogoHtml("w-10 h-10")}</div>
+                            <div>
+                                <h1 class="text-xs font-extrabold tracking-wide uppercase text-amber-400">C O M ADMIN</h1>
+                                <p class="text-[10px] text-gray-400">${PWA_APP_NAME}</p>
                             </div>
                         </div>
                         <nav class="flex-1 overflow-y-auto p-3 space-y-1 text-sm">
-                            <a href="#" onclick="event.preventDefault(); closeSidebarIfMobile('adminSidebar'); switchAdminView('dashboard');" class="flex items-center space-x-3 px-3 py-2.5 rounded-lg bg-amber-600 text-black font-bold shadow-md transition"><i class="fa-solid fa-gauge-high w-5"></i><span>Dashboard</span></a>
-                            <a href="#" onclick="event.preventDefault(); closeSidebarIfMobile('adminSidebar'); switchAdminView('members');" class="flex items-center space-x-3 px-3 py-2.5 rounded-lg hover:bg-white/5 text-gray-300 transition"><i class="fa-solid fa-users w-5 text-blue-400"></i><span>All Members</span></a>
-                            <button type="button" onclick="adminLogout()" class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg hover:bg-red-500/15 text-red-400 transition mt-2"><i class="fa-solid fa-right-from-bracket w-5"></i><span>Logout</span></button>
+                            <button type="button" onclick="closeSidebarIfMobile('adminSidebar'); switchAdminView('dashboard');" class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg bg-blue-600/20 text-blue-400 font-semibold hover:bg-blue-600/30 transition text-left"><i class="fa-solid fa-gauge w-5"></i><span>Dashboard</span></button>
+                            <button type="button" onclick="closeSidebarIfMobile('adminSidebar'); switchAdminView('add_member');" class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg hover:bg-white/5 text-gray-300 transition text-left"><i class="fa-solid fa-user-plus w-5 text-emerald-400"></i><span>Add Member</span></button>
+                            <button type="button" onclick="closeSidebarIfMobile('adminSidebar'); switchAdminView('view_members');" class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg hover:bg-white/5 text-gray-300 transition text-left"><i class="fa-solid fa-users w-5 text-amber-400"></i><span>View Members</span></button>
+                            <div>
+                                <button type="button" onclick="toggleSubmenu('fellowshipSubmenu')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg hover:bg-white/5 text-gray-300 transition text-left"><span class="flex items-center space-x-3"><i class="fa-solid fa-people-group w-5 text-purple-400"></i><span>Fellowship Group</span></span><i class="fa-solid fa-chevron-down text-xs text-gray-500"></i></button>
+                                <div id="fellowshipSubmenu" class="hidden ml-4 mt-1 space-y-1 pl-3 border-l border-white/10 text-xs">${FELLOWSHIP_GROUPS.map(g => `<button type="button" onclick="closeSidebarIfMobile('adminSidebar'); switchAdminView('fellowship_group', '${g}');" class="w-full text-left py-1.5 px-2 rounded hover:bg-white/5 text-gray-300 hover:text-white">${g}</button>`).join('')}</div>
+                            </div>
+                            <div>
+                                <button type="button" onclick="toggleSubmenu('workersDeptSubmenu')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg hover:bg-white/5 text-gray-300 transition text-left"><span class="flex items-center space-x-3"><i class="fa-solid fa-briefcase w-5 text-cyan-400"></i><span>Workers Department</span></span><i class="fa-solid fa-chevron-down text-xs text-gray-500"></i></button>
+                                <div id="workersDeptSubmenu" class="hidden ml-4 mt-1 space-y-1 pl-3 border-l border-white/10 text-xs">${WORKER_DEPARTMENTS.map(d => `<button type="button" onclick="closeSidebarIfMobile('adminSidebar'); switchAdminView('worker_dept', '${d}');" class="w-full text-left py-1.5 px-2 rounded hover:bg-white/5 text-gray-300 hover:text-white">${d}</button>`).join('')}</div>
+                            </div>
+                            <div>
+                                <button type="button" onclick="toggleSubmenu('assignLeaderSubmenu')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg hover:bg-white/5 text-gray-300 transition text-left"><span class="flex items-center space-x-3"><i class="fa-solid fa-user-tie w-5 text-amber-400"></i><span>Assign Group Leader</span></span><i class="fa-solid fa-chevron-down text-xs text-gray-500"></i></button>
+                                <div id="assignLeaderSubmenu" class="hidden ml-4 mt-1 space-y-1 pl-3 border-l border-amber-500/30 text-xs">${LEADER_FELLOWSHIP_GROUPS.map(g => `<button type="button" onclick="closeSidebarIfMobile('adminSidebar'); switchAdminView('assign_leader', '${g}');" class="w-full text-left py-1.5 px-2 rounded hover:bg-white/5 text-amber-300 hover:text-white">${g}</button>`).join('')}</div>
+                            </div>
+                            <div>
+                                <button type="button" onclick="toggleSubmenu('assignDutySubmenu')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg hover:bg-white/5 text-gray-300 transition text-left"><span class="flex items-center space-x-3"><i class="fa-solid fa-clipboard-list w-5 text-indigo-400"></i><span>Assign Duty</span></span><i class="fa-solid fa-chevron-down text-xs text-gray-500"></i></button>
+                                <div id="assignDutySubmenu" class="hidden ml-4 mt-1 space-y-1 pl-3 border-l border-indigo-500/30 text-xs">${LEADER_FELLOWSHIP_GROUPS.map(g => `<button type="button" onclick="closeSidebarIfMobile('adminSidebar'); switchAdminView('assign_duty', '${g}');" class="w-full text-left py-1.5 px-2 rounded hover:bg-white/5 text-indigo-300 hover:text-white">${g}</button>`).join('')}</div>
+                            </div>
+                            <button type="button" onclick="closeSidebarIfMobile('adminSidebar'); switchAdminView('notifications');" class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg hover:bg-white/5 text-gray-300 transition text-left"><i class="fa-solid fa-bell w-5 text-amber-400"></i><span>Notification</span></button>
+                            <div>
+                                <button type="button" onclick="toggleSubmenu('adminSettingsSubmenu')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg hover:bg-white/5 text-gray-300 transition text-left"><span class="flex items-center space-x-3"><i class="fa-solid fa-gear w-5 text-gray-400"></i><span>Settings</span></span><i class="fa-solid fa-chevron-down text-xs text-gray-500"></i></button>
+                                <div id="adminSettingsSubmenu" class="hidden ml-4 mt-1 space-y-1 pl-3 border-l border-white/10 text-xs">
+                                    <button type="button" onclick="closeSidebarIfMobile('adminSidebar'); switchAdminView('settings_reset_cards');" class="w-full text-left py-1.5 px-2 rounded hover:bg-white/5 text-red-400 hover:text-red-300 font-semibold">Reset Cards</button>
+                                    <button type="button" onclick="closeSidebarIfMobile('adminSidebar'); switchAdminView('settings_theme');" class="w-full text-left py-1.5 px-2 rounded hover:bg-white/5 text-amber-300 hover:text-amber-200 font-semibold">Theme</button>
+                                    <button type="button" onclick="closeSidebarIfMobile('adminSidebar'); switchAdminView('settings_sound');" class="w-full text-left py-1.5 px-2 rounded hover:bg-white/5 text-cyan-300 hover:text-cyan-200 font-semibold">Notification Sound</button>
+                                </div>
+                            </div>
+                            <button type="button" onclick="adminLogout()" class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg hover:bg-red-500/15 text-red-400 font-semibold transition text-left"><i class="fa-solid fa-right-from-bracket w-5"></i><span>Logout</span></button>
                         </nav>
                     </aside>
+
                     <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
                         <header class="card-bg border-b border-white/10 h-16 flex items-center justify-between px-4 sm:px-6 z-40">
-                            <div class="flex items-center space-x-3 min-w-0">
-                                <button type="button" data-sidebar-toggle="true" onclick="toggleAdminSidebar(event)" class="lg:hidden text-gray-300 hover:text-white shrink-0"><i class="fa-solid fa-bars text-xl"></i></button>
-                                <h2 id="adminHeaderTitle" class="text-base font-bold text-amber-400 truncate">Main Admin Dashboard</h2>
+                            <div class="flex items-center space-x-3">
+                                <button type="button" data-sidebar-toggle="true" onclick="toggleAdminSidebar(event)" class="lg:hidden text-gray-300 hover:text-white"><i class="fa-solid fa-bars text-xl"></i></button>
+                                <button type="button" onclick="adminNavigateBack()" class="bg-white/10 hover:bg-white/15 text-amber-300 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5"><i class="fa-solid fa-arrow-left"></i><span>Back</span></button>
+                                <h2 id="adminHeaderTitle" class="text-sm sm:text-base font-bold text-amber-400">Main Admin Dashboard</h2>
                             </div>
+                            <button type="button" onclick="switchAdminView('notifications')" class="relative p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-amber-300 transition" title="Admin Notifications"><i class="fa-solid fa-bell text-base"></i><span id="adminTopNotifBadge" class="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-extrabold flex items-center justify-center ${getAdminNotificationsStore().length > 0 ? 'bg-red-600 text-white' : 'bg-gray-700 text-gray-300'}">${getAdminNotificationsStore().length}</span></button>
                         </header>
-                        <main id="adminMainContent" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5"></main>
+                        <main id="adminMainContent" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6"></main>
                     </div>
                 </div>
             `;
-            switchAdminView('dashboard');
+
+            switchAdminView('dashboard', false);
             refreshAllVisibleLogosAcrossScreen();
         }
 
         function toggleAdminSidebar(e) { if (e) e.stopPropagation(); const sb = document.getElementById('adminSidebar'); if (sb) sb.classList.toggle('-translate-x-full'); }
+        function toggleSubmenu(id) { const el = document.getElementById(id); if (el) el.classList.toggle('hidden'); }
         function adminLogout() { clearAllActiveSessions(); applyActiveThemeAndTemplate(); renderLoginPage(); }
-
-        async function switchAdminView(viewName) {
-            const main = document.getElementById('adminMainContent');
-            if (!main) return;
-            if (viewName === 'members') {
-                const members = await fetchAllMembersFromSupabase();
-                main.innerHTML = `<div class="card-bg p-5 rounded-2xl border border-white/10 space-y-3"><h3 class="text-sm font-bold text-amber-300">All Members (${members.length})</h3><div class="space-y-2">${members.map(m => `<div class="p-3 rounded-xl bg-black/30 border border-white/10 flex items-center justify-between text-xs"><div><p class="font-bold text-white">${m.full_name}</p><p class="text-gray-400">${m.phone || ''} • ${inferFellowshipFromMember(m)}</p></div><button type="button" onclick="quickAssignGroupLeader('${inferFellowshipFromMember(m).replace(/'/g, "\\'")}', '${getMemberKey(m).replace(/'/g, "\\'")}', '${m.full_name.replace(/'/g, "\\'")}')" class="bg-amber-600 text-black font-bold px-3 py-1.5 rounded-lg">Make Group Leader</button></div>`).join('')}</div></div>`;
+        function adminNavigateBack() {
+            if (checkSessionExpiryAndRedirectIfNeeded()) return;
+            touchSessionActivity();
+            if (currentAdminViewName === 'dashboard' && selectedAdminInlineItem) { selectedAdminInlineItem = null; renderDashboardCardsOnly(); return; }
+            if (currentAdminViewName === 'dashboard' && activeAdminCardKey) { activeAdminCardKey = null; activeAdminCardTitle = ''; selectedAdminInlineItem = null; renderDashboardCardsOnly(); return; }
+            if (adminNavigationStack.length > 1) {
+                adminNavigationStack.pop();
+                const prev = adminNavigationStack[adminNavigationStack.length - 1] || 'dashboard';
+                switchAdminView(prev, false);
                 return;
             }
-            main.innerHTML = `<div class="card-bg p-5 rounded-2xl border border-white/10 space-y-4"><h3 class="text-sm font-bold text-amber-300">Admin Financial Overview</h3><div class="h-56"><canvas id="adminFinancialChartCanvas"></canvas></div></div>`;
-            await refreshLiveAdminDashboardData();
+            if (currentAdminViewName !== 'dashboard') { switchAdminView('dashboard', false); return; }
+            switchAdminView('dashboard', false);
         }
 
-        // Ensures leader and vice cannot be assigned twice before another leader is selected from a group fellowship
-        function quickAssignGroupLeader(groupName, memberKey, fullName) {
+        async function switchAdminView(viewName, param = null, pushHistory = true) {
+            if (checkSessionExpiryAndRedirectIfNeeded()) return;
+            touchSessionActivity();
+            currentAdminViewName = viewName;
+            activeAdminCardKey = null;
+            selectedAdminInlineItem = null;
+            if (pushHistory && adminNavigationStack[adminNavigationStack.length - 1] !== viewName) adminNavigationStack.push(viewName);
+
+            const main = document.getElementById('adminMainContent');
+            const headerTitle = document.getElementById('adminHeaderTitle');
+            if (!main) return;
+
+            if (viewName === 'dashboard') {
+                if (headerTitle) headerTitle.innerText = 'Main Admin Dashboard';
+                await refreshLiveAdminDashboardData();
+                renderDashboardCardsOnly();
+                return;
+            }
+            if (viewName === 'add_member') {
+                if (headerTitle) headerTitle.innerText = 'Add New Member';
+                main.innerHTML = `
+                    <div class="card-bg p-6 rounded-2xl border border-white/10 max-w-2xl">
+                        <h3 class="text-base font-bold text-amber-400 mb-4">Register New Ministry Member</h3>
+                        <form onsubmit="event.preventDefault(); handleSaveNewMember();" class="space-y-4">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div><label class="block text-xs font-semibold text-gray-300 mb-1">Full Name *</label><input type="text" id="newMemberName" required placeholder="e.g. Samuel Adeyemi" class="w-full bg-black/40 border border-white/15 rounded-lg px-3.5 py-2 text-xs text-white"></div>
+                                <div><label class="block text-xs font-semibold text-gray-300 mb-1">Phone Number *</label><input type="text" id="newMemberPhone" required placeholder="e.g. 08031234567" class="w-full bg-black/40 border border-white/15 rounded-lg px-3.5 py-2 text-xs text-white"></div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div><label class="block text-xs font-semibold text-gray-300 mb-1">WhatsApp Number</label><input type="text" id="newMemberWhatsapp" placeholder="e.g. 08031234567" class="w-full bg-black/40 border border-white/15 rounded-lg px-3.5 py-2 text-xs text-white"></div>
+                                <div><label class="block text-xs font-semibold text-gray-300 mb-1">4-Digit PIN *</label><input type="password" id="newMemberPin" maxlength="4" required placeholder="1234" class="w-full bg-black/40 border border-white/15 rounded-lg px-3.5 py-2 text-xs text-white font-mono"></div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div><label class="block text-xs font-semibold text-gray-300 mb-1">Fellowship Group *</label><select id="newMemberFellowship" class="w-full bg-black/50 border border-white/15 rounded-lg px-3.5 py-2 text-xs text-white">${FELLOWSHIP_GROUPS.map(g => `<option value="${g}">${g}</option>`).join('')}</select></div>
+                                <div><label class="block text-xs font-semibold text-gray-300 mb-1">Worker Department (Optional)</label><select id="newMemberDept" class="w-full bg-black/50 border border-white/15 rounded-lg px-3.5 py-2 text-xs text-white"><option value="">-- None / Non-Worker --</option>${WORKER_DEPARTMENTS.map(d => `<option value="${d}">${d}</option>`).join('')}</select></div>
+                            </div>
+                            <button type="submit" id="saveNewMemberBtn" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-2.5 rounded-xl text-xs transition shadow-lg">Save Member</button>
+                        </form>
+                    </div>
+                `;
+                return;
+            }
+            if (viewName === 'view_members') {
+                if (headerTitle) headerTitle.innerText = 'All Ministry Members';
+                const all = await fetchAllMembersFromSupabase();
+                main.innerHTML = `<div class="card-bg p-5 rounded-2xl border border-white/10 space-y-3"><h3 class="text-sm font-bold text-amber-300">All Members (${all.length})</h3><div class="space-y-2">${all.map(m => `<div class="p-3 rounded-xl bg-black/30 border border-white/10 flex items-center justify-between text-xs"><div><p class="font-bold text-white">${m.full_name}</p><p class="text-gray-400">${inferFellowshipFromMember(m)} • ${m.phone || 'N/A'}</p></div><span class="text-amber-300 font-mono">${m.member_id || ''}</span></div>`).join('')}</div></div>`;
+                return;
+            }
+            if (viewName === 'fellowship_group') {
+                activeFellowshipGroupName = param || FELLOWSHIP_GROUPS[0];
+                if (headerTitle) headerTitle.innerText = activeFellowshipGroupName;
+                const all = await fetchAllMembersFromSupabase();
+                const list = all.filter(m => inferFellowshipFromMember(m) === activeFellowshipGroupName);
+                main.innerHTML = `<div class="card-bg p-5 rounded-2xl border border-white/10 space-y-3"><h3 class="text-sm font-bold text-purple-300">${activeFellowshipGroupName} (${list.length})</h3><div class="space-y-2">${list.map(m => `<div class="p-3 rounded-xl bg-black/30 border border-white/10 text-xs flex justify-between"><span class="font-bold text-white">${m.full_name}</span><span class="text-gray-400">${m.phone || 'N/A'}</span></div>`).join('')}</div></div>`;
+                return;
+            }
+            if (viewName === 'worker_dept') {
+                const dept = param || WORKER_DEPARTMENTS[0];
+                if (headerTitle) headerTitle.innerText = `Workers — ${dept}`;
+                const all = await fetchAllMembersFromSupabase();
+                const list = all.filter(m => getMemberDepartment(m) === dept);
+                main.innerHTML = `<div class="card-bg p-5 rounded-2xl border border-white/10 space-y-3"><h3 class="text-sm font-bold text-cyan-300">${dept} (${list.length})</h3><div class="space-y-2">${list.map(m => `<div class="p-3 rounded-xl bg-black/30 border border-white/10 text-xs flex justify-between"><span class="font-bold text-white">${m.full_name}</span><span class="text-gray-400">${m.phone || 'N/A'}</span></div>`).join('')}</div></div>`;
+                return;
+            }
+            if (viewName === 'assign_leader') {
+                const g = param || LEADER_FELLOWSHIP_GROUPS[0];
+                if (headerTitle) headerTitle.innerText = `Assign Group Leader — ${g}`;
+                const all = await fetchAllMembersFromSupabase();
+                const list = all.filter(m => inferFellowshipFromMember(m) === g);
+                main.innerHTML = `<div class="card-bg p-5 rounded-2xl border border-amber-500/25 space-y-3"><h3 class="text-sm font-bold text-amber-300">Assign Leader / Vice — ${g}</h3><div class="space-y-2">${list.map(m => `<div class="p-3 rounded-xl bg-black/30 border border-white/10 flex items-center justify-between text-xs"><div><p class="font-bold text-white">${m.full_name}</p><p class="text-gray-400">${m.phone || 'N/A'}</p></div><div class="space-x-2"><button type="button" onclick="assignGroupLeaderRole('${g.replace(/'/g, "\\'")}', '${getMemberKey(m).replace(/'/g, "\\'")}', '${String(m.full_name).replace(/'/g, "\\'")}', 'leader')" class="bg-amber-600 text-black font-bold px-3 py-1 rounded-lg">Make Leader</button><button type="button" onclick="assignGroupLeaderRole('${g.replace(/'/g, "\\'")}', '${getMemberKey(m).replace(/'/g, "\\'")}', '${String(m.full_name).replace(/'/g, "\\'")}', 'vice')" class="bg-blue-600 text-white font-bold px-3 py-1 rounded-lg">Make Vice</button></div></div>`).join('')}</div></div>`;
+                return;
+            }
+            if (viewName === 'assign_duty') {
+                const g = param || LEADER_FELLOWSHIP_GROUPS[0];
+                if (headerTitle) headerTitle.innerText = `Assign Duty — ${g}`;
+                const all = await fetchAllMembersFromSupabase();
+                const list = all.filter(m => inferFellowshipFromMember(m) === g);
+                main.innerHTML = `<div class="card-bg p-5 rounded-2xl border border-indigo-500/25 space-y-3"><h3 class="text-sm font-bold text-indigo-300">Assign Duty — ${g}</h3><div class="space-y-2">${list.map(m => {
+                    const mKey = getMemberKey(m);
+                    return `<div class="p-3 rounded-xl bg-black/30 border border-white/10 flex items-center justify-between text-xs gap-2"><span class="font-bold text-white">${m.full_name}</span><div class="flex items-center space-x-2"><select id="dutySel_${mKey}" class="bg-black/50 border border-white/15 rounded-lg px-2 py-1 text-xs text-white">${ASSIGNABLE_DUTIES_LIST.map(d => `<option value="${d}">${d}</option>`).join('')}</select><button type="button" onclick="saveMemberDutyAssignment('${mKey.replace(/'/g, "\\'")}', document.getElementById('dutySel_${mKey.replace(/'/g, "\\'")}').value)" class="bg-emerald-600 text-white font-bold px-3 py-1 rounded-lg">Assign</button></div></div>`;
+                }).join('')}</div></div>`;
+                return;
+            }
+            if (viewName === 'notifications') {
+                if (headerTitle) headerTitle.innerText = 'Admin Notifications';
+                const list = getAdminNotificationsStore();
+                main.innerHTML = `<div class="card-bg p-5 rounded-2xl border border-amber-500/25 space-y-3"><h3 class="text-sm font-bold text-amber-300">Admin Notifications (${list.length})</h3><div class="space-y-2">${list.length === 0 ? `<p class="text-xs text-gray-400">No notifications yet.</p>` : list.map(n => `<div class="p-3.5 rounded-xl bg-black/30 border border-white/10 text-xs space-y-1"><div class="flex justify-between"><strong class="text-white">${n.title}</strong><span class="text-gray-400">${n.timestamp || n.date || ''}</span></div><p class="text-gray-300 whitespace-pre-line">${n.body}</p></div>`).join('')}</div></div>`;
+                return;
+            }
+            if (viewName === 'settings_theme') {
+                if (headerTitle) headerTitle.innerText = 'Theme Settings';
+                main.innerHTML = `<div class="card-bg p-5 rounded-2xl border border-amber-500/25 space-y-3 max-w-lg"><h3 class="text-sm font-bold text-amber-300">Select Theme</h3><button type="button" onclick="saveAdminSettings({ theme: 'midnight' }); renderFullAdminDashboard();" class="w-full p-3 rounded-xl bg-black/30 border border-white/10 text-left text-xs font-semibold">Midnight Navy & Amber</button><button type="button" onclick="saveAdminSettings({ theme: 'emerald' }); renderFullAdminDashboard();" class="w-full p-3 rounded-xl bg-black/30 border border-white/10 text-left text-xs font-semibold">Emerald Royal</button><button type="button" onclick="saveAdminSettings({ theme: 'crimson' }); renderFullAdminDashboard();" class="w-full p-3 rounded-xl bg-black/30 border border-white/10 text-left text-xs font-semibold">Crimson Gold</button></div>`;
+                return;
+            }
+            if (viewName === 'settings_sound') {
+                if (headerTitle) headerTitle.innerText = 'Notification Sound Settings';
+                const cfg = getAdminSettings();
+                main.innerHTML = `<div class="card-bg p-5 rounded-2xl border border-cyan-500/25 space-y-3 max-w-lg"><h3 class="text-sm font-bold text-cyan-300">Notification Sound Preset</h3><select onchange="saveAdminSettings({ soundPreset: this.value })" class="w-full bg-black/50 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white">${ADMIN_NOTIFICATION_SOUNDS.map(s => `<option value="${s}" ${cfg.soundPreset === s ? 'selected' : ''}>${s}</option>`).join('')}</select></div>`;
+                return;
+            }
+            if (viewName === 'settings_reset_cards') {
+                if (headerTitle) headerTitle.innerText = 'Reset Cards';
+                main.innerHTML = `<div class="card-bg p-5 rounded-2xl border border-red-500/25 space-y-3 max-w-lg"><h3 class="text-sm font-bold text-red-300">Reset Leadership & Exco Assignments</h3><button type="button" onclick="openResetCodeModal(['leader','exco'], 'Group Leaders & Excos')" class="bg-red-600 hover:bg-red-700 text-white font-bold px-4 py-2 rounded-xl text-xs">Request 6-Digit Reset Code</button></div>`;
+            }
+        }
+
+        function assignGroupLeaderRole(groupName, memberKey, memberName, roleType) {
             const map = getGroupLeadershipMap();
             if (!map[groupName]) map[groupName] = {};
-            map[groupName].leader = { key: memberKey, name: fullName, role: 'Group Leader', group: groupName };
-            if (map[groupName].vice && map[groupName].vice.key === memberKey) {
-                delete map[groupName].vice;
-            }
+            map[groupName][roleType] = { key: String(memberKey), name: memberName, group: groupName, role: roleType };
             saveGroupLeadershipMap(map);
-            showModal('Group Leader Assigned', `<strong>${fullName}</strong> is now Group Leader of <strong>${groupName}</strong> (previous leader replaced).`);
+            showModal('Role Assigned', `${memberName} assigned as ${roleType === 'leader' ? 'Group Leader' : 'Vice'} for ${groupName}.`);
+        }
+
+        function saveMemberDutyAssignment(memberKey, dutyName) {
+            const map = getMemberDutiesMap();
+            const existing = Array.isArray(map[memberKey]) ? map[memberKey] : [];
+            if (!existing.includes(dutyName)) existing.push(dutyName);
+            map[memberKey] = existing;
+            saveMemberDutiesMap(map);
+            showModal('Duty Assigned', `"${dutyName}" assigned to member.`);
+        }
+
+        async function handleSaveNewMember() {
+            const fullName = (document.getElementById('newMemberName')?.value || '').trim();
+            const phone = (document.getElementById('newMemberPhone')?.value || '').trim();
+            const whatsapp = (document.getElementById('newMemberWhatsapp')?.value || '').trim() || phone;
+            const pin = (document.getElementById('newMemberPin')?.value || '').trim();
+            const fellowship = document.getElementById('newMemberFellowship')?.value || FELLOWSHIP_GROUPS[0];
+            const dept = document.getElementById('newMemberDept')?.value || '';
+            const btn = document.getElementById('saveNewMemberBtn');
+
+            if (!fullName || !phone || !/^\d{4}$/.test(pin)) {
+                showModal('Invalid Input', 'Please enter Full Name, Phone Number, and a 4-digit numeric PIN.', null, false);
+                return;
+            }
+            btn.disabled = true;
+            btn.innerText = 'Saving...';
+            try {
+                const hashedPin = await hashPin(pin);
+                const memberId = 'COM-' + String(Math.floor(1000 + Math.random() * 9000));
+                const { data: inserted, error } = await supabaseClient
+                    .from('members')
+                    .insert([{ full_name: fullName, phone, whatsapp, pin_code: hashedPin, member_id: memberId, assigned_department: dept || null, is_worker: Boolean(dept) }])
+                    .select()
+                    .maybeSingle();
+                if (error) throw error;
+
+                const fMap = getMemberFellowshipOverrideMap();
+                if (inserted?.id) fMap[String(inserted.id)] = fellowship;
+                fMap[String(phone)] = fellowship;
+                localStorage.setItem('ocm_member_fellowship_map_v1', JSON.stringify(fMap));
+
+                showModal('Member Saved', `${fullName} added to ${fellowship} (ID: ${memberId}).`, () => switchAdminView('view_members'));
+            } catch (err) {
+                showModal('Error Saving Member', err.message || 'Could not save member.', null, false);
+            } finally {
+                btn.disabled = false;
+                btn.innerText = 'Save Member';
+            }
+        }
+
+        function renderDashboardCardsOnly() {
+            const main = document.getElementById('adminMainContent');
+            if (!main) return;
+            const d = liveAdminDashboardData;
+            const cards = [
+                { key: 'welfare_offering', label: 'Welfare Offering', val: formatNaira(d.welfareOffering), color: 'text-emerald-400' },
+                { key: 'tithe_record', label: 'Tithe Record', val: formatNaira(d.titheRecord), color: 'text-amber-300' },
+                { key: 'offering_record', label: 'Offering Record', val: formatNaira(d.offeringRecord), color: 'text-blue-300' },
+                { key: 'seed_record', label: 'Seed Record', val: formatNaira(d.seedRecord), color: 'text-purple-300' },
+                { key: 'building_offering', label: 'Building Offering', val: formatNaira(d.buildingOffering), color: 'text-cyan-300' },
+                { key: 'welfare_record', label: 'Welfare Record', val: formatNaira(d.welfareRecord), color: 'text-rose-300' },
+                { key: 'maintenance_record', label: 'Maintenance Record', val: formatNaira(d.maintenanceRecord), color: 'text-orange-300' },
+                { key: 'maintenance_purchase', label: 'Maintenance Purchase', val: formatNaira(d.maintenancePurchase), color: 'text-pink-300' },
+                { key: 'testimonies', label: 'Testimonies', val: `${d.testimoniesCount}`, color: 'text-yellow-300' },
+                { key: 'car_count', label: 'Car Count', val: `${d.carCount}`, color: 'text-teal-300' }
+            ];
+
+            main.innerHTML = `
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                    ${cards.map(c => `<button type="button" onclick="openAdminCardInline('${c.key}', '${c.label}')" class="premium-stat-card p-3.5 rounded-xl border border-white/10 hover:border-amber-400 text-left transition"><span class="text-[10px] uppercase font-bold text-gray-400 block truncate">${c.label}</span><p class="text-xs sm:text-sm font-extrabold ${c.color} mt-0.5 truncate">${c.val}</p></button>`).join('')}
+                </div>
+                <div id="adminCardInlinePanel" class="${activeAdminCardKey ? '' : 'hidden'} card-bg p-5 rounded-2xl border border-amber-500/30 space-y-3">
+                    ${activeAdminCardKey ? renderAdminCardInlineHtml(activeAdminCardKey, activeAdminCardTitle) : ''}
+                </div>
+                <div class="card-bg p-5 rounded-2xl border border-white/10 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h3 class="text-sm font-bold text-amber-300">Financial Overview Chart</h3>
+                        <span class="text-xs text-gray-300">Inflow: <strong class="text-emerald-400">${formatNaira(d.inflow)}</strong> • Expenses: <strong class="text-rose-400">${formatNaira(d.expenses)}</strong> • Balance: <strong class="text-cyan-300">${formatNaira(d.balance)}</strong></span>
+                    </div>
+                    <div class="h-60"><canvas id="adminFinancialChartCanvas"></canvas></div>
+                </div>
+            `;
+            renderAdminFinancialChart('adminFinancialChartCanvas');
+        }
+
+        function openAdminCardInline(cardKey, title) {
+            activeAdminCardKey = cardKey;
+            activeAdminCardTitle = title;
+            selectedAdminInlineItem = null;
+            renderDashboardCardsOnly();
+        }
+
+        function renderAdminCardInlineHtml(cardKey, title) {
+            const list = Array.isArray(liveAdminDashboardData.itemsByKey?.[cardKey]) ? liveAdminDashboardData.itemsByKey[cardKey] : [];
+            return `
+                <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
+                    <h4 class="text-sm font-bold text-amber-300">${title} (${list.length})</h4>
+                    <button type="button" onclick="activeAdminCardKey = null; renderDashboardCardsOnly();" class="text-xs text-gray-400 hover:text-white"><i class="fa-solid fa-xmark"></i> Close</button>
+                </div>
+                <div class="space-y-2">${list.length === 0 ? `<p class="text-xs text-gray-400">No records found for ${title}.</p>` : list.map(it => `<div class="p-3 rounded-xl bg-black/30 border border-white/10 text-xs flex justify-between"><span class="font-bold text-white">${it.title || 'Record'}</span><span class="text-emerald-300 font-bold">${it.amount != null ? formatNaira(it.amount) : (it.date || '')}</span></div>`).join('')}</div>
+            `;
+        }
+
+        function openResetCodeModal(roleKeys, labelText) {
+            pendingResetRoleKeys = roleKeys;
+            pendingResetRoleDisplayNames = labelText;
+            generatedSixDigitResetCode = String(Math.floor(100000 + Math.random() * 900000));
+            document.getElementById('resetTargetRoleLabel').innerText = labelText;
+            document.getElementById('resetCodeHelperHint').innerText = `Verification Code Dispatch: ${generatedSixDigitResetCode}`;
+            document.getElementById('resetVerificationCodeInput').value = '';
+            document.getElementById('resetCodeModal').classList.remove('hidden');
         }
 
         function closeResetCodeModal() {
-            pendingResetRoleKeys = [];
-            pendingResetRoleDisplayNames = '';
-            generatedSixDigitResetCode = '';
             document.getElementById('resetCodeModal').classList.add('hidden');
         }
 
         function verifyAndClearResetRoles() {
+            const entered = (document.getElementById('resetVerificationCodeInput')?.value || '').trim();
+            if (entered !== generatedSixDigitResetCode) {
+                showModal('Invalid Code', 'Please enter the exact 6-digit verification code.', null, false);
+                return;
+            }
+            if (pendingResetRoleKeys.includes('leader')) localStorage.removeItem('ocm_group_leadership_v1');
+            if (pendingResetRoleKeys.includes('exco')) localStorage.removeItem('ocm_group_excos_v1');
             closeResetCodeModal();
+            showModal('Cleared', `${pendingResetRoleDisplayNames} cleared successfully.`);
         }
 
-        // Start App
-        restoreValidSessionsOrExpire();
-        applyActiveThemeAndTemplate();
-        if (activeAdminSession) {
-            renderFullAdminDashboard();
-        } else if (activeMemberSession) {
-            renderMemberDashboard();
-        } else {
-            renderLoadingScreen();
-        }
+        window.addEventListener('DOMContentLoaded', () => {
+            applyActiveThemeAndTemplate();
+            restoreValidSessionsOrExpire();
+            if (activeAdminSession) {
+                renderFullAdminDashboard();
+            } else if (activeMemberSession) {
+                renderMemberDashboard();
+            } else {
+                renderLoadingScreen();
+            }
+        });
     </script>
 </body>
 </html>
