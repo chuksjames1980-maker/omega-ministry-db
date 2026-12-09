@@ -41,7 +41,7 @@
         .card-bg {
             background: linear-gradient(180deg, rgba(20, 30, 58, 0.92) 0%, rgba(12, 19, 39, 0.96) 100%);
             border: 1px solid rgba(255, 255, 255, 0.08);
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.35);
+            box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.35);
         }
         .sidebar-glass {
             background: linear-gradient(180deg, rgba(15, 23, 46, 0.86) 0%, rgba(9, 14, 30, 0.92) 100%);
@@ -51,13 +51,13 @@
             box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.35);
         }
         .premium-stat-card {
-            background: linear-gradient(165deg, rgba(23, 35, 68, 0.92) 0%, rgba(10, 16, 34, 0.98) 100%);
+            background: linear-gradient(165deg, rgba(23, 35, 68, 0.94) 0%, rgba(10, 16, 34, 0.98) 100%);
             border: 1px solid rgba(255, 255, 255, 0.09);
-            box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+            box-shadow: 0 8px 18px -8px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
         }
         .premium-stat-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 16px 32px -8px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+            transform: translateY(-1px);
+            box-shadow: 0 12px 22px -8px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
         }
         body.theme-emerald-royal {
             --bg-deep: #041310;
@@ -86,11 +86,11 @@
             border-color: rgba(251, 191, 36, 0.18);
         }
         body.member-template-compact .premium-stat-card {
-            border-radius: 0.65rem;
-            padding: 0.65rem;
+            border-radius: 0.6rem;
+            padding: 0.5rem;
         }
         body.member-template-compact .card-bg {
-            border-radius: 0.85rem;
+            border-radius: 0.8rem;
         }
         @keyframes slideInRight {
             from { transform: translateX(60px); opacity: 0; }
@@ -1725,7 +1725,7 @@
                             </div>
                         </header>
 
-                        <main id="memberMainContent" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5"></main>
+                        <main id="memberMainContent" class="flex-1 overflow-y-auto p-3 sm:p-6 space-y-4"></main>
                     </div>
                 </div>
             `;
@@ -1918,8 +1918,8 @@
                         backgroundColor: ['#10b981', '#22d3ee', '#8b5cf6'],
                         borderColor: ['#34d399', '#67e8f9', '#a78bfa'],
                         borderWidth: 1,
-                        borderRadius: 8,
-                        maxBarThickness: 64
+                        borderRadius: 6,
+                        maxBarThickness: 56
                     }]
                 },
                 options: {
@@ -1934,7 +1934,7 @@
                         }
                     },
                     scales: {
-                        x: { ticks: { color: '#d1d5db', font: { size: 11, weight: 'bold' } }, grid: { color: 'rgba(255,255,255,0.06)' } },
+                        x: { ticks: { color: '#d1d5db', font: { size: 10, weight: 'bold' } }, grid: { color: 'rgba(255,255,255,0.06)' } },
                         y: {
                             min: 0, max: 100,
                             ticks: { color: '#9ca3af', font: { size: 10 }, callback: (val) => `${val}%` },
@@ -1983,91 +1983,91 @@
             if (headerTitle) headerTitle.innerText = 'Member Dashboard';
 
             const cards = [
-                { key: 'my_dues', label: 'My Dues', value: `${bundle.paidDues.length} Paid`, sub: 'Monthly dues history', icon: 'fa-circle-check', color: 'text-emerald-400', border: 'border-emerald-500/25 hover:border-emerald-400' },
-                { key: 'my_arrears', label: 'My Arrears', value: `${bundle.unpaidArrears.length} Owing`, sub: 'Pending monthly dues', icon: 'fa-circle-xmark', color: 'text-red-400', border: 'border-red-500/25 hover:border-red-400' },
-                { key: 'group_expenses', label: 'Group Expenses', value: formatNaira(bundle.totalGroupExpenses), sub: `${bundle.group} spending`, icon: 'fa-receipt', color: 'text-amber-400', border: 'border-amber-500/25 hover:border-amber-400' },
-                { key: 'group_balance', label: 'Group Balance', value: formatNaira(bundle.groupBalance), sub: 'Net fellowship balance', icon: 'fa-scale-balanced', color: 'text-cyan-300', border: 'border-cyan-500/25 hover:border-cyan-400' },
-                { key: 'projects', label: 'Projects', value: `${bundle.allProjects.length} Project(s)`, sub: 'Fellowship projects', icon: 'fa-diagram-project', color: 'text-indigo-300', border: 'border-indigo-500/25 hover:border-indigo-400' },
-                { key: 'project_paid', label: 'Project Paid', value: `${bundle.projectPaid.length} Paid`, sub: 'Completed & partial', icon: 'fa-folder-check', color: 'text-blue-400', border: 'border-blue-500/25 hover:border-blue-400' },
-                { key: 'unpaid_project', label: 'Unpaid Project', value: `${bundle.unpaidProject.length} Unpaid`, sub: 'Outstanding balance', icon: 'fa-folder-open', color: 'text-purple-400', border: 'border-purple-500/25 hover:border-purple-400' },
+                { key: 'my_dues', label: 'My Dues', value: `${bundle.paidDues.length} Paid`, sub: 'Monthly dues', icon: 'fa-circle-check', color: 'text-emerald-400', border: 'border-emerald-500/25 hover:border-emerald-400' },
+                { key: 'my_arrears', label: 'My Arrears', value: `${bundle.unpaidArrears.length} Owing`, sub: 'Pending dues', icon: 'fa-circle-xmark', color: 'text-red-400', border: 'border-red-500/25 hover:border-red-400' },
+                { key: 'group_expenses', label: 'Group Expenses', value: formatNaira(bundle.totalGroupExpenses), sub: 'Group spend', icon: 'fa-receipt', color: 'text-amber-400', border: 'border-amber-500/25 hover:border-amber-400' },
+                { key: 'group_balance', label: 'Group Balance', value: formatNaira(bundle.groupBalance), sub: 'Net balance', icon: 'fa-scale-balanced', color: 'text-cyan-300', border: 'border-cyan-500/25 hover:border-cyan-400' },
+                { key: 'projects', label: 'Projects', value: `${bundle.allProjects.length} Project(s)`, sub: 'Group projects', icon: 'fa-diagram-project', color: 'text-indigo-300', border: 'border-indigo-500/25 hover:border-indigo-400' },
+                { key: 'project_paid', label: 'Project Paid', value: `${bundle.projectPaid.length} Paid`, sub: 'Paid projects', icon: 'fa-folder-check', color: 'text-blue-400', border: 'border-blue-500/25 hover:border-blue-400' },
+                { key: 'unpaid_project', label: 'Unpaid Project', value: `${bundle.unpaidProject.length} Unpaid`, sub: 'Unpaid balance', icon: 'fa-folder-open', color: 'text-purple-400', border: 'border-purple-500/25 hover:border-purple-400' },
                 { key: 'minutes', label: 'Minutes', value: `${bundle.minutesList.length} Saved`, sub: 'Meeting minutes', icon: 'fa-file-signature', color: 'text-yellow-300', border: 'border-yellow-500/25 hover:border-yellow-400' },
-                { key: 'my_attendance', label: 'My Attendance', value: `${bundle.attendanceHistory.length} Dates`, sub: `${bundle.meetingAttendancePercentage.toFixed(1)}% present`, icon: 'fa-calendar-check', color: 'text-teal-300', border: 'border-teal-500/25 hover:border-teal-400' }
+                { key: 'my_attendance', label: 'Attendance', value: `${bundle.meetingAttendancePercentage.toFixed(0)}%`, sub: `${bundle.attendanceHistory.length} dates`, icon: 'fa-calendar-check', color: 'text-teal-300', border: 'border-teal-500/25 hover:border-teal-400' }
             ];
 
             main.innerHTML = `
-                <div class="card-bg p-4 rounded-2xl border border-white/10 flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                        <p class="text-xs text-gray-400">Logged in as <strong class="text-white">${activeMemberSession.full_name}</strong></p>
-                        <p class="text-[11px] text-emerald-300 font-semibold">
+                <div class="card-bg p-3 rounded-xl border border-white/10 flex flex-wrap items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <p class="text-xs text-gray-400 truncate">Logged in as <strong class="text-white">${activeMemberSession.full_name}</strong></p>
+                        <p class="text-[10px] text-emerald-300 font-semibold truncate">
                             ${bundle.group}${activeMemberSession.assigned_department ? ` • ${activeMemberSession.assigned_department}` : ''}
                             ${assignedDuties.length > 0 ? ` • Duties: ${assignedDuties.join(', ')}` : ''}
                         </p>
                     </div>
                     <div class="flex flex-wrap items-center gap-1.5">
                         ${leadershipInfo ? `
-                            <button type="button" onclick="openMemberLeadershipDashboard()" class="px-3 py-1 rounded-full text-[11px] font-extrabold bg-amber-500/25 hover:bg-amber-500/40 text-amber-200 border border-amber-400/60 transition cursor-pointer">
+                            <button type="button" onclick="openMemberLeadershipDashboard()" class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-amber-500/25 hover:bg-amber-500/40 text-amber-200 border border-amber-400/60 transition cursor-pointer">
                                 <i class="fa-solid fa-crown mr-1 text-amber-300"></i>${leadershipInfo.role} (${leadershipInfo.group})
                             </button>
                         ` : ''}
                         ${excoRoles.map(role => `
-                            <button type="button" onclick="openExcoPortal('${role.replace(/'/g, "\\'")}')" class="px-3 py-1 rounded-full text-[11px] font-extrabold bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 border border-amber-400/50 transition cursor-pointer">
+                            <button type="button" onclick="openExcoPortal('${role.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 border border-amber-400/50 transition cursor-pointer">
                                 <i class="fa-solid fa-user-shield mr-1"></i>${role}
                             </button>
                         `).join('')}
-                        <span class="text-[11px] font-mono text-amber-300 bg-amber-500/10 border border-amber-500/30 px-2.5 py-1 rounded-full">
+                        <span class="text-[10px] font-mono text-amber-300 bg-amber-500/10 border border-amber-500/30 px-2 py-0.5 rounded-full">
                             ID: ${activeMemberSession.member_id || activeMemberSession.phone}
                         </span>
                     </div>
                 </div>
 
-                <!-- 3x3 MEMBER DASHBOARD CARD CONTAINING OTHER CARDS -->
-                <div class="card-bg p-4 rounded-2xl border border-amber-500/25 space-y-3">
+                <!-- COMPACT 3x3 MEMBER DASHBOARD CARDS (3 PER ROW) -->
+                <div class="card-bg p-3 sm:p-4 rounded-2xl border border-amber-500/25 space-y-2.5">
                     <div class="flex items-center justify-between border-b border-white/10 pb-2">
-                        <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wide text-amber-300">Member Overview Cards (3 × 3)</h3>
-                        <span class="text-[11px] text-gray-400">9 Cards • Click any to inspect</span>
+                        <h3 class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-amber-300">Member Cards (3 × 3)</h3>
+                        <span class="text-[10px] text-gray-400">3 per line • Tap card</span>
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    <div class="grid grid-cols-3 gap-2 sm:gap-3">
                         ${cards.map(c => `
-                            <button type="button" onclick="openMemberCardInline('${c.key}')" class="premium-stat-card p-3.5 rounded-xl border ${c.border} text-left transition cursor-pointer space-y-2 ${activeMemberCardKey === c.key ? 'ring-2 ring-amber-400' : ''}">
-                                <div class="flex items-center justify-between">
-                                    <span class="text-[11px] uppercase font-bold text-gray-200 truncate">${c.label}</span>
-                                    <i class="fa-solid ${c.icon} ${c.color} text-sm shrink-0"></i>
+                            <button type="button" onclick="openMemberCardInline('${c.key}')" class="premium-stat-card p-2 sm:p-3 rounded-xl border ${c.border} text-left transition cursor-pointer flex flex-col justify-between min-h-[82px] sm:min-h-[96px] ${activeMemberCardKey === c.key ? 'ring-2 ring-amber-400' : ''}">
+                                <div class="flex items-center justify-between gap-1">
+                                    <span class="text-[9px] sm:text-[10px] uppercase font-bold text-gray-200 truncate">${c.label}</span>
+                                    <i class="fa-solid ${c.icon} ${c.color} text-[10px] sm:text-xs shrink-0"></i>
                                 </div>
-                                <div class="p-2.5 rounded-lg bg-black/35 border border-white/10">
-                                    <p class="text-xs sm:text-sm font-extrabold ${c.color} truncate">${c.value}</p>
-                                    <p class="text-[10px] text-gray-400 truncate mt-0.5">${c.sub}</p>
+                                <div class="mt-1.5 p-1.5 sm:p-2 rounded-lg bg-black/40 border border-white/10">
+                                    <p class="text-[10px] sm:text-xs font-extrabold ${c.color} truncate leading-tight">${c.value}</p>
+                                    <p class="text-[8px] sm:text-[10px] text-gray-400 truncate mt-0.5">${c.sub}</p>
                                 </div>
                             </button>
                         `).join('')}
                     </div>
                 </div>
 
-                <div id="memberCardInlinePanel" class="${activeMemberCardKey ? '' : 'hidden'} card-bg p-5 rounded-2xl border border-amber-500/30 space-y-4">
+                <div id="memberCardInlinePanel" class="${activeMemberCardKey ? '' : 'hidden'} card-bg p-4 sm:p-5 rounded-2xl border border-amber-500/30 space-y-4">
                     ${activeMemberCardKey ? buildMemberCardDetailHtml(activeMemberCardKey, bundle) : ''}
                 </div>
 
-                <div class="card-bg p-5 rounded-2xl border border-white/10 space-y-4">
-                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
-                        <h3 class="text-sm font-bold text-amber-300">Financial Chart</h3>
-                        <span class="text-[11px] text-gray-400">Dues • Meeting Attendance • Project Paid</span>
+                <div class="card-bg p-4 sm:p-5 rounded-2xl border border-white/10 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2">
+                        <h3 class="text-xs sm:text-sm font-bold text-amber-300">Financial Chart</h3>
+                        <span class="text-[10px] text-gray-400">Dues • Attendance • Project Paid</span>
                     </div>
 
-                    <div class="grid grid-cols-3 gap-2.5 text-center">
-                        <div class="p-2.5 rounded-xl bg-black/30 border border-emerald-500/25">
-                            <p class="text-[10px] uppercase font-bold text-gray-400 truncate">Dues %</p>
-                            <p class="text-xs sm:text-sm font-extrabold text-emerald-400 mt-0.5">${bundle.duesPercentage.toFixed(1)}%</p>
+                    <div class="grid grid-cols-3 gap-2 text-center">
+                        <div class="p-2 rounded-xl bg-black/30 border border-emerald-500/25">
+                            <p class="text-[9px] uppercase font-bold text-gray-400 truncate">Dues %</p>
+                            <p class="text-xs font-extrabold text-emerald-400 mt-0.5">${bundle.duesPercentage.toFixed(1)}%</p>
                         </div>
-                        <div class="p-2.5 rounded-xl bg-black/30 border border-cyan-500/25">
-                            <p class="text-[10px] uppercase font-bold text-gray-400 truncate">Attendance %</p>
-                            <p class="text-xs sm:text-sm font-extrabold text-cyan-300 mt-0.5">${bundle.meetingAttendancePercentage.toFixed(1)}%</p>
+                        <div class="p-2 rounded-xl bg-black/30 border border-cyan-500/25">
+                            <p class="text-[9px] uppercase font-bold text-gray-400 truncate">Attendance %</p>
+                            <p class="text-xs font-extrabold text-cyan-300 mt-0.5">${bundle.meetingAttendancePercentage.toFixed(1)}%</p>
                         </div>
-                        <div class="p-2.5 rounded-xl bg-black/30 border border-purple-500/25">
-                            <p class="text-[10px] uppercase font-bold text-gray-400 truncate">Project Paid %</p>
-                            <p class="text-xs sm:text-sm font-extrabold text-purple-300 mt-0.5">${bundle.projectPaidPercentage.toFixed(1)}%</p>
+                        <div class="p-2 rounded-xl bg-black/30 border border-purple-500/25">
+                            <p class="text-[9px] uppercase font-bold text-gray-400 truncate">Project Paid %</p>
+                            <p class="text-xs font-extrabold text-purple-300 mt-0.5">${bundle.projectPaidPercentage.toFixed(1)}%</p>
                         </div>
                     </div>
 
-                    <div class="h-56">
+                    <div class="h-52">
                         <canvas id="memberFinancialChartCanvas"></canvas>
                     </div>
                 </div>
@@ -2604,7 +2604,7 @@
             showModal('Attendance Saved', `${mem.full_name} marked as ${status}.`, () => renderMemberMainBody());
         }
 
-        // ==================== GROUP LEADERSHIP DASHBOARD (3x3 CARDS) ====================
+        // ==================== GROUP LEADERSHIP DASHBOARD (COMPACT 3x3 CARDS) ====================
         function getGroupLeadershipData(groupName) {
             const yearNow = new Date().getFullYear();
             const addedDues = getGroupDuesRecordsStore(groupName);
@@ -2690,21 +2690,21 @@
                     </aside>
 
                     <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
-                        <header class="card-bg border-b border-white/10 h-16 flex items-center justify-between px-4 sm:px-6 z-40">
-                            <div class="flex items-center space-x-2.5 min-w-0">
+                        <header class="card-bg border-b border-white/10 h-16 flex items-center justify-between px-3 sm:px-6 z-40 gap-2">
+                            <div class="flex items-center space-x-2 min-w-0">
                                 <button type="button" data-sidebar-toggle="true" onclick="toggleLeaderSidebar(event)" class="lg:hidden text-gray-300 hover:text-white shrink-0">
                                     <i class="fa-solid fa-bars text-xl"></i>
                                 </button>
                                 <button type="button" onclick="leaderGoBack()" class="bg-white/10 hover:bg-white/15 text-amber-300 px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1 shrink-0">
                                     <i class="fa-solid fa-arrow-left"></i><span>Back</span>
                                 </button>
-                                <h2 class="text-sm sm:text-base font-bold text-amber-400 truncate">${leadershipInfo.group} — ${leadershipInfo.role} Dashboard</h2>
+                                <h2 class="text-xs sm:text-base font-bold text-amber-400 truncate">${leadershipInfo.group} — ${leadershipInfo.role} Dashboard</h2>
                             </div>
-                            <button type="button" onclick="exitLeadershipToMemberDashboard()" class="text-xs font-semibold text-gray-300 hover:text-white bg-white/5 px-3 py-1.5 rounded-lg border border-white/10 shrink-0">
+                            <button type="button" onclick="exitLeadershipToMemberDashboard()" class="text-[11px] sm:text-xs font-semibold text-gray-300 hover:text-white bg-white/5 px-2.5 py-1.5 rounded-lg border border-white/10 shrink-0">
                                 Member View
                             </button>
                         </header>
-                        <main id="leaderMainContent" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5"></main>
+                        <main id="leaderMainContent" class="flex-1 overflow-y-auto p-3 sm:p-6 space-y-4"></main>
                     </div>
                 </div>
             `;
@@ -2800,40 +2800,40 @@
                 return;
             }
 
-            // 9 cards arranged in 3x3 containing inner cards
+            // COMPACT 3x3 GROUP LEADER CARDS (3 PER ROW)
             const cards = [
-                { key: 'group_inflow', label: 'Group Inflow', val: formatNaira(gData.groupInflow), sub: 'Dues + Project inflow', color: 'text-emerald-400', border: 'border-emerald-500/25' },
+                { key: 'group_inflow', label: 'Group Inflow', val: formatNaira(gData.groupInflow), sub: 'Total inflow', color: 'text-emerald-400', border: 'border-emerald-500/25' },
                 { key: 'group_dues', label: 'Group Dues', val: formatNaira(gData.totalGroupDues), sub: 'Collected dues', color: 'text-amber-300', border: 'border-amber-500/25' },
-                { key: 'total_arrears', label: 'Total Arrears', val: formatNaira(gData.totalArrearsAmount), sub: `${gData.totalArrearsMembers.length} owing members`, color: 'text-red-400', border: 'border-red-500/25' },
-                { key: 'project', label: 'Projects', val: `${gData.projectsList.length} Projects`, sub: 'Active group projects', color: 'text-blue-300', border: 'border-blue-500/25' },
-                { key: 'project_paid', label: 'Project Paid', val: formatNaira(gData.totalProjectPaid), sub: 'Paid contributions', color: 'text-emerald-300', border: 'border-emerald-500/25' },
-                { key: 'unpaid_project', label: 'Unpaid Project', val: 'View Status', sub: 'Pending project balance', color: 'text-purple-300', border: 'border-purple-500/25' },
-                { key: 'expenses', label: 'Expenses', val: formatNaira(gData.groupExpenses), sub: 'Recorded group spend', color: 'text-rose-400', border: 'border-rose-500/25' },
-                { key: 'group_balance', label: 'Group Balance', val: formatNaira(gData.groupBalance), sub: 'Inflow minus expenses', color: 'text-cyan-300', border: 'border-cyan-500/25' },
-                { key: 'minutes', label: 'Minutes & Attendance', val: `${gData.minutesList.length} Minutes`, sub: 'Secretary & attendance', color: 'text-yellow-300', border: 'border-yellow-500/25' }
+                { key: 'total_arrears', label: 'Arrears', val: formatNaira(gData.totalArrearsAmount), sub: `${gData.totalArrearsMembers.length} owing`, color: 'text-red-400', border: 'border-red-500/25' },
+                { key: 'project', label: 'Projects', val: `${gData.projectsList.length} Proj.`, sub: 'Active projects', color: 'text-blue-300', border: 'border-blue-500/25' },
+                { key: 'project_paid', label: 'Project Paid', val: formatNaira(gData.totalProjectPaid), sub: 'Paid sum', color: 'text-emerald-300', border: 'border-emerald-500/25' },
+                { key: 'unpaid_project', label: 'Unpaid Proj.', val: 'View Status', sub: 'Pending bal.', color: 'text-purple-300', border: 'border-purple-500/25' },
+                { key: 'expenses', label: 'Expenses', val: formatNaira(gData.groupExpenses), sub: 'Group spend', color: 'text-rose-400', border: 'border-rose-500/25' },
+                { key: 'group_balance', label: 'Balance', val: formatNaira(gData.groupBalance), sub: 'Net balance', color: 'text-cyan-300', border: 'border-cyan-500/25' },
+                { key: 'minutes', label: 'Minutes', val: `${gData.minutesList.length} Saved`, sub: 'Sec. minutes', color: 'text-yellow-300', border: 'border-yellow-500/25' }
             ];
 
             main.innerHTML = `
-                <div class="card-bg p-4 rounded-2xl border border-amber-500/25 space-y-3">
+                <div class="card-bg p-3 sm:p-4 rounded-2xl border border-amber-500/25 space-y-2.5">
                     <div class="flex items-center justify-between border-b border-white/10 pb-2">
-                        <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wide text-amber-300">Group Leader Cards (3 × 3)</h3>
-                        <span class="text-[11px] text-gray-400">${leadershipInfo.group}</span>
+                        <h3 class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-amber-300">Group Leader Cards (3 × 3)</h3>
+                        <span class="text-[10px] text-gray-400">${leadershipInfo.group}</span>
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    <div class="grid grid-cols-3 gap-2 sm:gap-3">
                         ${cards.map(c => `
-                            <button type="button" onclick="openLeaderCardInline('${c.key}')" class="premium-stat-card p-3.5 rounded-xl border ${c.border} hover:border-amber-400 text-left transition cursor-pointer space-y-2">
-                                <span class="text-[11px] uppercase font-bold text-gray-200 block truncate">${c.label}</span>
-                                <div class="p-2.5 rounded-lg bg-black/35 border border-white/10">
-                                    <p class="text-xs sm:text-sm font-extrabold ${c.color} truncate">${c.val}</p>
-                                    <p class="text-[10px] text-gray-400 truncate mt-0.5">${c.sub}</p>
+                            <button type="button" onclick="openLeaderCardInline('${c.key}')" class="premium-stat-card p-2 sm:p-3 rounded-xl border ${c.border} hover:border-amber-400 text-left transition cursor-pointer flex flex-col justify-between min-h-[82px] sm:min-h-[96px]">
+                                <span class="text-[9px] sm:text-[10px] uppercase font-bold text-gray-200 block truncate">${c.label}</span>
+                                <div class="mt-1.5 p-1.5 sm:p-2 rounded-lg bg-black/40 border border-white/10">
+                                    <p class="text-[10px] sm:text-xs font-extrabold ${c.color} truncate leading-tight">${c.val}</p>
+                                    <p class="text-[8px] sm:text-[10px] text-gray-400 truncate mt-0.5">${c.sub}</p>
                                 </div>
                             </button>
                         `).join('')}
                     </div>
                 </div>
-                <div class="card-bg p-5 rounded-2xl border border-white/10 space-y-3">
-                    <h3 class="text-sm font-bold text-amber-300">Financial Chart — Dues, Expenses, Balance, Minutes</h3>
-                    <div class="h-56"><canvas id="leaderFinancialChartCanvas"></canvas></div>
+                <div class="card-bg p-4 sm:p-5 rounded-2xl border border-white/10 space-y-3">
+                    <h3 class="text-xs sm:text-sm font-bold text-amber-300">Financial Chart — Dues, Expenses, Balance, Minutes</h3>
+                    <div class="h-52"><canvas id="leaderFinancialChartCanvas"></canvas></div>
                 </div>
             `;
 
@@ -2849,7 +2849,7 @@
                     options: {
                         responsive: true, maintainAspectRatio: false,
                         plugins: { legend: { labels: { color: '#e5e7eb', font: { size: 11 } } } },
-                        scales: { x: { ticks: { color: '#d1d5db', font: { size: 11 } }, grid: { color: 'rgba(255,255,255,0.06)' } }, y: { ticks: { color: '#9ca3af', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.06)' } } }
+                        scales: { x: { ticks: { color: '#d1d5db', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.06)' } }, y: { ticks: { color: '#9ca3af', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.06)' } } }
                     }
                 });
             }
@@ -3069,7 +3069,7 @@
         function renderMemberDutyView(main) {
             const duties = getDutiesForMember(activeMemberSession);
             if (!activeMemberDutyName) {
-                main.innerHTML = `<div class="card-bg p-5 rounded-2xl border border-amber-500/25 space-y-4"><div class="flex items-center justify-between border-b border-white/10 pb-3"><button type="button" onclick="memberNavigateTo('home')" class="bg-white/10 hover:bg-white/15 text-amber-300 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5"><i class="fa-solid fa-arrow-left"></i><span>Back</span></button><h3 class="text-sm font-bold text-amber-300">Assigned Duties (${duties.length})</h3></div>${duties.length === 0 ? `<p class="text-xs text-gray-400">No duties assigned to your account yet.</p>` : `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">${duties.map(d => `<button type="button" onclick="openMemberDutyInline('${d.replace(/'/g, "\\'")}')" class="premium-stat-card p-4 rounded-xl border border-amber-500/25 hover:border-amber-400 text-left transition"><p class="text-xs font-extrabold text-amber-300 uppercase">${d}</p><p class="text-[11px] text-gray-400 mt-1">Click to open record form</p></button>`).join('')}</div>`}</div>`;
+                main.innerHTML = `<div class="card-bg p-5 rounded-2xl border border-amber-500/25 space-y-4"><div class="flex items-center justify-between border-b border-white/10 pb-3"><button type="button" onclick="memberNavigateTo('home')" class="bg-white/10 hover:bg-white/15 text-amber-300 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5"><i class="fa-solid fa-arrow-left"></i><span>Back</span></button><h3 class="text-sm font-bold text-amber-300">Assigned Duties (${duties.length})</h3></div>${duties.length === 0 ? `<p class="text-xs text-gray-400">No duties assigned to your account yet.</p>` : `<div class="grid grid-cols-3 gap-2 sm:gap-3">${duties.map(d => `<button type="button" onclick="openMemberDutyInline('${d.replace(/'/g, "\\'")}')" class="premium-stat-card p-3 rounded-xl border border-amber-500/25 hover:border-amber-400 text-left transition"><p class="text-[10px] sm:text-xs font-extrabold text-amber-300 uppercase truncate">${d}</p><p class="text-[9px] text-gray-400 mt-1 truncate">Open form</p></button>`).join('')}</div>`}</div>`;
                 return;
             }
             const cfg = getDutyFormConfig(activeMemberDutyName);
@@ -3182,234 +3182,188 @@
                             <div>
                                 <button type="button" onclick="toggleSubmenu('settingsSubmenu', 'settingsChevron')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg hover:bg-white/5 text-gray-300 transition text-left"><span class="flex items-center space-x-3"><i class="fa-solid fa-gear w-5 text-gray-400"></i><span>Settings</span></span><i id="settingsChevron" class="fa-solid fa-chevron-down text-xs transition-transform"></i></button>
                                 <div id="settingsSubmenu" class="hidden ml-4 mt-1 pl-3 border-l border-white/10 space-y-1 text-xs">
-                                    <button type="button" onclick="closeSidebarIfMobile('adminSidebar'); switchAdminView('settings_logo');" class="w-full text-left py-1.5 px-2 rounded hover:bg-white/5 text-amber-300 font-semibold">Change Logo</button>
-                                    <button type="button" onclick="closeSidebarIfMobile('adminSidebar'); switchAdminView('settings_reset');" class="w-full text-left py-1.5 px-2 rounded hover:bg-white/5 text-rose-300">Reset Cards</button>
+                                    <button type="button" onclick="closeSidebarIfMobile('adminSidebar'); switchAdminView('settings_reset');" class="w-full text-left py-1.5 px-2 rounded hover:bg-white/5 text-red-300">Reset Cards</button>
+                                    <button type="button" onclick="closeSidebarIfMobile('adminSidebar'); switchAdminView('settings_sound');" class="w-full text-left py-1.5 px-2 rounded hover:bg-white/5 text-cyan-300">Notification Sound</button>
                                     <button type="button" onclick="closeSidebarIfMobile('adminSidebar'); switchAdminView('settings_theme');" class="w-full text-left py-1.5 px-2 rounded hover:bg-white/5 text-amber-300">Theme</button>
-                                    <button type="button" onclick="closeSidebarIfMobile('adminSidebar'); switchAdminView('settings_member_template');" class="w-full text-left py-1.5 px-2 rounded hover:bg-white/5 text-emerald-300">Member Template</button>
-                                    <button type="button" onclick="closeSidebarIfMobile('adminSidebar'); switchAdminView('settings_sound');" class="w-full text-left py-1.5 px-2 rounded hover:bg-white/5 text-blue-300">Notification Sound</button>
+                                    <button type="button" onclick="closeSidebarIfMobile('adminSidebar'); switchAdminView('settings_logo');" class="w-full text-left py-1.5 px-2 rounded hover:bg-white/5 text-emerald-300">Change Logo</button>
+                                    <button type="button" onclick="closeSidebarIfMobile('adminSidebar'); switchAdminView('settings_member_template');" class="w-full text-left py-1.5 px-2 rounded hover:bg-white/5 text-purple-300">Member Template</button>
+                                    <button type="button" onclick="closeSidebarIfMobile('adminSidebar'); adminLogout();" class="w-full text-left py-1.5 px-2 rounded hover:bg-red-500/15 text-red-400 font-semibold">Logout</button>
                                 </div>
                             </div>
                         </nav>
-                        <div class="p-3 border-t border-white/10"><button type="button" onclick="adminLogout()" class="w-full flex items-center justify-center space-x-2 py-2.5 px-3 rounded-xl bg-red-600/15 hover:bg-red-600/25 border border-red-500/30 text-red-300 text-xs font-bold transition"><i class="fa-solid fa-right-from-bracket"></i><span>Logout</span></button></div>
                     </aside>
 
                     <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
                         <header class="card-bg border-b border-white/10 h-16 flex items-center justify-between px-4 sm:px-6 z-40">
-                            <div class="flex items-center space-x-2.5 min-w-0">
-                                <button type="button" data-sidebar-toggle="true" onclick="toggleAdminSidebar(event)" class="lg:hidden text-gray-300 hover:text-white shrink-0"><i class="fa-solid fa-bars text-xl"></i></button>
-                                <button type="button" onclick="adminGoBack()" class="bg-white/10 hover:bg-white/15 text-amber-300 px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1 shrink-0"><i class="fa-solid fa-arrow-left"></i><span>Back</span></button>
-                                <h2 id="adminHeaderTitle" class="text-sm sm:text-base font-bold text-amber-400 truncate">Admin Dashboard</h2>
+                            <div class="flex items-center space-x-3">
+                                <button type="button" data-sidebar-toggle="true" onclick="toggleAdminSidebar(event)" class="lg:hidden text-gray-300 hover:text-white"><i class="fa-solid fa-bars text-xl"></i></button>
+                                <button type="button" onclick="adminGoBack()" class="bg-white/10 hover:bg-white/15 text-amber-300 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5"><i class="fa-solid fa-arrow-left"></i><span>Back</span></button>
+                                <h2 id="adminHeaderTitle" class="text-sm sm:text-base font-bold text-amber-400">Main Admin Dashboard</h2>
                             </div>
-                            <span class="text-xs font-semibold text-gray-300 hidden sm:inline">Main Admin</span>
+                            <span class="text-xs text-gray-400 hidden sm:inline">${activeAdminSession?.email || ''}</span>
                         </header>
-                        <main id="adminMainContent" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6"></main>
+                        <main id="adminMainContent" class="flex-1 overflow-y-auto p-3 sm:p-6 space-y-5"></main>
                     </div>
                 </div>
             `;
 
-            if (viewName === 'dashboard') { renderAdminDashboardCards(container.querySelector('#adminMainContent')); loadLiveAdminDashboardMetrics(true); }
-            else { renderAdminSubView(viewName, container.querySelector('#adminMainContent')); }
+            if (viewName === 'dashboard') {
+                renderAdminDashboardCardsGrid();
+                loadLiveAdminDashboardMetrics(true);
+            } else {
+                renderAdminSubViewContent(viewName);
+            }
             refreshAllVisibleLogosAcrossScreen();
         }
 
         function toggleAdminSidebar(e) { if (e) e.stopPropagation(); const sb = document.getElementById('adminSidebar'); if (sb) sb.classList.toggle('-translate-x-full'); }
-        function toggleSubmenu(id, chevId) { const el = document.getElementById(id); const ch = document.getElementById(chevId); if (el) el.classList.toggle('hidden'); if (ch) ch.classList.toggle('rotate-180'); }
-        function adminLogout() { clearAllActiveSessions(); applyActiveThemeAndTemplate(); renderLoginPage(); }
+        function toggleSubmenu(menuId, chevronId) { const menu = document.getElementById(menuId); const chev = document.getElementById(chevronId); if (menu) menu.classList.toggle('hidden'); if (chev) chev.classList.toggle('rotate-180'); }
 
-        async function switchAdminView(viewName, pushStack = true) {
+        async function switchAdminView(viewName, pushHistory = true) {
             if (checkSessionExpiryAndRedirectIfNeeded()) return;
             touchSessionActivity();
             activeAdminCardKey = null;
             selectedAdminInlineItem = null;
-            if (viewName !== 'fellowship_group') activeFellowshipGroupName = null;
-            if (viewName !== 'assign_leader') { activeAssignLeaderGroupName = null; selectedAssignLeaderMemberKey = null; pendingAssignLeaderAction = ''; }
-            if (viewName !== 'assign_duty') { selectedAssignDutyMemberKey = null; pendingAssignDutyValue = ''; }
-            if (pushStack && adminNavigationStack[adminNavigationStack.length - 1] !== viewName) adminNavigationStack.push(viewName);
+            if (pushHistory && adminNavigationStack[adminNavigationStack.length - 1] !== viewName) {
+                adminNavigationStack.push(viewName);
+            }
             currentAdminViewName = viewName;
             renderAdminShell(viewName);
         }
 
-        async function adminGoBack() {
+        function adminGoBack() {
             if (checkSessionExpiryAndRedirectIfNeeded()) return;
             touchSessionActivity();
-            if (currentAdminViewName === 'fellowship_group' && selectedFellowshipMemberKey) { selectedFellowshipMemberKey = null; renderAdminShell('fellowship_group'); return; }
-            if (currentAdminViewName === 'assign_leader' && selectedAssignLeaderMemberKey) { selectedAssignLeaderMemberKey = null; pendingAssignLeaderAction = ''; renderAdminShell('assign_leader'); return; }
-            if (currentAdminViewName === 'assign_duty' && selectedAssignDutyMemberKey) { selectedAssignDutyMemberKey = null; pendingAssignDutyValue = ''; renderAdminShell('assign_duty'); return; }
-            if (currentAdminViewName === 'dashboard' && selectedAdminInlineItem) { selectedAdminInlineItem = null; renderAdminDashboardCards(document.getElementById('adminMainContent')); renderAdminCardDetailInline(); return; }
-            if (currentAdminViewName === 'dashboard' && activeAdminCardKey) { activeAdminCardKey = null; selectedAdminInlineItem = null; renderAdminDashboardCards(document.getElementById('adminMainContent')); return; }
-            if (adminNavigationStack.length > 1) { adminNavigationStack.pop(); const prev = adminNavigationStack[adminNavigationStack.length - 1] || 'dashboard'; await switchAdminView(prev, false); return; }
-            if (currentAdminViewName !== 'dashboard') await switchAdminView('dashboard', false);
+            if (currentAdminViewName === 'dashboard' && activeAdminCardKey) {
+                activeAdminCardKey = null;
+                selectedAdminInlineItem = null;
+                renderAdminDashboardCardsGrid();
+                return;
+            }
+            if (adminNavigationStack.length > 1) {
+                adminNavigationStack.pop();
+                const prev = adminNavigationStack[adminNavigationStack.length - 1] || 'dashboard';
+                currentAdminViewName = prev;
+                renderAdminShell(prev);
+                return;
+            }
+            if (currentAdminViewName !== 'dashboard') {
+                switchAdminView('dashboard', false);
+            }
         }
 
-        function renderAdminDashboardCards(main) {
-            if (!main) return;
-            const headerTitle = document.getElementById('adminHeaderTitle');
-            if (headerTitle) headerTitle.innerText = 'Admin Dashboard';
-            const d = liveAdminDashboardData;
+        function adminLogout() { clearAllActiveSessions(); applyActiveThemeAndTemplate(); renderLoginPage(); }
 
-            // 9 grouped cards arranged in 3x3 containing inner cards
-            const gridCards = [
-                {
-                    key: 'offerings_tithes',
-                    title: 'Offerings & Tithes',
-                    icon: 'fa-hand-holding-dollar',
-                    color: 'text-emerald-400',
-                    border: 'border-emerald-500/25',
-                    subCards: [
-                        { label: 'Tithe', val: formatNaira(d.titheRecord), subKey: 'tithe' },
-                        { label: 'Offering', val: formatNaira(d.offeringRecord), subKey: 'offering' },
-                        { label: 'Seed', val: formatNaira(d.seedRecord), subKey: 'seed' }
-                    ]
-                },
-                {
-                    key: 'building_welfare',
-                    title: 'Building & Welfare',
-                    icon: 'fa-building-columns',
-                    color: 'text-amber-300',
-                    border: 'border-amber-500/25',
-                    subCards: [
-                        { label: 'Building Off.', val: formatNaira(d.buildingOffering), subKey: 'building_offering' },
-                        { label: 'Welfare Off.', val: formatNaira(d.welfareOffering), subKey: 'welfare_offering' },
-                        { label: 'Welfare Rec.', val: formatNaira(d.welfareRecord), subKey: 'welfare_record' }
-                    ]
-                },
-                {
-                    key: 'finance_summary',
-                    title: 'Financial Summary',
-                    icon: 'fa-scale-balanced',
-                    color: 'text-cyan-300',
-                    border: 'border-cyan-500/25',
-                    subCards: [
-                        { label: 'Inflow', val: formatNaira(d.inflow), subKey: 'inflow' },
-                        { label: 'Expenses', val: formatNaira(d.expenses), subKey: 'expenses' },
-                        { label: 'Balance', val: formatNaira(d.balance), subKey: 'balance' }
-                    ]
-                },
-                {
-                    key: 'maintenance_cars',
-                    title: 'Maintenance & Cars',
-                    icon: 'fa-screwdriver-wrench',
-                    color: 'text-orange-300',
-                    border: 'border-orange-500/25',
-                    subCards: [
-                        { label: 'Maint. Rec.', val: formatNaira(d.maintenanceRecord), subKey: 'maintenance_record' },
-                        { label: 'Maint. Purch.', val: formatNaira(d.maintenancePurchase), subKey: 'maintenance_purchase' },
-                        { label: 'Car Count', val: String(d.carCount), subKey: 'car_count' }
-                    ]
-                },
-                {
-                    key: 'service_attendance_group',
-                    title: 'Service Attendance',
-                    icon: 'fa-users-viewfinder',
-                    color: 'text-teal-300',
-                    border: 'border-teal-500/25',
-                    subCards: [
-                        { label: 'Total Service', val: String(d.serviceAttendanceCount), subKey: 'service_attendance' },
-                        { label: 'Children', val: String(d.childrenAttendanceCount), subKey: 'children_attendance' },
-                        { label: 'Adults', val: String(d.adultAttendanceCount), subKey: 'adult_attendance' }
-                    ]
-                },
-                {
-                    key: 'workers_ministers_att',
-                    title: 'Workers & Ministers',
-                    icon: 'fa-user-check',
-                    color: 'text-blue-300',
-                    border: 'border-blue-500/25',
-                    subCards: [
-                        { label: 'Workers Att.', val: String(d.workersAttendanceCount), subKey: 'workers_attendance' },
-                        { label: 'Ministers Att.', val: String(d.ministersAttendanceCount), subKey: 'ministers_attendance' },
-                        { label: 'Programs', val: String(d.programRecord), subKey: 'program_record' }
-                    ]
-                },
-                {
-                    key: 'members_overview',
-                    title: 'Members & First Timers',
-                    icon: 'fa-people-group',
-                    color: 'text-indigo-300',
-                    border: 'border-indigo-500/25',
-                    subCards: [
-                        { label: 'All Members', val: String(d.membersCount), subKey: 'members' },
-                        { label: 'First Timers', val: String(d.firstTimersCount), subKey: 'first_timers' },
-                        { label: 'Birthdays', val: String(d.birthdaysCount), subKey: 'birthdays' }
-                    ]
-                },
-                {
-                    key: 'testimonies_group',
-                    title: 'Testimonies',
-                    icon: 'fa-hands-praying',
-                    color: 'text-purple-300',
-                    border: 'border-purple-500/25',
-                    subCards: [
-                        { label: 'Recorded', val: String(d.testimoniesCount), subKey: 'testimonies' },
-                        { label: 'Fin. Records', val: 'View', subKey: 'financial_record' },
-                        { label: 'All Records', val: 'Open', subKey: 'testimonies' }
-                    ]
-                },
-                {
-                    key: 'quick_shortcuts_3x3',
-                    title: 'Quick Management',
-                    icon: 'fa-sliders',
-                    color: 'text-pink-300',
-                    border: 'border-pink-500/25',
-                    subCards: [
-                        { label: 'Assign Leaders', val: '3 Groups', action: "openAssignLeaderGroupInline('Men Fellowship')" },
-                        { label: 'Assign Duties', val: 'All Members', action: "openAssignDutiesView()" },
-                        { label: 'Add Member', val: 'New Record', action: "switchAdminView('add_member')" }
-                    ]
-                }
+        // COMPACT 3x3 ADMIN DASHBOARD CARDS (3 PER ROW)
+        function renderAdminDashboardCardsGrid() {
+            const main = document.getElementById('adminMainContent');
+            if (!main) return;
+            const d = liveAdminDashboardData;
+            const headerTitle = document.getElementById('adminHeaderTitle');
+            if (headerTitle) headerTitle.innerText = 'Main Admin Dashboard';
+
+            const cards = [
+                { key: 'welfare_offering', label: 'Welfare Offering', val: formatNaira(d.welfareOffering), sub: 'Welfare offering', color: 'text-emerald-400', border: 'border-emerald-500/25' },
+                { key: 'tithe', label: 'Tithe Record', val: formatNaira(d.titheRecord), sub: 'Tithe total', color: 'text-amber-300', border: 'border-amber-500/25' },
+                { key: 'offering', label: 'Offering Record', val: formatNaira(d.offeringRecord), sub: 'Offering total', color: 'text-blue-300', border: 'border-blue-500/25' },
+                { key: 'seed', label: 'Seed Record', val: formatNaira(d.seedRecord), sub: 'Seed total', color: 'text-purple-300', border: 'border-purple-500/25' },
+                { key: 'building_offering', label: 'Building Offering', val: formatNaira(d.buildingOffering), sub: 'Building fund', color: 'text-cyan-300', border: 'border-cyan-500/25' },
+                { key: 'program_record', label: 'Program Record', val: formatNaira(d.programRecord), sub: 'Program sum', color: 'text-indigo-300', border: 'border-indigo-500/25' },
+                { key: 'welfare_record', label: 'Welfare Record', val: formatNaira(d.welfareRecord), sub: 'Welfare sum', color: 'text-teal-300', border: 'border-teal-500/25' },
+                { key: 'maintenance_record', label: 'Maintenance Rec.', val: formatNaira(d.maintenanceRecord), sub: 'Maint. record', color: 'text-orange-300', border: 'border-orange-500/25' },
+                { key: 'maintenance_purchase', label: 'Maint. Purchase', val: formatNaira(d.maintenancePurchase), sub: 'Purchases', color: 'text-pink-300', border: 'border-pink-500/25' },
+                { key: 'car_count', label: 'Car Count', val: String(d.carCount), sub: 'Cars counted', color: 'text-yellow-300', border: 'border-yellow-500/25' },
+                { key: 'inflow', label: 'Inflow', val: formatNaira(d.inflow), sub: 'Total inflow', color: 'text-emerald-400', border: 'border-emerald-500/25' },
+                { key: 'expenses', label: 'Expenses', val: formatNaira(d.expenses), sub: 'Total spend', color: 'text-rose-400', border: 'border-rose-500/25' },
+                { key: 'balance', label: 'Balance', val: formatNaira(d.balance), sub: 'Net balance', color: 'text-cyan-300', border: 'border-cyan-500/25' },
+                { key: 'testimonies', label: 'Testimonies', val: String(d.testimoniesCount), sub: 'Testimonies', color: 'text-amber-300', border: 'border-amber-500/25' },
+                { key: 'service_attendance', label: 'Service Att.', val: String(d.serviceAttendanceCount), sub: 'Service count', color: 'text-blue-300', border: 'border-blue-500/25' },
+                { key: 'children_attendance', label: 'Children Att.', val: String(d.childrenAttendanceCount), sub: 'Children count', color: 'text-pink-300', border: 'border-pink-500/25' },
+                { key: 'adult_attendance', label: 'Adult Att.', val: String(d.adultAttendanceCount), sub: 'Adult count', color: 'text-indigo-300', border: 'border-indigo-500/25' },
+                { key: 'workers_attendance', label: 'Workers Att.', val: String(d.workersAttendanceCount), sub: 'Workers count', color: 'text-purple-300', border: 'border-purple-500/25' },
+                { key: 'ministers_attendance', label: 'Ministers Att.', val: String(d.ministersAttendanceCount), sub: 'Ministers count', color: 'text-amber-300', border: 'border-amber-500/25' },
+                { key: 'members', label: 'Members', val: String(d.membersCount), sub: 'Total members', color: 'text-emerald-300', border: 'border-emerald-500/25' },
+                { key: 'first_timers', label: 'First Timers', val: String(d.firstTimersCount), sub: 'First timers', color: 'text-cyan-300', border: 'border-cyan-500/25' },
+                { key: 'birthdays', label: 'Birthdays', val: String(d.birthdaysCount), sub: 'Birthdays', color: 'text-rose-300', border: 'border-rose-500/25' }
             ];
 
             main.innerHTML = `
-                <div class="card-bg p-4 rounded-2xl border border-amber-500/25 space-y-3">
+                <div class="card-bg p-3 sm:p-4 rounded-2xl border border-amber-500/25 space-y-2.5">
                     <div class="flex items-center justify-between border-b border-white/10 pb-2">
-                        <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wide text-amber-300">Admin Dashboard Cards (3 × 3)</h3>
-                        <span class="text-[11px] text-gray-400">9 Cards with Sub-Cards</span>
+                        <h3 class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-amber-300">Admin Overview Cards (3 per Row)</h3>
+                        <span class="text-[10px] text-gray-400">3 in one line • Tap any card</span>
                     </div>
-                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                        ${gridCards.map(c => `
-                            <div class="premium-stat-card p-4 rounded-2xl border ${c.border} space-y-3">
-                                <button type="button" onclick="openAdminCardInline('${c.key}', '${c.title.replace(/'/g, "\\'")}')" class="w-full flex items-center justify-between text-left group cursor-pointer">
-                                    <span class="text-xs sm:text-sm font-extrabold text-white group-hover:text-amber-300 transition truncate">${c.title}</span>
-                                    <i class="fa-solid ${c.icon} ${c.color} text-base shrink-0"></i>
-                                </button>
-                                <div class="grid grid-cols-3 gap-2">
-                                    ${c.subCards.map(sc => `
-                                        <button type="button" onclick="${sc.action ? sc.action : `openAdminCardInline('${sc.subKey}', '${sc.label.replace(/'/g, "\\'")}')`}" class="p-2 rounded-xl bg-black/40 hover:bg-black/60 border border-white/10 text-left transition cursor-pointer">
-                                            <span class="text-[9px] uppercase font-bold text-gray-400 block truncate">${sc.label}</span>
-                                            <span class="text-[11px] font-extrabold ${c.color} block truncate mt-0.5">${sc.val}</span>
-                                        </button>
-                                    `).join('')}
+                    <div class="grid grid-cols-3 gap-2 sm:gap-3">
+                        ${cards.map(c => `
+                            <button type="button" onclick="openAdminCardInline('${c.key}', '${c.label.replace(/'/g, "\\'")}')" class="premium-stat-card p-2 sm:p-3 rounded-xl border ${c.border} hover:border-amber-400 text-left transition cursor-pointer flex flex-col justify-between min-h-[82px] sm:min-h-[96px] ${activeAdminCardKey === c.key ? 'ring-2 ring-amber-400' : ''}">
+                                <span class="text-[9px] sm:text-[10px] uppercase font-bold text-gray-200 block truncate">${c.label}</span>
+                                <div class="mt-1.5 p-1.5 sm:p-2 rounded-lg bg-black/40 border border-white/10">
+                                    <p class="text-[10px] sm:text-xs font-extrabold ${c.color} truncate leading-tight">${c.val}</p>
+                                    <p class="text-[8px] sm:text-[10px] text-gray-400 truncate mt-0.5">${c.sub}</p>
                                 </div>
-                            </div>
+                            </button>
                         `).join('')}
                     </div>
                 </div>
-
-                <div id="adminCardInlinePanel" class="${activeAdminCardKey ? '' : 'hidden'} card-bg p-5 rounded-2xl border border-amber-500/30 space-y-4"></div>
-
-                <div class="card-bg p-5 rounded-2xl border border-white/10 space-y-3">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <h3 class="text-sm font-bold text-amber-300">Financial & Ministry Chart</h3>
-                        <span class="text-[11px] text-gray-400">Tithe • Offering • Seed • Welfare • Building • Inflow • Expenses</span>
-                    </div>
-                    <div class="h-64"><canvas id="adminFinancialChartCanvas"></canvas></div>
+                <div id="adminCardInlineDetailBox" class="${activeAdminCardKey ? '' : 'hidden'} card-bg p-4 sm:p-5 rounded-2xl border border-amber-500/30 space-y-4"></div>
+                <div class="card-bg p-4 sm:p-5 rounded-2xl border border-white/10 space-y-3">
+                    <h3 class="text-xs sm:text-sm font-bold text-amber-300">Ministry Financial Overview Chart</h3>
+                    <div class="h-60"><canvas id="adminFinancialChartCanvas"></canvas></div>
                 </div>
             `;
 
+            if (activeAdminCardKey) {
+                renderAdminCardInlineDetail(activeAdminCardKey, activeAdminCardTitle);
+            }
             renderAdminFinancialChart();
-            if (activeAdminCardKey) renderAdminCardDetailInline();
+        }
+
+        function openAdminCardInline(cardKey, cardTitle) {
+            activeAdminCardKey = cardKey;
+            activeAdminCardTitle = cardTitle;
+            selectedAdminInlineItem = null;
+            renderAdminDashboardCardsGrid();
+        }
+
+        function renderAdminCardInlineDetail(cardKey, cardTitle) {
+            const box = document.getElementById('adminCardInlineDetailBox');
+            if (!box) return;
+            const rows = liveAdminDashboardData.itemsByKey?.[cardKey] || [];
+            box.innerHTML = `
+                <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                    <div class="flex items-center space-x-3">
+                        <button type="button" onclick="activeAdminCardKey = null; selectedAdminInlineItem = null; renderAdminDashboardCardsGrid();" class="bg-white/10 hover:bg-white/15 text-amber-300 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5"><i class="fa-solid fa-arrow-left"></i><span>Back</span></button>
+                        <h3 class="text-sm font-bold text-amber-300">${cardTitle} (${rows.length})</h3>
+                    </div>
+                </div>
+                <div class="space-y-2">
+                    ${rows.length === 0 ? `<p class="text-xs text-gray-400">No records found for ${cardTitle} yet.</p>` : rows.map(r => `
+                        <div class="p-3 rounded-xl bg-black/30 border border-white/10 flex items-center justify-between text-xs gap-3">
+                            <div>
+                                <p class="font-bold text-white">${r.title || r.full_name || cardTitle}</p>
+                                <p class="text-[11px] text-gray-400">${r.date || ''} ${r.notes ? `• ${r.notes}` : ''}</p>
+                            </div>
+                            <span class="font-bold text-emerald-300 shrink-0">${r.amount !== undefined ? formatNaira(r.amount) : (r.count !== undefined ? `${r.count} count` : '')}</span>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
         }
 
         function renderAdminFinancialChart() {
             const canvas = document.getElementById('adminFinancialChartCanvas');
             if (!canvas || typeof Chart === 'undefined') return;
-            const d = liveAdminDashboardData;
             if (adminFinancialChartInstance) adminFinancialChartInstance.destroy();
+            const d = liveAdminDashboardData;
             adminFinancialChartInstance = new Chart(canvas.getContext('2d'), {
                 type: 'bar',
                 data: {
-                    labels: ['Tithe', 'Offering', 'Seed', 'Welfare Off.', 'Building Off.', 'Inflow', 'Expenses'],
-                    datasets: [{ label: 'Amount (₦)', data: [d.titheRecord, d.offeringRecord, d.seedRecord, d.welfareOffering, d.buildingOffering, d.inflow, d.expenses], backgroundColor: ['#10b981', '#3b82f6', '#8b5cf6', '#f59e0b', '#ec4899', '#14b8a6', '#ef4444'] }]
+                    labels: ['Tithe', 'Offering', 'Seed', 'Welfare', 'Building', 'Inflow', 'Expenses', 'Balance'],
+                    datasets: [{
+                        label: 'Amount (₦)',
+                        data: [d.titheRecord, d.offeringRecord, d.seedRecord, d.welfareOffering, d.buildingOffering, d.inflow, d.expenses, d.balance],
+                        backgroundColor: ['#f59e0b', '#3b82f6', '#8b5cf6', '#10b981', '#06b6d4', '#22c55e', '#f43f5e', '#38bdf8']
+                    }]
                 },
                 options: {
                     responsive: true, maintainAspectRatio: false,
@@ -3419,863 +3373,228 @@
             });
         }
 
-        function openAdminCardInline(cardKey, title) {
-            if (checkSessionExpiryAndRedirectIfNeeded()) return;
-            touchSessionActivity();
-            activeAdminCardKey = cardKey;
-            activeAdminCardTitle = title;
-            selectedAdminInlineItem = null;
-            renderAdminCardDetailInline();
-        }
-
-        function renderAdminCardDetailInline() {
-            const panel = document.getElementById('adminCardInlinePanel');
-            if (!panel || !activeAdminCardKey) return;
-            panel.classList.remove('hidden');
-            const items = liveAdminDashboardData.itemsByKey[activeAdminCardKey] || [];
-            panel.innerHTML = `<div class="flex items-center justify-between border-b border-white/10 pb-3"><div class="flex items-center space-x-3"><button type="button" onclick="activeAdminCardKey = null; document.getElementById('adminCardInlinePanel').classList.add('hidden');" class="bg-white/10 hover:bg-white/15 text-amber-300 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5"><i class="fa-solid fa-arrow-left"></i><span>Back</span></button><h3 class="text-sm font-bold text-amber-300">${activeAdminCardTitle}</h3></div><span class="text-xs text-gray-400">${items.length} record(s)</span></div><div class="space-y-2">${items.length === 0 ? `<p class="text-xs text-gray-400">No records found for this card yet.</p>` : items.map(it => `<div class="p-3 rounded-xl bg-black/30 border border-white/10 text-xs flex justify-between items-center"><div><p class="font-bold text-white">${it.title || it.full_name || 'Record'}</p><p class="text-[11px] text-gray-400">${it.date || ''} • ${it.notes || ''}</p></div><span class="font-bold text-emerald-300">${it.amount ? formatNaira(it.amount) : (it.count ?? '')}</span></div>`).join('')}</div>`;
-        }
-
-        function normalizeDateKey(raw) {
-            if (!raw) return null;
-            const s = String(raw).trim();
-            const m = s.match(/^(\d{4}-\d{2}-\d{2})/);
-            if (m) return m[1];
-            const dt = new Date(s);
-            if (!Number.isNaN(dt.getTime())) return dt.toISOString().slice(0, 10);
-            return null;
-        }
-
-        async function loadLiveAdminDashboardMetrics(shouldRender = true) {
-            try {
-                const { data: members } = await supabaseClient.from('members').select('*');
-                const localStore = getLocalDutyRecordsStore();
-                const sumAmt = (arr) => (Array.isArray(arr) ? arr.reduce((s, x) => s + Number(x.amount || 0), 0) : 0);
-                const sumCnt = (arr) => (Array.isArray(arr) ? arr.reduce((s, x) => s + Number(x.count || 0), 0) : 0);
-
-                const welfareOffering = sumAmt(localStore.welfare_offering);
-                const titheRecord = sumAmt(localStore.tithe);
-                const offeringRecord = sumAmt(localStore.offering);
-                const seedRecord = sumAmt(localStore.seed);
-                const buildingOffering = sumAmt(localStore.building_offering);
-                const welfareRecord = sumAmt(localStore.welfare_record);
-                const maintenanceRecord = sumAmt(localStore.maintenance_record);
-                const maintenancePurchase = sumAmt(localStore.maintenance_purchase);
-                const carCount = sumCnt(localStore.car_count);
-                const serviceAttendanceCount = sumCnt(localStore.service_attendance);
-                const workersAttendanceCount = sumCnt(localStore.workers_attendance);
-                const firstTimersCount = (localStore.first_timers || []).length;
-                const testimoniesCount = (localStore.testimonies || []).length;
-                const membersCount = (members || []).length;
-
-                const inflow = titheRecord + offeringRecord + seedRecord + buildingOffering + welfareOffering;
-                const expenses = maintenanceRecord + maintenancePurchase + welfareRecord;
-                const balance = inflow - expenses;
-
-                liveAdminDashboardData = {
-                    welfareOffering, titheRecord, offeringRecord, seedRecord,
-                    buildingOffering, programRecord: 0, welfareRecord, maintenanceRecord,
-                    maintenancePurchase, carCount, inflow, expenses, balance,
-                    testimoniesCount, serviceAttendanceCount, childrenAttendanceCount: 0,
-                    adultAttendanceCount: 0, workersAttendanceCount, ministersAttendanceCount: 0,
-                    membersCount, firstTimersCount, birthdaysCount: 0,
-                    itemsByKey: {
-                        tithe: localStore.tithe || [],
-                        offering: localStore.offering || [],
-                        seed: localStore.seed || [],
-                        building_offering: localStore.building_offering || [],
-                        welfare_offering: localStore.welfare_offering || [],
-                        welfare_record: localStore.welfare_record || [],
-                        maintenance_record: localStore.maintenance_record || [],
-                        maintenance_purchase: localStore.maintenance_purchase || [],
-                        car_count: localStore.car_count || [],
-                        service_attendance: localStore.service_attendance || [],
-                        workers_attendance: localStore.workers_attendance || [],
-                        first_timers: localStore.first_timers || [],
-                        testimonies: localStore.testimonies || [],
-                        members: members || []
-                    }
-                };
-
-                if (shouldRender && currentAdminViewName === 'dashboard') {
-                    renderAdminDashboardCards(document.getElementById('adminMainContent'));
-                }
-            } catch (e) {
-                console.warn('Error loading admin metrics:', e);
-            }
-        }
-
-        function inferFellowshipFromMember(m) {
-            const fMap = getMemberFellowshipOverrideMap();
-            if (m?.id && fMap[String(m.id)]) return fMap[String(m.id)];
-            if (m?.phone && fMap[String(m.phone)]) return fMap[String(m.phone)];
-            if (m?.fellowship) return m.fellowship;
-            const g = String(m?.gender || '').toLowerCase();
-            if (g === 'male' || g === 'man' || g === 'men') return 'Men Fellowship';
-            if (g === 'female' || g === 'woman' || g === 'women') return 'Women Fellowship';
-            return 'Youth Fellowship';
-        }
-
         async function fetchAllMembersFromSupabase() {
-            const { data: members } = await supabaseClient.from('members').select('*').order('full_name', { ascending: true });
+            const { data, error } = await supabaseClient.from('members').select('*');
+            if (error || !Array.isArray(data)) return [];
             const fMap = getMemberFellowshipOverrideMap();
             const dMap = getMemberDepartmentOverrideMap();
-            const aMap = getMemberAvatarMap();
-            return (members || []).map(m => ({
-                ...m,
-                resolvedFellowship: fMap[String(m.id)] || fMap[String(m.phone)] || inferFellowshipFromMember(m),
-                assigned_department: m.assigned_department || dMap[String(m.id)] || dMap[String(m.phone)] || '',
-                avatar_url: (m.id && aMap[String(m.id)]) || (m.phone && aMap[String(m.phone)]) || m.avatar_url || ''
-            }));
-        }
-
-        // ==================== FELLOWSHIP GROUP INLINE VIEW ====================
-        async function openFellowshipGroupInline(groupName) {
-            if (checkSessionExpiryAndRedirectIfNeeded()) return;
-            touchSessionActivity();
-            await hydrateAppStateFromSupabase();
-            activeFellowshipGroupName = groupName;
-            activeFellowshipSearchQuery = '';
-            selectedFellowshipMemberKey = null;
-            currentAdminViewName = 'fellowship_group';
-            if (adminNavigationStack[adminNavigationStack.length - 1] !== 'fellowship_group') adminNavigationStack.push('fellowship_group');
-            renderAdminShell('fellowship_group');
-        }
-
-        function filterFellowshipMembers(members, query) {
-            const q = (query || '').trim().toLowerCase();
-            if (!q) return members;
-            return members.filter(m => String(m.full_name || '').toLowerCase().includes(q) || String(m.phone || '').toLowerCase().includes(q) || String(m.whatsapp || '').toLowerCase().includes(q));
-        }
-
-        function updateFellowshipListDomOnly() {
-            const groupName = activeFellowshipGroupName;
-            const container = document.getElementById('fellowshipMembersListContainer');
-            if (!container || !groupName) return;
-            const members = window.__currentFellowshipMembers || [];
-            const filtered = filterFellowshipMembers(members, activeFellowshipSearchQuery);
-            container.innerHTML = filtered.length === 0
-                ? `<p class="text-xs text-gray-400">No members found in ${groupName}.</p>`
-                : filtered.map(m => {
-                    const mKey = getMemberKey(m);
-                    return `<button type="button" onclick="openFellowshipMemberProfile('${mKey.replace(/'/g, "\\'")}')" class="w-full p-3.5 rounded-xl bg-black/30 hover:bg-black/45 border border-white/10 flex items-center justify-between text-left transition"><div class="flex items-center space-x-3 min-w-0">${m.avatar_url ? `<img src="${m.avatar_url}" alt="${m.full_name}" class="w-9 h-9 rounded-full object-cover border border-amber-400/40 shrink-0">` : `<div class="w-9 h-9 rounded-full bg-amber-500/15 text-amber-300 flex items-center justify-center text-xs font-bold shrink-0"><i class="fa-solid fa-user"></i></div>`}<div class="min-w-0"><p class="text-xs font-bold text-white truncate">${m.full_name}</p><p class="text-[11px] text-gray-400 truncate">Phone: ${m.phone || 'N/A'} • WhatsApp: ${m.whatsapp || 'N/A'}</p></div></div><i class="fa-solid fa-chevron-right text-xs text-amber-300 shrink-0"></i></button>`;
-                }).join('');
-        }
-
-        function openFellowshipMemberProfile(memberKey) {
-            if (checkSessionExpiryAndRedirectIfNeeded()) return;
-            touchSessionActivity();
-            selectedFellowshipMemberKey = memberKey;
-            renderAdminShell('fellowship_group');
-        }
-
-        function renderFellowshipGroupView(main) {
-            const groupName = activeFellowshipGroupName || 'Fellowship Group';
-            const headerTitle = document.getElementById('adminHeaderTitle');
-            if (headerTitle) headerTitle.innerText = groupName;
-            main.innerHTML = `<div class="card-bg p-5 rounded-2xl border border-amber-500/25 space-y-4"><div class="flex items-center justify-between border-b border-white/10 pb-3"><div class="flex items-center space-x-3"><button type="button" onclick="adminGoBack()" class="bg-white/10 hover:bg-white/15 text-amber-300 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5"><i class="fa-solid fa-arrow-left"></i><span>Back</span></button><h3 class="text-sm font-bold text-amber-300">${groupName}</h3></div><span id="fellowshipMemberCountBadge" class="text-xs text-gray-400">Loading...</span></div><div id="fellowshipGroupBody"><p class="text-xs text-gray-400">Loading ${groupName} members...</p></div></div>`;
-
-            fetchAllMembersFromSupabase().then(allMembers => {
-                const groupMembers = allMembers.filter(m => m.resolvedFellowship === groupName);
-                window.__currentFellowshipMembers = groupMembers;
-                const badge = document.getElementById('fellowshipMemberCountBadge');
-                if (badge) badge.innerText = `${groupMembers.length} member(s)`;
-                const bodyEl = document.getElementById('fellowshipGroupBody');
-                if (!bodyEl) return;
-
-                if (selectedFellowshipMemberKey) {
-                    const mem = groupMembers.find(m => getMemberKey(m) === selectedFellowshipMemberKey);
-                    if (mem) {
-                        const duties = getDutiesForMember(mem);
-                        bodyEl.innerHTML = `<div class="p-4 rounded-xl bg-black/35 border border-amber-500/25 space-y-3 text-xs"><div class="flex items-center space-x-3">${mem.avatar_url ? `<img src="${mem.avatar_url}" alt="${mem.full_name}" class="w-14 h-14 rounded-full object-cover border-2 border-amber-400/50">` : `<div class="w-14 h-14 rounded-full bg-amber-500/20 text-amber-300 flex items-center justify-center text-xl"><i class="fa-solid fa-user"></i></div>`}<div><h4 class="text-base font-bold text-white">${mem.full_name}</h4><p class="text-emerald-300 font-semibold">${groupName}</p></div></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-white/10"><p><strong class="text-gray-400">Phone:</strong> ${mem.phone || 'N/A'}</p><p><strong class="text-gray-400">WhatsApp:</strong> ${mem.whatsapp || 'N/A'}</p><p><strong class="text-gray-400">Email:</strong> ${mem.email || 'N/A'}</p><p><strong class="text-gray-400">Department:</strong> ${mem.assigned_department || 'None'}</p><p class="sm:col-span-2"><strong class="text-gray-400">Assigned Duty:</strong> ${duties.length > 0 ? duties.join(', ') : 'None'}</p></div></div>`;
-                        return;
-                    }
-                }
-
-                bodyEl.innerHTML = `<div class="space-y-4"><input type="text" id="fellowshipSearchInput" value="${activeFellowshipSearchQuery}" oninput="activeFellowshipSearchQuery = this.value; updateFellowshipListDomOnly();" placeholder="Search in ${groupName} using name, phone number, or WhatsApp number..." class="w-full bg-black/40 border border-white/15 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500"><div id="fellowshipMembersListContainer" class="space-y-2"></div></div>`;
-                updateFellowshipListDomOnly();
+            return data.map(m => {
+                const resolvedFellowship = fMap[String(m.id)] || fMap[String(m.phone)] || inferFellowshipFromMember(m);
+                const resolvedDept = m.assigned_department || dMap[String(m.id)] || dMap[String(m.phone)] || '';
+                return { ...m, resolvedFellowship, assigned_department: resolvedDept };
             });
         }
 
-        // ==================== ASSIGN GROUP LEADERS (ADMIN SIDEBAR) ====================
-        async function openAssignLeaderGroupInline(groupName) {
-            if (checkSessionExpiryAndRedirectIfNeeded()) return;
-            touchSessionActivity();
-            await hydrateAppStateFromSupabase();
-            activeAssignLeaderGroupName = groupName;
-            activeAssignLeaderSearchQuery = '';
-            selectedAssignLeaderMemberKey = null;
-            pendingAssignLeaderAction = '';
-            currentAdminViewName = 'assign_leader';
-            if (adminNavigationStack[adminNavigationStack.length - 1] !== 'assign_leader') adminNavigationStack.push('assign_leader');
-            renderAdminShell('assign_leader');
-        }
-
-        function filterAssignLeaderMembers(members, query) {
-            const q = (query || '').trim().toLowerCase();
-            if (!q) return members;
-            return members.filter(m => String(m.full_name || '').toLowerCase().includes(q) || String(m.phone || '').toLowerCase().includes(q) || String(m.whatsapp || '').toLowerCase().includes(q));
-        }
-
-        function renderAssignLeaderGroupView(main) {
-            const groupName = activeAssignLeaderGroupName || 'Men Fellowship';
-            const headerTitle = document.getElementById('adminHeaderTitle');
-            if (headerTitle) headerTitle.innerText = groupName;
-
-            main.innerHTML = `
-                <div class="card-bg p-5 rounded-2xl border border-teal-500/25 space-y-4">
-                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
-                        <div class="flex items-center space-x-3">
-                            <button type="button" onclick="adminGoBack()" class="bg-white/10 hover:bg-white/15 text-amber-300 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5">
-                                <i class="fa-solid fa-arrow-left"></i><span>Back</span>
-                            </button>
-                            <h3 class="text-sm sm:text-base font-extrabold uppercase text-amber-300">${groupName}</h3>
-                        </div>
-                        <span id="assignLeaderCountBadge" class="text-xs text-gray-400">Loading...</span>
-                    </div>
-                    <div id="assignLeaderBody"><p class="text-xs text-gray-400">Loading ${groupName} members...</p></div>
-                </div>
-            `;
-
-            fetchAllMembersFromSupabase().then(allMembers => {
-                const groupMembers = allMembers.filter(m => m.resolvedFellowship === groupName);
-                window.__currentAssignLeaderMembers = groupMembers;
-                const badge = document.getElementById('assignLeaderCountBadge');
-                if (badge) badge.innerText = `${groupMembers.length} member(s)`;
-                const bodyEl = document.getElementById('assignLeaderBody');
-                if (!bodyEl) return;
-
-                const lMap = getGroupLeadershipMap();
-                const gLeaderObj = lMap[groupName] || {};
-                const currentLeader = gLeaderObj.leader || null;
-                const currentVice = gLeaderObj.vice || null;
-
-                const leadershipBanner = `
-                    <div class="p-3.5 rounded-xl bg-black/35 border border-white/10 text-xs flex flex-wrap items-center justify-between gap-2">
-                        <div>
-                            <span class="text-gray-400">Current Group Leader:</span>
-                            <strong class="text-amber-300 ml-1">${currentLeader ? currentLeader.name : 'None Assigned'}</strong>
-                        </div>
-                        <div>
-                            <span class="text-gray-400">Current Vice:</span>
-                            <strong class="text-emerald-300 ml-1">${currentVice ? currentVice.name : 'None Assigned'}</strong>
-                        </div>
-                    </div>
-                `;
-
-                if (selectedAssignLeaderMemberKey) {
-                    const mem = groupMembers.find(m => getMemberKey(m) === selectedAssignLeaderMemberKey);
-                    if (mem) {
-                        const mKeys = getMemberAllKeysSet(mem);
-                        const isThisLeader = currentLeader && mKeys.has(String(currentLeader.key));
-                        const isThisVice = currentVice && mKeys.has(String(currentVice.key));
-
-                        bodyEl.innerHTML = `
-                            ${leadershipBanner}
-                            <div class="p-4 rounded-xl bg-black/35 border border-teal-500/30 space-y-4 max-w-xl">
-                                <div class="flex items-center justify-between border-b border-white/10 pb-2">
-                                    <button type="button" onclick="selectedAssignLeaderMemberKey = null; pendingAssignLeaderAction = ''; renderAdminShell('assign_leader');" class="text-xs text-amber-300 font-semibold flex items-center space-x-1">
-                                        <i class="fa-solid fa-arrow-left"></i><span>All ${groupName} Members</span>
-                                    </button>
-                                    <span class="text-xs font-bold text-teal-300">${groupName}</span>
-                                </div>
-                                <div class="text-xs space-y-1">
-                                    <p class="text-sm font-bold text-white">${mem.full_name}</p>
-                                    <p class="text-gray-400">Phone: ${mem.phone || 'N/A'} • WhatsApp: ${mem.whatsapp || 'N/A'}</p>
-                                    <p class="text-[11px] text-amber-300">Status: <strong>${isThisLeader ? 'Group Leader' : (isThisVice ? 'Vice' : 'Member')}</strong></p>
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-semibold text-gray-300 mb-1.5">Select Leadership Action</label>
-                                    <select id="assignLeaderRoleSelect" onchange="pendingAssignLeaderAction = this.value;" class="w-full bg-black/50 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-teal-500">
-                                        <option value="">-- Choose Option --</option>
-                                        <option value="Group Leader" ${pendingAssignLeaderAction === 'Group Leader' ? 'selected' : ''}>Group Leader</option>
-                                        <option value="Vice" ${pendingAssignLeaderAction === 'Vice' ? 'selected' : ''}>Vice</option>
-                                        <option value="Remove as Group Leader" ${pendingAssignLeaderAction === 'Remove as Group Leader' ? 'selected' : ''}>Remove as Group Leader</option>
-                                        <option value="Remove as Vice" ${pendingAssignLeaderAction === 'Remove as Vice' ? 'selected' : ''}>Remove as Vice</option>
-                                    </select>
-                                </div>
-                                <button type="button" onclick="saveAssignLeaderSelection('${groupName.replace(/'/g, "\\'")}', '${selectedAssignLeaderMemberKey.replace(/'/g, "\\'")}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-xl text-xs transition shadow-lg">
-                                    Save
-                                </button>
-                            </div>
-                        `;
-                        return;
-                    }
-                }
-
-                bodyEl.innerHTML = `
-                    ${leadershipBanner}
-                    <div class="space-y-4 mt-3">
-                        <input type="text" id="assignLeaderSearchInput" value="${activeAssignLeaderSearchQuery}" oninput="activeAssignLeaderSearchQuery = this.value; updateAssignLeaderListDomOnly();" placeholder="Search ${groupName} using name, phone number, or WhatsApp number..." class="w-full bg-black/40 border border-white/15 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-teal-500">
-                        <div id="assignLeaderMembersListContainer" class="space-y-2"></div>
-                    </div>
-                `;
-                updateAssignLeaderListDomOnly();
-            });
-        }
-
-        function updateAssignLeaderListDomOnly() {
-            const groupName = activeAssignLeaderGroupName;
-            const container = document.getElementById('assignLeaderMembersListContainer');
-            if (!container || !groupName) return;
-            const members = window.__currentAssignLeaderMembers || [];
-            const filtered = filterAssignLeaderMembers(members, activeAssignLeaderSearchQuery);
-            const lMap = getGroupLeadershipMap();
-            const gData = lMap[groupName] || {};
-
-            container.innerHTML = filtered.length === 0
-                ? `<p class="text-xs text-gray-400">No members found in ${groupName}.</p>`
-                : filtered.map(m => {
-                    const mKey = getMemberKey(m);
-                    const mKeys = getMemberAllKeysSet(m);
-                    const isLeader = gData.leader && mKeys.has(String(gData.leader.key));
-                    const isVice = gData.vice && mKeys.has(String(gData.vice.key));
-                    const badgeText = isLeader ? 'Group Leader' : (isVice ? 'Vice' : 'Select');
-                    const badgeClass = isLeader
-                        ? 'bg-amber-500/20 text-amber-300 border border-amber-400/40'
-                        : (isVice ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40' : 'bg-white/10 text-gray-300');
-
-                    return `
-                        <button type="button" onclick="selectedAssignLeaderMemberKey = '${mKey.replace(/'/g, "\\'")}'; pendingAssignLeaderAction = ''; renderAdminShell('assign_leader');" class="w-full p-3.5 rounded-xl bg-black/30 hover:bg-black/45 border border-white/10 flex items-center justify-between text-left transition">
-                            <div>
-                                <p class="text-xs font-bold text-white">${m.full_name}</p>
-                                <p class="text-[11px] text-gray-400">Phone: ${m.phone || 'N/A'} • WhatsApp: ${m.whatsapp || 'N/A'}</p>
-                            </div>
-                            <span class="text-[11px] font-bold px-2.5 py-1 rounded-full ${badgeClass}">${badgeText}</span>
-                        </button>
-                    `;
-                }).join('');
-        }
-
-        function saveAssignLeaderSelection(groupName, memberKey) {
-            const action = (document.getElementById('assignLeaderRoleSelect')?.value || pendingAssignLeaderAction || '').trim();
-            if (!action) {
-                showModal('Select Action', 'Please choose Group Leader, Vice, Remove as Group Leader, or Remove as Vice.', null, false);
-                return;
-            }
-            const members = window.__currentAssignLeaderMembers || [];
-            const mem = members.find(m => getMemberKey(m) === String(memberKey));
-            if (!mem) {
-                showModal('Member Not Found', 'Could not find the selected member.', null, false);
-                return;
-            }
-
-            const map = getGroupLeadershipMap();
-            if (!map[groupName]) map[groupName] = {};
-            const gData = map[groupName];
-            const mKeys = getMemberAllKeysSet(mem);
-            const mKey = String(getMemberKey(mem) || mem.full_name);
-
-            if (action === 'Group Leader') {
-                // Two leaders cannot be assigned in a group; existing leader must be removed first
-                if (gData.leader && !mKeys.has(String(gData.leader.key))) {
-                    showModal(
-                        'Leader Already Assigned',
-                        `<strong>${gData.leader.name}</strong> is currently the Group Leader for <strong>${groupName}</strong>. Two leaders cannot be assigned in a group — please remove <strong>${gData.leader.name}</strong> as Group Leader first before assigning another leader.`,
-                        null,
-                        false
-                    );
-                    return;
-                }
-                if (gData.vice && mKeys.has(String(gData.vice.key))) {
-                    delete gData.vice;
-                }
-                gData.leader = { key: mKey, name: mem.full_name, phone: mem.phone || '', whatsapp: mem.whatsapp || '', group: groupName, role: 'Group Leader' };
-                map[groupName] = gData;
-                saveGroupLeadershipMap(map);
-
-                pushMemberDirectNotification(
-                    mem,
-                    `Assigned Group Leader (${groupName})`,
-                    `Congratulations ${mem.full_name}! You have been assigned as Group Leader for ${groupName}. Your Group Leader Dashboard is now active on your Member Dashboard.`,
-                    'Main Admin',
-                    groupName
-                );
-                notifyEntireGroup(
-                    groupName,
-                    `New Group Leader for ${groupName}: ${mem.full_name}`,
-                    `${mem.full_name} has been assigned as the Group Leader for ${groupName}.`,
-                    'Main Admin'
-                );
-                selectedAssignLeaderMemberKey = null;
-                pendingAssignLeaderAction = '';
-                showModal('Saved', `<strong>${mem.full_name}</strong> is now saved as <strong>Group Leader</strong> for <strong>${groupName}</strong>. Saved to their Member Dashboard, and notifications sent to them and all members in ${groupName}.`, () => renderAdminShell('assign_leader'));
-                return;
-            }
-
-            if (action === 'Vice') {
-                if (gData.vice && !mKeys.has(String(gData.vice.key))) {
-                    showModal(
-                        'Vice Already Assigned',
-                        `<strong>${gData.vice.name}</strong> is currently the Vice for <strong>${groupName}</strong>. Please remove <strong>${gData.vice.name}</strong> as Vice first before assigning another Vice.`,
-                        null,
-                        false
-                    );
-                    return;
-                }
-                if (gData.leader && mKeys.has(String(gData.leader.key))) {
-                    delete gData.leader;
-                }
-                gData.vice = { key: mKey, name: mem.full_name, phone: mem.phone || '', whatsapp: mem.whatsapp || '', group: groupName, role: 'Vice' };
-                map[groupName] = gData;
-                saveGroupLeadershipMap(map);
-
-                pushMemberDirectNotification(
-                    mem,
-                    `Assigned Vice (${groupName})`,
-                    `Congratulations ${mem.full_name}! You have been assigned as Vice for ${groupName}. Your Vice Dashboard is now active on your Member Dashboard.`,
-                    'Main Admin',
-                    groupName
-                );
-                notifyEntireGroup(
-                    groupName,
-                    `New Vice for ${groupName}: ${mem.full_name}`,
-                    `${mem.full_name} has been assigned as the Vice for ${groupName}.`,
-                    'Main Admin'
-                );
-                selectedAssignLeaderMemberKey = null;
-                pendingAssignLeaderAction = '';
-                showModal('Saved', `<strong>${mem.full_name}</strong> is now saved as <strong>Vice</strong> for <strong>${groupName}</strong>. Saved to their Member Dashboard, and notifications sent to them and all members in ${groupName}.`, () => renderAdminShell('assign_leader'));
-                return;
-            }
-
-            if (action === 'Remove as Group Leader') {
-                if (!gData.leader || !mKeys.has(String(gData.leader.key))) {
-                    showModal('Not Group Leader', `${mem.full_name} is not currently assigned as Group Leader of ${groupName}.`, null, false);
-                    return;
-                }
-                delete gData.leader;
-                map[groupName] = gData;
-                saveGroupLeadershipMap(map);
-
-                pushMemberDirectNotification(
-                    mem,
-                    `Removed as Group Leader (${groupName})`,
-                    `You have been removed as Group Leader for ${groupName}.`,
-                    'Main Admin',
-                    groupName
-                );
-                notifyEntireGroup(
-                    groupName,
-                    `Group Leader Updated (${groupName})`,
-                    `${mem.full_name} has been removed as Group Leader for ${groupName}.`,
-                    'Main Admin'
-                );
-                selectedAssignLeaderMemberKey = null;
-                pendingAssignLeaderAction = '';
-                showModal('Removed', `<strong>${mem.full_name}</strong> has been removed as Group Leader for <strong>${groupName}</strong>.`, () => renderAdminShell('assign_leader'));
-                return;
-            }
-
-            if (action === 'Remove as Vice') {
-                if (!gData.vice || !mKeys.has(String(gData.vice.key))) {
-                    showModal('Not Vice', `${mem.full_name} is not currently assigned as Vice of ${groupName}.`, null, false);
-                    return;
-                }
-                delete gData.vice;
-                map[groupName] = gData;
-                saveGroupLeadershipMap(map);
-
-                pushMemberDirectNotification(
-                    mem,
-                    `Removed as Vice (${groupName})`,
-                    `You have been removed as Vice for ${groupName}.`,
-                    'Main Admin',
-                    groupName
-                );
-                notifyEntireGroup(
-                    groupName,
-                    `Vice Updated (${groupName})`,
-                    `${mem.full_name} has been removed as Vice for ${groupName}.`,
-                    'Main Admin'
-                );
-                selectedAssignLeaderMemberKey = null;
-                pendingAssignLeaderAction = '';
-                showModal('Removed', `<strong>${mem.full_name}</strong> has been removed as Vice for <strong>${groupName}</strong>.`, () => renderAdminShell('assign_leader'));
-            }
-        }
-
-        // ==================== ASSIGN DUTIES (ADMIN SIDEBAR) ====================
-        async function openAssignDutiesView() {
-            if (checkSessionExpiryAndRedirectIfNeeded()) return;
-            touchSessionActivity();
-            await hydrateAppStateFromSupabase();
-            activeAssignDutyGroupName = 'ALL';
-            activeAssignDutySearchQuery = '';
-            selectedAssignDutyMemberKey = null;
-            pendingAssignDutyValue = '';
-            currentAdminViewName = 'assign_duty';
-            if (adminNavigationStack[adminNavigationStack.length - 1] !== 'assign_duty') adminNavigationStack.push('assign_duty');
-            renderAdminShell('assign_duty');
-        }
-
-        function filterAssignDutyMembers(members, groupFilter, query) {
-            const q = (query || '').trim().toLowerCase();
-            return members.filter(m => {
-                const grp = m.resolvedFellowship || inferFellowshipFromMember(m);
-                const dept = String(m.assigned_department || '').trim();
-                let groupOk = true;
-                if (groupFilter && groupFilter !== 'ALL') {
-                    if (groupFilter === 'Workers') {
-                        groupOk = Boolean(dept) || String(m.is_worker || m.role || '').toLowerCase().includes('worker');
-                    } else {
-                        groupOk = grp === groupFilter;
-                    }
-                }
-                if (!groupOk) return false;
-                if (!q) return true;
-                return String(m.full_name || '').toLowerCase().includes(q) ||
-                    String(m.phone || '').toLowerCase().includes(q) ||
-                    String(m.whatsapp || '').toLowerCase().includes(q);
-            });
-        }
-
-        function renderAssignDutyView(main) {
-            const headerTitle = document.getElementById('adminHeaderTitle');
-            if (headerTitle) headerTitle.innerText = 'ASSIGN DUTIES';
-
-            main.innerHTML = `
-                <div class="card-bg p-5 rounded-2xl border border-cyan-500/25 space-y-4">
-                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
-                        <div class="flex items-center space-x-3">
-                            <button type="button" onclick="adminGoBack()" class="bg-white/10 hover:bg-white/15 text-amber-300 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5">
-                                <i class="fa-solid fa-arrow-left"></i><span>Back</span>
-                            </button>
-                            <h3 class="text-sm sm:text-base font-extrabold uppercase text-amber-300">ASSIGN DUTIES</h3>
-                        </div>
-                        <span id="assignDutyCountBadge" class="text-xs text-gray-400">Loading...</span>
-                    </div>
-                    <div id="assignDutyBody"><p class="text-xs text-gray-400">Loading all members...</p></div>
-                </div>
-            `;
-
-            fetchAllMembersFromSupabase().then(allMembers => {
-                assignDutyMembersCache = allMembers;
-                const badge = document.getElementById('assignDutyCountBadge');
-                if (badge) badge.innerText = `${allMembers.length} total member(s)`;
-                const bodyEl = document.getElementById('assignDutyBody');
-                if (!bodyEl) return;
-
-                if (selectedAssignDutyMemberKey) {
-                    const mem = allMembers.find(m => getMemberKey(m) === selectedAssignDutyMemberKey);
-                    if (mem) {
-                        const currentDuties = getDutiesForMember(mem);
-                        const grp = mem.resolvedFellowship || inferFellowshipFromMember(mem);
-                        bodyEl.innerHTML = `
-                            <div class="p-4 rounded-xl bg-black/35 border border-cyan-500/30 space-y-4 max-w-2xl">
-                                <div class="flex items-center justify-between border-b border-white/10 pb-2">
-                                    <button type="button" onclick="selectedAssignDutyMemberKey = null; pendingAssignDutyValue = ''; renderAdminShell('assign_duty');" class="text-xs text-amber-300 font-semibold flex items-center space-x-1">
-                                        <i class="fa-solid fa-arrow-left"></i><span>All Members</span>
-                                    </button>
-                                    <span class="text-xs font-bold text-emerald-300">${grp}${mem.assigned_department ? ` • ${mem.assigned_department}` : ''}</span>
-                                </div>
-
-                                <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-black/30 border border-white/10">
-                                    <div>
-                                        <p class="text-sm font-bold text-white">${mem.full_name}</p>
-                                        <p class="text-[11px] text-gray-400">Phone: ${mem.phone || 'N/A'} • WhatsApp: ${mem.whatsapp || 'N/A'}</p>
-                                        <p class="text-[11px] text-amber-300 mt-0.5">Active Duty: <strong>${currentDuties.length > 0 ? currentDuties.join(', ') : 'None'}</strong></p>
-                                    </div>
-                                    <button type="button" onclick="confirmRelieveMemberFromDuty('${selectedAssignDutyMemberKey.replace(/'/g, "\\'")}')" class="bg-red-600 hover:bg-red-700 text-white font-bold px-3.5 py-2 rounded-xl text-xs transition shadow-md">
-                                        <i class="fa-solid fa-user-minus mr-1"></i>Relief from Duty
-                                    </button>
-                                </div>
-
-                                <div>
-                                    <label class="block text-xs font-semibold text-gray-300 mb-1.5">Select Duty</label>
-                                    <select id="assignDutySelectDropdown" onchange="pendingAssignDutyValue = this.value;" class="w-full bg-black/50 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-cyan-500">
-                                        <option value="">-- Choose Duty --</option>
-                                        ${ASSIGNABLE_DUTIES_LIST.map(d => `<option value="${d}" ${pendingAssignDutyValue === d ? 'selected' : ''}>${d}</option>`).join('')}
-                                    </select>
-                                </div>
-
-                                <button type="button" onclick="saveAssignedDutyToMember('${selectedAssignDutyMemberKey.replace(/'/g, "\\'")}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-xl text-xs transition shadow-lg">
-                                    Save Duty
-                                </button>
-                            </div>
-                        `;
-                        return;
-                    }
-                }
-
-                const filterTabs = ['ALL', 'Men Fellowship', 'Women Fellowship', 'Youth Fellowship', 'Workers'];
-                bodyEl.innerHTML = `
-                    <div class="space-y-4">
-                        <div class="flex flex-wrap gap-2">
-                            ${filterTabs.map(tab => `
-                                <button type="button" onclick="activeAssignDutyGroupName = '${tab}'; updateAssignDutyListDomOnly();" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${activeAssignDutyGroupName === tab ? 'bg-cyan-600 text-white border-cyan-400' : 'bg-black/30 text-gray-300 border-white/10 hover:bg-white/5'}">
-                                    ${tab === 'ALL' ? 'All Members' : tab}
-                                </button>
-                            `).join('')}
-                        </div>
-                        <input type="text" id="assignDutySearchInput" value="${activeAssignDutySearchQuery}" oninput="activeAssignDutySearchQuery = this.value; updateAssignDutyListDomOnly();" placeholder="Search using name, phone number, or WhatsApp number..." class="w-full bg-black/40 border border-white/15 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-cyan-500">
-                        <div id="assignDutyMembersListContainer" class="space-y-2"></div>
-                    </div>
-                `;
-                updateAssignDutyListDomOnly();
-            });
-        }
-
-        function updateAssignDutyListDomOnly() {
-            const container = document.getElementById('assignDutyMembersListContainer');
-            if (!container) return;
-            const filtered = filterAssignDutyMembers(assignDutyMembersCache, activeAssignDutyGroupName, activeAssignDutySearchQuery);
-            container.innerHTML = filtered.length === 0
-                ? `<p class="text-xs text-gray-400">No members found matching your filter.</p>`
-                : filtered.map(m => {
-                    const mKey = getMemberKey(m);
-                    const grp = m.resolvedFellowship || inferFellowshipFromMember(m);
-                    const duties = getDutiesForMember(m);
-                    return `
-                        <button type="button" onclick="selectedAssignDutyMemberKey = '${mKey.replace(/'/g, "\\'")}'; pendingAssignDutyValue = ''; renderAdminShell('assign_duty');" class="w-full p-3.5 rounded-xl bg-black/30 hover:bg-black/45 border border-white/10 flex items-center justify-between text-left transition gap-3">
-                            <div class="min-w-0">
-                                <p class="text-xs font-bold text-white truncate">${m.full_name}</p>
-                                <p class="text-[11px] text-gray-400 truncate">${grp}${m.assigned_department ? ` • ${m.assigned_department}` : ''} • Phone: ${m.phone || 'N/A'} • WA: ${m.whatsapp || 'N/A'}</p>
-                            </div>
-                            <span class="text-[11px] font-bold px-2.5 py-1 rounded-full shrink-0 ${duties.length > 0 ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/30' : 'bg-white/10 text-gray-300'}">${duties.length > 0 ? duties.join(', ') : 'Assign Duty'}</span>
-                        </button>
-                    `;
-                }).join('');
-        }
-
-        function saveAssignedDutyToMember(memberKey) {
-            const duty = (document.getElementById('assignDutySelectDropdown')?.value || pendingAssignDutyValue || '').trim();
-            if (!duty) {
-                showModal('Select Duty', 'Please choose a duty from the dropdown.', null, false);
-                return;
-            }
-            const mem = assignDutyMembersCache.find(m => getMemberKey(m) === String(memberKey));
-            if (!mem) return;
-
-            const map = getMemberDutiesMap();
-            const keys = [mem.id, mem.member_id, mem.phone, mem.full_name].filter(Boolean).map(String);
-            const nextDuties = [duty];
-            for (const k of keys) {
-                map[k] = nextDuties;
-            }
-            saveMemberDutiesMap(map);
-
-            pushMemberDirectNotification(
-                mem,
-                `Duty Assigned: ${duty}`,
-                `You have been assigned the duty: ${duty}. Open Duties on your Member Dashboard to carry out this duty.`,
-                'Main Admin',
-                'ALL'
-            );
-            notifyAllMembersGlobally(
-                `Duty Assigned: ${mem.full_name} — ${duty}`,
-                `${mem.full_name} has been assigned the duty: ${duty}.`,
-                'Main Admin'
-            );
-
-            selectedAssignDutyMemberKey = null;
-            pendingAssignDutyValue = '';
-            showModal('Duty Assigned', `<strong>${duty}</strong> assigned to <strong>${mem.full_name}</strong> and notification sent.`, () => renderAdminShell('assign_duty'));
-        }
-
-        function confirmRelieveMemberFromDuty(memberKey) {
-            const mem = assignDutyMembersCache.find(m => getMemberKey(m) === String(memberKey));
-            if (!mem) return;
-
-            openConfirmActionModal(
-                'Relief from Duty',
-                `Are you sure you want to relief ${mem.full_name} from duty?`,
-                'Yes',
-                () => {
-                    clearDutiesForMember(mem);
-                    pushMemberDirectNotification(
-                        mem,
-                        'Relieved from Duty',
-                        `You have been relieved from your duty. You no longer have a duty to carry out.`,
-                        'Main Admin',
-                        'ALL'
-                    );
-                    notifyAllMembersGlobally(
-                        `${mem.full_name} Relieved from Duty`,
-                        `${mem.full_name} has been relieved from duty and no longer has a duty to carry out.`,
-                        'Main Admin'
-                    );
-                    selectedAssignDutyMemberKey = null;
-                    pendingAssignDutyValue = '';
-                    showModal('Relieved from Duty', `<strong>${mem.full_name}</strong> has been relieved from duty. Notifications have been sent to ${mem.full_name} and all members.`, () => renderAdminShell('assign_duty'));
-                }
-            );
-        }
-
-        // ==================== OTHER ADMIN SUB-VIEWS ====================
-        function renderAdminSubView(viewName, main) {
-            if (!main) return;
-            if (viewName === 'fellowship_group') { renderFellowshipGroupView(main); return; }
-            if (viewName === 'assign_leader') { renderAssignLeaderGroupView(main); return; }
-            if (viewName === 'assign_duty') { renderAssignDutyView(main); return; }
-
-            if (viewName === 'add_member') {
-                main.innerHTML = `<div class="card-bg p-5 rounded-2xl border border-white/10 space-y-4 max-w-2xl"><div class="flex items-center space-x-3 border-b border-white/10 pb-3"><button type="button" onclick="adminGoBack()" class="bg-white/10 hover:bg-white/15 text-amber-300 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5"><i class="fa-solid fa-arrow-left"></i><span>Back</span></button><h3 class="text-sm font-bold text-emerald-400">Add Member</h3></div><form onsubmit="event.preventDefault(); handleAddMemberSubmit();" class="space-y-3 text-xs"><input type="text" id="addMemFullName" required placeholder="Full Name" class="w-full bg-black/40 border border-white/15 rounded-xl px-3.5 py-2.5 text-white"><div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><input type="text" id="addMemPhone" required placeholder="Phone Number" class="w-full bg-black/40 border border-white/15 rounded-xl px-3.5 py-2.5 text-white"><input type="text" id="addMemWhatsapp" placeholder="WhatsApp Number" class="w-full bg-black/40 border border-white/15 rounded-xl px-3.5 py-2.5 text-white"></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><select id="addMemFellowship" class="w-full bg-black/50 border border-white/15 rounded-xl px-3.5 py-2.5 text-white">${FELLOWSHIP_GROUPS.map(g => `<option value="${g}">${g}</option>`).join('')}</select><select id="addMemDept" class="w-full bg-black/50 border border-white/15 rounded-xl px-3.5 py-2.5 text-white"><option value="">-- Worker Department (Optional) --</option>${WORKER_DEPARTMENTS.map(d => `<option value="${d}">${d}</option>`).join('')}</select></div><input type="text" id="addMemPin" maxlength="4" required placeholder="4-Digit PIN (e.g. 1234)" class="w-full bg-black/40 border border-white/15 rounded-xl px-3.5 py-2.5 text-white font-mono"><button type="submit" id="saveNewMemberBtn" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-xl text-xs">Save Member</button></form></div>`;
-                return;
-            }
-
-            if (viewName === 'all_members') {
-                main.innerHTML = `<div class="card-bg p-5 rounded-2xl border border-white/10 space-y-4"><div class="flex items-center space-x-3 border-b border-white/10 pb-3"><button type="button" onclick="adminGoBack()" class="bg-white/10 hover:bg-white/15 text-amber-300 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5"><i class="fa-solid fa-arrow-left"></i><span>Back</span></button><h3 class="text-sm font-bold text-blue-300">All Members</h3></div><div id="allMembersListWrap" class="space-y-2 text-xs text-gray-400">Loading members...</div></div>`;
-                fetchAllMembersFromSupabase().then(list => {
-                    const wrap = document.getElementById('allMembersListWrap');
-                    if (!wrap) return;
-                    wrap.innerHTML = list.length === 0 ? `<p>No members found.</p>` : list.map(m => `<div class="p-3 rounded-xl bg-black/30 border border-white/10 flex items-center justify-between"><div><p class="font-bold text-white">${m.full_name}</p><p class="text-[11px] text-gray-400">${m.resolvedFellowship} • Phone: ${m.phone || 'N/A'}</p></div><button type="button" onclick="openMemberDeleteConfirm('${m.id}', '${String(m.full_name).replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-lg bg-red-600/20 hover:bg-red-600/35 text-red-300 font-semibold">Delete</button></div>`).join('');
-                });
-                return;
-            }
-
-            if (viewName === 'workers') {
-                main.innerHTML = `<div class="card-bg p-5 rounded-2xl border border-purple-500/25 space-y-4"><div class="flex items-center space-x-3 border-b border-white/10 pb-3"><button type="button" onclick="adminGoBack()" class="bg-white/10 hover:bg-white/15 text-amber-300 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5"><i class="fa-solid fa-arrow-left"></i><span>Back</span></button><h3 class="text-sm font-bold text-purple-300">Workers</h3></div><div id="workersListWrap" class="space-y-2 text-xs text-gray-400">Loading workers...</div></div>`;
-                fetchAllMembersFromSupabase().then(list => {
-                    const wrap = document.getElementById('workersListWrap');
-                    if (!wrap) return;
-                    const workers = list.filter(m => Boolean(m.assigned_department));
-                    wrap.innerHTML = workers.length === 0 ? `<p>No workers assigned yet.</p>` : workers.map(w => `<div class="p-3 rounded-xl bg-black/30 border border-white/10 flex justify-between"><div><p class="font-bold text-white">${w.full_name}</p><p class="text-[11px] text-gray-400">${w.assigned_department} • ${w.resolvedFellowship}</p></div><span class="text-purple-300 font-bold">${w.phone || ''}</span></div>`).join('');
-                });
-                return;
-            }
-
-            if (viewName === 'notification') {
-                const list = getAdminNotificationsStore();
-                main.innerHTML = `<div class="card-bg p-5 rounded-2xl border border-amber-500/25 space-y-4"><div class="flex items-center space-x-3 border-b border-white/10 pb-3"><button type="button" onclick="adminGoBack()" class="bg-white/10 hover:bg-white/15 text-amber-300 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5"><i class="fa-solid fa-arrow-left"></i><span>Back</span></button><h3 class="text-sm font-bold text-amber-300">Admin Notifications (${list.length})</h3></div><div class="space-y-2">${list.length === 0 ? `<p class="text-xs text-gray-400">No notifications yet.</p>` : list.map(n => `<div class="p-3.5 rounded-xl bg-black/30 border border-white/10 text-xs space-y-1"><div class="flex justify-between"><strong class="text-white">${n.title}</strong><span class="text-gray-400">${n.date || ''}</span></div><p class="text-gray-300 whitespace-pre-line">${n.body}</p></div>`).join('')}</div></div>`;
-                return;
-            }
-
-            if (viewName === 'send_message') {
-                main.innerHTML = `<div class="card-bg p-5 rounded-2xl border border-blue-500/25 space-y-4 max-w-xl"><div class="flex items-center space-x-3 border-b border-white/10 pb-3"><button type="button" onclick="adminGoBack()" class="bg-white/10 hover:bg-white/15 text-amber-300 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5"><i class="fa-solid fa-arrow-left"></i><span>Back</span></button><h3 class="text-sm font-bold text-blue-300">Send Broadcast Message</h3></div><input type="text" id="adminBroadcastTitle" placeholder="Message Title" class="w-full bg-black/40 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white"><textarea id="adminBroadcastBody" rows="4" placeholder="Message body..." class="w-full bg-black/40 border border-white/15 rounded-xl p-3 text-xs text-white"></textarea><button type="button" onclick="sendAdminBroadcastNotification()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-5 py-2.5 rounded-xl text-xs">Send to All Members</button></div>`;
-                return;
-            }
-
-            if (viewName === 'birthday') {
-                main.innerHTML = `<div class="card-bg p-5 rounded-2xl border border-pink-500/25 space-y-3"><div class="flex items-center space-x-3 border-b border-white/10 pb-3"><button type="button" onclick="adminGoBack()" class="bg-white/10 hover:bg-white/15 text-amber-300 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5"><i class="fa-solid fa-arrow-left"></i><span>Back</span></button><h3 class="text-sm font-bold text-pink-300">Birthdays</h3></div><p class="text-xs text-gray-400">Member birthday records will appear here.</p></div>`;
-                return;
-            }
-
-            if (viewName === 'settings_logo') {
-                main.innerHTML = `<div class="card-bg p-5 rounded-2xl border border-amber-500/25 space-y-4 max-w-lg"><div class="flex items-center space-x-3 border-b border-white/10 pb-3"><button type="button" onclick="adminGoBack()" class="bg-white/10 hover:bg-white/15 text-amber-300 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5"><i class="fa-solid fa-arrow-left"></i><span>Back</span></button><h3 class="text-sm font-bold text-amber-300">Change Logo</h3></div><input type="file" accept="image/*" onchange="handleLogoUploadChange(this)" class="text-xs text-gray-300"></div>`;
-                return;
-            }
-
-            if (viewName === 'settings_theme') {
-                main.innerHTML = `<div class="card-bg p-5 rounded-2xl border border-amber-500/25 space-y-3 max-w-lg"><div class="flex items-center space-x-3 border-b border-white/10 pb-3"><button type="button" onclick="adminGoBack()" class="bg-white/10 hover:bg-white/15 text-amber-300 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5"><i class="fa-solid fa-arrow-left"></i><span>Back</span></button><h3 class="text-sm font-bold text-amber-300">Theme</h3></div><button type="button" onclick="saveAdminSettings({ theme: 'midnight' }); renderAdminShell('settings_theme');" class="w-full p-3 rounded-xl bg-black/30 border border-white/10 text-left text-xs font-semibold">Midnight Navy & Amber</button><button type="button" onclick="saveAdminSettings({ theme: 'emerald' }); renderAdminShell('settings_theme');" class="w-full p-3 rounded-xl bg-black/30 border border-white/10 text-left text-xs font-semibold">Emerald Royal</button><button type="button" onclick="saveAdminSettings({ theme: 'crimson' }); renderAdminShell('settings_theme');" class="w-full p-3 rounded-xl bg-black/30 border border-white/10 text-left text-xs font-semibold">Crimson Gold</button></div>`;
-                return;
-            }
-
-            if (viewName === 'settings_member_template') {
-                main.innerHTML = `<div class="card-bg p-5 rounded-2xl border border-emerald-500/25 space-y-3 max-w-lg"><div class="flex items-center space-x-3 border-b border-white/10 pb-3"><button type="button" onclick="adminGoBack()" class="bg-white/10 hover:bg-white/15 text-amber-300 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5"><i class="fa-solid fa-arrow-left"></i><span>Back</span></button><h3 class="text-sm font-bold text-emerald-300">Member Template</h3></div><button type="button" onclick="saveAdminSettings({ memberTemplate: 'standard' }); showModal('Saved', 'Standard member template saved.');" class="w-full p-3 rounded-xl bg-black/30 border border-white/10 text-left text-xs font-semibold">Standard Layout</button><button type="button" onclick="saveAdminSettings({ memberTemplate: 'compact' }); showModal('Saved', 'Compact member template saved.');" class="w-full p-3 rounded-xl bg-black/30 border border-white/10 text-left text-xs font-semibold">Compact Layout</button></div>`;
-                return;
-            }
-
-            if (viewName === 'settings_sound') {
-                const cfg = getAdminSettings();
-                main.innerHTML = `<div class="card-bg p-5 rounded-2xl border border-blue-500/25 space-y-3 max-w-lg"><div class="flex items-center space-x-3 border-b border-white/10 pb-3"><button type="button" onclick="adminGoBack()" class="bg-white/10 hover:bg-white/15 text-amber-300 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5"><i class="fa-solid fa-arrow-left"></i><span>Back</span></button><h3 class="text-sm font-bold text-blue-300">Notification Sound</h3></div><select onchange="saveAdminSettings({ soundPreset: this.value });" class="w-full bg-black/50 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white">${ADMIN_NOTIFICATION_SOUNDS.map(s => `<option value="${s}" ${cfg.soundPreset === s ? 'selected' : ''}>${s}</option>`).join('')}</select></div>`;
-                return;
-            }
-
-            main.innerHTML = `<div class="card-bg p-5 rounded-2xl border border-rose-500/25 space-y-3 max-w-lg"><div class="flex items-center space-x-3 border-b border-white/10 pb-3"><button type="button" onclick="adminGoBack()" class="bg-white/10 hover:bg-white/15 text-amber-300 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5"><i class="fa-solid fa-arrow-left"></i><span>Back</span></button><h3 class="text-sm font-bold text-rose-300">Reset Cards</h3></div><button type="button" onclick="openResetCodeModal(['all'], 'All Cards')" class="bg-red-600 hover:bg-red-700 text-white font-bold px-4 py-2 rounded-xl text-xs">Request 6-Digit Reset Code</button></div>`;
-        }
-
-        async function handleAddMemberSubmit() {
-            const fullName = (document.getElementById('addMemFullName')?.value || '').trim();
-            const phone = (document.getElementById('addMemPhone')?.value || '').trim();
-            const whatsapp = (document.getElementById('addMemWhatsapp')?.value || '').trim();
-            const fellowship = document.getElementById('addMemFellowship')?.value || 'Men Fellowship';
-            const dept = document.getElementById('addMemDept')?.value || '';
-            const pin = (document.getElementById('addMemPin')?.value || '').trim();
-            if (!fullName || !phone || !pin || pin.length !== 4) {
-                showModal('Invalid Input', 'Please enter Full Name, Phone Number, and a 4-digit PIN.', null, false);
-                return;
-            }
-            const hashedPin = await hashPin(pin);
-            const memberId = 'OCM-' + Math.floor(100000 + Math.random() * 900000);
-            const { data: inserted, error } = await supabaseClient.from('members').insert([{
-                full_name: fullName,
-                phone,
-                whatsapp,
-                member_id: memberId,
-                pin_code: hashedPin,
-                assigned_department: dept
-            }]).select().single();
-
-            if (error) {
-                showModal('Save Error', error.message || 'Could not save member.', null, false);
-                return;
-            }
+        function inferFellowshipFromMember(member) {
+            if (!member) return 'Men Fellowship';
             const fMap = getMemberFellowshipOverrideMap();
-            if (inserted?.id) fMap[String(inserted.id)] = fellowship;
-            fMap[String(phone)] = fellowship;
-            setSyncedLocalStorage('ocm_member_fellowship_map_v1', fMap);
-
-            if (dept) {
-                const dMap = getMemberDepartmentOverrideMap();
-                if (inserted?.id) dMap[String(inserted.id)] = dept;
-                dMap[String(phone)] = dept;
-                setSyncedLocalStorage('ocm_member_dept_map_v1', dMap);
-            }
-
-            showModal('Member Added', `<strong>${fullName}</strong> added to <strong>${fellowship}</strong> (Member ID: ${memberId}).`, () => switchAdminView('all_members'));
-        }
-
-        function openMemberDeleteConfirm(memberId, memberName) {
-            pendingDeleteMember = { id: memberId, name: memberName };
-            document.getElementById('confirmDeleteText').innerText = `Are you sure you want to delete ${memberName}?`;
-            document.getElementById('confirmDeleteModal').classList.remove('hidden');
-        }
-
-        function sendAdminBroadcastNotification() {
-            const title = (document.getElementById('adminBroadcastTitle')?.value || '').trim();
-            const body = (document.getElementById('adminBroadcastBody')?.value || '').trim();
-            if (!title || !body) { showModal('Missing Fields', 'Please enter Title and Message.', null, false); return; }
-            notifyAllMembersGlobally(title, body, 'Main Admin');
-            showModal('Sent', 'Broadcast sent to all members.', () => switchAdminView('dashboard'));
-        }
-
-        function handleLogoUploadChange(input) {
-            const file = input?.files?.[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = () => {
-                setActiveCustomLogoUrl(reader.result);
-                refreshAllVisibleLogosAcrossScreen();
-                showModal('Logo Updated', 'Ministry logo updated.');
-            };
-            reader.readAsDataURL(file);
-        }
-
-        function openResetCodeModal(roleKeys, labelText) {
-            pendingResetRoleKeys = roleKeys;
-            pendingResetRoleDisplayNames = labelText;
-            generatedSixDigitResetCode = String(Math.floor(100000 + Math.random() * 900000));
-            document.getElementById('resetTargetRoleLabel').innerText = labelText;
-            document.getElementById('resetCodeHelperHint').innerText = `Verification Code sent to chuksjames1980@gmail.com: ${generatedSixDigitResetCode}`;
-            document.getElementById('resetVerificationCodeInput').value = '';
-            document.getElementById('resetCodeModal').classList.remove('hidden');
-        }
-
-        function closeResetCodeModal() {
-            document.getElementById('resetCodeModal').classList.add('hidden');
-        }
-
-        function verifyAndClearResetRoles() {
-            const entered = (document.getElementById('resetVerificationCodeInput')?.value || '').trim();
-            if (entered !== generatedSixDigitResetCode) {
-                showModal('Invalid Code', '6-digit verification code does not match.', null, false);
-                return;
-            }
-            closeResetCodeModal();
-            showModal('Reset Complete', `Cleared ${pendingResetRoleDisplayNames}.`);
+            if (member.id && fMap[String(member.id)]) return fMap[String(member.id)];
+            if (member.phone && fMap[String(member.phone)]) return fMap[String(member.phone)];
+            if (member.fellowship_group && FELLOWSHIP_GROUPS.includes(member.fellowship_group)) return member.fellowship_group;
+            const age = Number(member.age || 0);
+            const gender = String(member.gender || '').toLowerCase();
+            if (age > 0 && age < 13) return 'Children Fellowship';
+            if (age >= 13 && age <= 25) return 'Youth Fellowship';
+            if (gender === 'female') return 'Women Fellowship';
+            return 'Men Fellowship';
         }
 
         function parseNairaAmountStrict(raw) {
             const cleaned = String(raw || '').replace(/[₦,\s]/g, '').trim();
-            if (!cleaned || !/^\d+(\.\d+)?$/.test(cleaned)) return NaN;
+            if (!cleaned) return NaN;
             return Number(cleaned);
         }
 
+        async function loadLiveAdminDashboardMetrics(rerender = true) {
+            try {
+                const members = await fetchAllMembersFromSupabase();
+                const localStore = getLocalDutyRecordsStore();
+                const sumBucket = (k) => (localStore[k] || []).reduce((s, x) => s + Number(x.amount || 0), 0);
+                const countBucket = (k) => (localStore[k] || []).reduce((s, x) => s + Number(x.count || 1), 0);
+
+                const welfareOffering = sumBucket('welfare_offering');
+                const titheRecord = sumBucket('tithe');
+                const offeringRecord = sumBucket('offering');
+                const seedRecord = sumBucket('seed');
+                const buildingOffering = sumBucket('building_offering');
+                const programRecord = sumBucket('program_record');
+                const welfareRecord = sumBucket('welfare_record');
+                const maintenanceRecord = sumBucket('maintenance_record');
+                const maintenancePurchase = sumBucket('maintenance_purchase');
+                const carCount = countBucket('car_count');
+                const inflow = welfareOffering + titheRecord + offeringRecord + seedRecord + buildingOffering + programRecord + welfareRecord;
+                const expenses = maintenanceRecord + maintenancePurchase;
+                const balance = inflow - expenses;
+
+                liveAdminDashboardData = {
+                    welfareOffering, titheRecord, offeringRecord, seedRecord,
+                    buildingOffering, programRecord, welfareRecord, maintenanceRecord,
+                    maintenancePurchase, carCount, inflow, expenses, balance,
+                    testimoniesCount: (localStore.testimonies || []).length,
+                    serviceAttendanceCount: countBucket('service_attendance'),
+                    childrenAttendanceCount: countBucket('children_attendance'),
+                    adultAttendanceCount: countBucket('adult_attendance'),
+                    workersAttendanceCount: countBucket('workers_attendance'),
+                    ministersAttendanceCount: countBucket('ministers_attendance'),
+                    membersCount: members.length,
+                    firstTimersCount: (localStore.first_timers || []).length,
+                    birthdaysCount: members.filter(m => m.date_of_birth).length,
+                    itemsByKey: {
+                        welfare_offering: localStore.welfare_offering || [],
+                        tithe: localStore.tithe || [],
+                        offering: localStore.offering || [],
+                        seed: localStore.seed || [],
+                        building_offering: localStore.building_offering || [],
+                        program_record: localStore.program_record || [],
+                        welfare_record: localStore.welfare_record || [],
+                        maintenance_record: localStore.maintenance_record || [],
+                        maintenance_purchase: localStore.maintenance_purchase || [],
+                        car_count: localStore.car_count || [],
+                        testimonies: localStore.testimonies || [],
+                        service_attendance: localStore.service_attendance || [],
+                        children_attendance: localStore.children_attendance || [],
+                        adult_attendance: localStore.adult_attendance || [],
+                        workers_attendance: localStore.workers_attendance || [],
+                        ministers_attendance: localStore.ministers_attendance || [],
+                        members: members,
+                        first_timers: localStore.first_timers || [],
+                        birthdays: members.filter(m => m.date_of_birth)
+                    }
+                };
+                if (rerender && currentAdminViewName === 'dashboard') renderAdminDashboardCardsGrid();
+            } catch (e) {
+                console.warn('Admin metrics load error:', e);
+            }
+        }
+
+        function renderAdminSubViewContent(viewName) {
+            const main = document.getElementById('adminMainContent');
+            if (!main) return;
+            if (viewName === 'add_member') {
+                main.innerHTML = `<div class="card-bg p-6 rounded-2xl border border-white/10 max-w-2xl space-y-4"><h3 class="text-base font-bold text-emerald-400">Add New Member</h3><form onsubmit="event.preventDefault(); handleCreateMember();" class="space-y-3 text-xs"><input type="text" id="memFullName" required placeholder="Full Name" class="w-full bg-black/40 border border-white/15 rounded-xl px-3.5 py-2.5 text-white"><div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><input type="text" id="memPhone" required placeholder="Phone Number" class="w-full bg-black/40 border border-white/15 rounded-xl px-3.5 py-2.5 text-white"><input type="text" id="memWhatsapp" placeholder="WhatsApp Number" class="w-full bg-black/40 border border-white/15 rounded-xl px-3.5 py-2.5 text-white"></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><select id="memGender" class="w-full bg-black/50 border border-white/15 rounded-xl px-3.5 py-2.5 text-white"><option value="Male">Male</option><option value="Female">Female</option></select><input type="number" id="memAge" placeholder="Age" class="w-full bg-black/40 border border-white/15 rounded-xl px-3.5 py-2.5 text-white"></div><select id="memFellowship" class="w-full bg-black/50 border border-white/15 rounded-xl px-3.5 py-2.5 text-white">${FELLOWSHIP_GROUPS.map(g => `<option value="${g}">${g}</option>`).join('')}</select><input type="password" id="memPin" maxlength="4" required placeholder="4-Digit PIN" class="w-full bg-black/40 border border-white/15 rounded-xl px-3.5 py-2.5 text-white tracking-widest"><button type="submit" id="saveMemberBtn" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-xl text-xs">Save Member</button></form></div>`;
+                return;
+            }
+            if (viewName === 'all_members') {
+                main.innerHTML = `<div id="allMembersListBox" class="card-bg p-5 rounded-2xl border border-white/10 space-y-3"><p class="text-xs text-gray-400">Loading members...</p></div>`;
+                fetchAllMembersFromSupabase().then(list => {
+                    const box = document.getElementById('allMembersListBox');
+                    if (!box) return;
+                    box.innerHTML = `<h3 class="text-sm font-bold text-blue-300">All Members (${list.length})</h3><div class="space-y-2">${list.map(m => `<div class="p-3 rounded-xl bg-black/30 border border-white/10 flex items-center justify-between text-xs"><div><p class="font-bold text-white">${m.full_name}</p><p class="text-[11px] text-gray-400">${m.resolvedFellowship} • ${m.phone || 'N/A'}</p></div><button type="button" onclick="confirmDeleteMember('${m.id}', '${String(m.full_name).replace(/'/g, "\\'")}')" class="bg-red-600/20 hover:bg-red-600/40 text-red-300 border border-red-500/40 px-3 py-1.5 rounded-lg font-bold">Delete</button></div>`).join('')}</div>`;
+                });
+                return;
+            }
+            if (viewName === 'notification') {
+                const list = getAdminNotificationsStore();
+                main.innerHTML = `<div class="card-bg p-5 rounded-2xl border border-amber-500/25 space-y-3"><h3 class="text-sm font-bold text-amber-300">Admin Notifications (${list.length})</h3><div class="space-y-2">${list.length === 0 ? `<p class="text-xs text-gray-400">No duty submissions yet.</p>` : list.map(n => `<div class="p-3.5 rounded-xl bg-black/30 border border-white/10 text-xs space-y-1"><div class="flex justify-between"><strong class="text-white">${n.title}</strong><span class="text-gray-400">${n.timestamp || n.date || ''}</span></div><p class="text-gray-300 whitespace-pre-line">${n.body}</p></div>`).join('')}</div></div>`;
+                return;
+            }
+            if (viewName === 'send_message') {
+                main.innerHTML = `<div class="card-bg p-5 rounded-2xl border border-blue-500/25 space-y-3 max-w-xl"><h3 class="text-sm font-bold text-blue-300">Send Broadcast Message to All Members</h3><input type="text" id="adminBroadcastTitle" placeholder="Message Title" class="w-full bg-black/40 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white"><textarea id="adminBroadcastBody" rows="4" placeholder="Message body..." class="w-full bg-black/40 border border-white/15 rounded-xl p-3 text-xs text-white"></textarea><button type="button" onclick="sendAdminBroadcastMessage()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-5 py-2.5 rounded-xl text-xs">Send Message</button></div>`;
+                return;
+            }
+            if (viewName === 'settings_theme') {
+                main.innerHTML = `<div class="card-bg p-5 rounded-2xl border border-amber-500/25 space-y-3 max-w-lg"><h3 class="text-sm font-bold text-amber-300">Theme Settings</h3><div class="space-y-2 text-xs"><button type="button" onclick="saveAdminSettings({ theme: 'midnight' }); renderAdminShell('settings_theme');" class="w-full p-3 rounded-xl bg-black/30 border border-white/10 text-left font-semibold">Midnight Navy & Amber</button><button type="button" onclick="saveAdminSettings({ theme: 'emerald' }); renderAdminShell('settings_theme');" class="w-full p-3 rounded-xl bg-black/30 border border-white/10 text-left font-semibold">Emerald Royal</button><button type="button" onclick="saveAdminSettings({ theme: 'crimson' }); renderAdminShell('settings_theme');" class="w-full p-3 rounded-xl bg-black/30 border border-white/10 text-left font-semibold">Crimson Gold</button></div></div>`;
+                return;
+            }
+            main.innerHTML = `<div class="card-bg p-5 rounded-2xl border border-white/10 text-xs text-gray-300">Section: <strong class="text-amber-300">${viewName}</strong></div>`;
+        }
+
+        function confirmDeleteMember(id, name) {
+            pendingDeleteMember = { id, name };
+            document.getElementById('confirmDeleteText').innerText = `Are you sure you want to delete "${name}"?`;
+            document.getElementById('confirmDeleteModal').classList.remove('hidden');
+        }
+
+        async function handleCreateMember() {
+            const btn = document.getElementById('saveMemberBtn');
+            const full_name = (document.getElementById('memFullName')?.value || '').trim();
+            const phone = (document.getElementById('memPhone')?.value || '').trim();
+            const whatsapp = (document.getElementById('memWhatsapp')?.value || '').trim();
+            const gender = document.getElementById('memGender')?.value || 'Male';
+            const age = Number(document.getElementById('memAge')?.value || 0);
+            const fellowship_group = document.getElementById('memFellowship')?.value || 'Men Fellowship';
+            const pin = (document.getElementById('memPin')?.value || '').trim();
+            if (!full_name || !phone || pin.length !== 4) { showModal('Missing Info', 'Enter Full Name, Phone, and 4-digit PIN.', null, false); return; }
+            if (btn) { btn.disabled = true; btn.innerText = 'Saving...'; }
+            try {
+                const pin_code = await hashPin(pin);
+                const member_id = 'OCM-' + Math.floor(10000 + Math.random() * 90000);
+                const { data, error } = await supabaseClient.from('members').insert([{ full_name, phone, whatsapp, gender, age, pin_code, member_id }]).select().single();
+                if (error) throw error;
+                const fMap = getMemberFellowshipOverrideMap();
+                if (data?.id) fMap[String(data.id)] = fellowship_group;
+                fMap[phone] = fellowship_group;
+                setSyncedLocalStorage('ocm_member_fellowship_map_v1', fMap);
+                showModal('Member Saved', `${full_name} added (${fellowship_group}).`, () => switchAdminView('all_members', false));
+            } catch (e) {
+                showModal('Save Error', e.message || 'Could not save member.', null, false);
+            } finally {
+                if (btn) { btn.disabled = false; btn.innerText = 'Save Member'; }
+            }
+        }
+
+        function sendAdminBroadcastMessage() {
+            const title = (document.getElementById('adminBroadcastTitle')?.value || '').trim();
+            const body = (document.getElementById('adminBroadcastBody')?.value || '').trim();
+            if (!title || !body) { showModal('Missing Fields', 'Enter title and message.', null, false); return; }
+            notifyAllMembersGlobally(title, body, 'Main Admin');
+            showModal('Sent', 'Broadcast message sent to all members.', () => switchAdminView('dashboard', false));
+        }
+
+        function openFellowshipGroupInline(groupName) {
+            activeFellowshipGroupName = groupName;
+            switchAdminView('all_members', false);
+        }
+
+        function openAssignLeaderGroupInline(groupName) {
+            activeAssignLeaderGroupName = groupName;
+            switchAdminView('all_members', false);
+        }
+
+        async function openAssignDutiesView() {
+            switchAdminView('assign_duty', false);
+            const main = document.getElementById('adminMainContent');
+            if (!main) return;
+            const members = await fetchAllMembersFromSupabase();
+            assignDutyMembersCache = members;
+            main.innerHTML = `
+                <div class="card-bg p-5 rounded-2xl border border-cyan-500/25 space-y-4 max-w-xl">
+                    <h3 class="text-sm font-bold text-cyan-300">Assign Duties to Member</h3>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-300 mb-1">Select Member</label>
+                        <select id="assignDutyMemberSelect" class="w-full bg-black/50 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white">
+                            ${members.map(m => `<option value="${getMemberKey(m).replace(/"/g, '&quot;')}">${m.full_name} (${m.resolvedFellowship})</option>`).join('')}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-300 mb-1">Select Duty</label>
+                        <select id="assignDutyNameSelect" class="w-full bg-black/50 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white">
+                            ${ASSIGNABLE_DUTIES_LIST.map(d => `<option value="${d}">${d}</option>`).join('')}
+                        </select>
+                    </div>
+                    <button type="button" onclick="saveAssignedDutyToMember()" class="bg-cyan-600 hover:bg-cyan-700 text-white font-bold px-5 py-2.5 rounded-xl text-xs">Assign Duty</button>
+                </div>
+            `;
+        }
+
+        function saveAssignedDutyToMember() {
+            const mKey = document.getElementById('assignDutyMemberSelect')?.value || '';
+            const duty = document.getElementById('assignDutyNameSelect')?.value || '';
+            const mem = assignDutyMembersCache.find(m => getMemberKey(m) === mKey);
+            if (!mem || !duty) return;
+            const map = getMemberDutiesMap();
+            const existing = Array.isArray(map[mKey]) ? map[mKey] : [];
+            if (!existing.includes(duty)) existing.push(duty);
+            map[mKey] = existing;
+            saveMemberDutiesMap(map);
+            pushMemberDirectNotification(mem, `New Duty Assigned: ${duty}`, `You have been assigned the duty: ${duty}.`, 'Main Admin', mem.resolvedFellowship);
+            showModal('Duty Assigned', `"${duty}" assigned to ${mem.full_name}.`);
+        }
+
         window.addEventListener('DOMContentLoaded', async () => {
-            await hydrateAppStateFromSupabase();
             restoreValidSessionsOrExpire();
             applyActiveThemeAndTemplate();
+            await hydrateAppStateFromSupabase();
             if (activeAdminSession) {
                 renderFullAdminDashboard();
             } else if (activeMemberSession) {
